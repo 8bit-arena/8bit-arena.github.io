@@ -139,7 +139,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.8.1</div>
+<div class="ver">v0.8.2</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -291,18 +291,19 @@ const CHARS={
       kf:[K(0),K(5,{lean:35,head:10,fa1:20,fa2:60,ba1:-30,ba2:20,fl1:50,fl2:-20,bl1:-40,bl2:-50}),K(22,{lean:40,head:10,fa1:20,fa2:60,ba1:-30,ba2:20,fl1:60,fl2:-30,bl1:-50,bl2:-60}),K(30,{lean:15}),K(46)],
       hits:[HB(7,22,4,-42,26,34,11,7,10,30)],
       fx:(F,f,G)=>{if(f>=6&&f<=20){F.vx=6.5*F.face}if(f===6)G.events.push({e:'txt',x:F.x,y:F.y-56,s:'우라!',c:'#4aa8e8'})}},
-   // 박치기 로켓: 머리부터 솟구침. 맞으면 상대를 붙잡아 머리 위에서 한 바퀴 돌린 뒤 아래로 내리꽂음 (착지 전 1번)
-   4:{name:'박치기 로켓',len:44,tip:'head',up:1,
-      kf:[K(0),K(4,{lean:20,fa1:-40,fa2:-20,ba1:-50,ba2:-30,fl1:60,fl2:-40,bl1:-20,bl2:-60}),K(7,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(16,{lean:-5,head:-15,fa1:160,fa2:175,ba1:150,ba2:170,fl1:20,fl2:-20,bl1:-10,bl2:-30}),K(22,{lean:30,head:10,fa1:60,fa2:40,ba1:50,ba2:30,fl1:40,fl2:-40,bl1:-20,bl2:-50}),K(30,{lean:30,head:10,fa1:60,fa2:40,ba1:50,ba2:30,fl1:40,fl2:-40,bl1:-20,bl2:-50}),K(44,{fl1:30,fl2:-20})],
-      hits:[HB(5,13,-14,-62,38,42,5,4,0,85,{lock:[6,-58]})],
+   // 박치기 로켓: 머리부터 솟구치며 박치기(공중 상대만 맞음). 가장 높이 올라간 순간 두 팔로 상대를 붙잡아
+   // 머리 위에서 한 바퀴 돌린 뒤 아래로 내리꽂음 (잡기도 공중 상대만, 착지 전 1번)
+   4:{name:'박치기 로켓',len:50,tip:'head',up:1,
+      kf:[K(0),K(4,{lean:20,fa1:-40,fa2:-20,ba1:-50,ba2:-30,fl1:60,fl2:-40,bl1:-20,bl2:-60}),K(7,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(14,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(18,{lean:-5,head:-10,fa1:160,fa2:140,ba1:150,ba2:130,fl1:20,fl2:-20,bl1:-10,bl2:-30}),K(24,{lean:-5,head:-10,fa1:160,fa2:175,ba1:150,ba2:170,fl1:20,fl2:-20,bl1:-10,bl2:-30}),K(30,{lean:30,head:10,fa1:60,fa2:40,ba1:50,ba2:30,fl1:40,fl2:-40,bl1:-20,bl2:-50}),K(38,{lean:30,head:10,fa1:60,fa2:40,ba1:50,ba2:30,fl1:40,fl2:-40,bl1:-20,bl2:-50}),K(50,{fl1:30,fl2:-20})],
+      hits:[HB(5,14,-12,-62,34,26,8,5,7,85,{ao:1}),HB(18,24,-16,-70,42,36,4,3,0,85,{ao:1,g:1,lock:[6,-58]})],
       fx:(F,f,G)=>{
         if(f===1)F.gf=0;
         if(f===5){F.vy=-8;F.vx=1.2*F.face;F.gr=false}
         const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
-        if(!F.gf){F.gf=f;F.vy=Math.min(F.vy,-2)}
+        if(!F.gf){F.gf=f;F.vy=Math.min(F.vy,-1.5)}
         const k=f-F.gf;F.vy=Math.min(F.vy,0.5);
         if(k<10){T.lock.dx=Math.cos(k*0.63)*14;T.lock.dy=-58+Math.sin(k*0.63)*6}
-        else{T.lock=null;T.x=F.x+F.face*16;T.y=F.y-20;F.mf=Math.max(F.mf,22);
+        else{T.lock=null;T.x=F.x+F.face*16;T.y=F.y-20;F.mf=Math.max(F.mf,29);
           applyHit(G,F,T,{dmg:11,kb:8,kbg:12,ang:-80},F.face,T.x,T.y-10);
           G.events.push({e:'shake',p:6});G.events.push({e:'txt',x:F.x,y:F.y-60,s:'내리꽂기!',c:'#4aa8e8'})}
       }},
@@ -451,6 +452,7 @@ function checkHits(G,A,src,rect,hb,dirX,key){
  for(const T of G.fighters){
   if(T===A||T.st==='dead'||T.gone||T.inv>0)continue;
   if(hb.gnd&&!T.gr)continue; // 땅 위의 상대만 맞는 기술
+  if(hb.ao&&T.gr)continue; // 공중 상대만 맞는 기술
   const hr=hurtRect(T);if(!overlap(rect,hr))continue;
   const k=T.id+':'+key,last=src.hitMap[k];
   if(last!==undefined&&(!hb.re||G.frame-last<hb.re))continue;
@@ -1310,7 +1312,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.8.1';
+const VERSION='0.8.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client

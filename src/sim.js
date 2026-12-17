@@ -78,6 +78,7 @@ function checkHits(G,A,src,rect,hb,dirX,key){
  for(const T of G.fighters){
   if(T===A||T.st==='dead'||T.gone||T.inv>0)continue;
   if(hb.gnd&&!T.gr)continue; // 땅 위의 상대만 맞는 기술
+  if(hb.ao&&T.gr)continue; // 공중 상대만 맞는 기술
   const hr=hurtRect(T);if(!overlap(rect,hr))continue;
   const k=T.id+':'+key,last=src.hitMap[k];
   if(last!==undefined&&(!hb.re||G.frame-last<hb.re))continue;
