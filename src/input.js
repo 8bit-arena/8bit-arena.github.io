@@ -70,7 +70,8 @@ function finishRebind(code){
 function openKeys(){keyTab='p1';rebinding=null;renderKeys();show('keys')}
 
 // --- 모바일 터치 ---
-const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+// 주 입력이 손가락인 기기만 모바일로 본다 (터치 화면 노트북은 PC로 취급)
+const isTouch=matchMedia('(pointer: coarse)').matches&&!matchMedia('(pointer: fine)').matches;
 const touch={mask:0,joy:null,btn:{}};
 function touchMask(){
  let m=0;const j=touch.joy;

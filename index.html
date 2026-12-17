@@ -78,7 +78,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="bCpu">🤖 혼자 연습 (컴퓨터 상대)</button><button id="bLocal" class="pc">🎮 한 키보드 2인 대전</button></div>
  <div class="row"><button class="alt" id="bHost">🌐 온라인 방 만들기</button></div>
  <div class="row"><input id="code" maxlength="6" placeholder="방 코드" style="width:120px;text-transform:uppercase"><button class="alt" id="bJoin">방 참가</button></div>
- <div class="row"><button class="gray" id="help">❓ 조작법 / 규칙</button><button class="gray pc" id="bKeys">⌨ 키 설정</button><button class="gray" id="mute">🔊 소리 켜짐</button></div>
+ <div class="row"><button class="gray" id="help">❓ 조작법 / 규칙</button><button class="gray" id="bKeys">⌨ 키 설정</button><button class="gray" id="mute">🔊 소리 켜짐</button></div>
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
   화면 밖으로 날아가면 <b>-1점</b>, 날려보낸 사람은 <b>+1점</b>. 라운드(90초)가 끝났을 때 점수가 가장 높은 사람이 라운드 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
@@ -129,7 +129,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><span id="resWait" style="color:#bba8d0">방장이 다시 시작하기를 기다리는 중...</span><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.2</div>
+<div class="ver">v0.2.1</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -939,7 +939,8 @@ function finishRebind(code){
 function openKeys(){keyTab='p1';rebinding=null;renderKeys();show('keys')}
 
 // --- 모바일 터치 ---
-const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+// 주 입력이 손가락인 기기만 모바일로 본다 (터치 화면 노트북은 PC로 취급)
+const isTouch=matchMedia('(pointer: coarse)').matches&&!matchMedia('(pointer: fine)').matches;
 const touch={mask:0,joy:null,btn:{}};
 function touchMask(){
  let m=0;const j=touch.joy;
@@ -969,7 +970,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.2';
+const VERSION='0.2.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
