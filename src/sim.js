@@ -39,6 +39,11 @@ function applyHit(G,A,T,hb,dirX,hx,hy){
  const CA=CHAR(A),CT=CHAR(T);
  const dmg=hb.dmg*CA.atk/CT.def;
  T.dmg+=dmg;
+ // 슈퍼아머(세르게이 돌진 등): 데미지만 받고 밀리거나 끊기지 않음
+ if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
+  T.lastBy=A.id;T.lastT=G.frame;A.gauge=Math.min(100,A.gauge+dmg*1.3);T.gauge=Math.min(100,T.gauge+dmg*0.6);
+  G.hitstop=Math.max(G.hitstop,4);G.events.push({e:'hit',x:hx,y:hy,p:2,d:dirX,dm:Math.round(dmg)});
+  G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'});return}}
  const pct=T.dmg/CT.hp*100;
  let kb=(hb.kb+hb.kbg*pct/100)/CT.wt;
  if(pct>=100)kb*=1.25;
@@ -64,6 +69,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy){
 function checkHits(G,A,src,rect,hb,dirX,key){
  for(const T of G.fighters){
   if(T===A||T.st==='dead'||T.gone||T.inv>0)continue;
+  if(hb.gnd&&!T.gr)continue; // 땅 위의 상대만 맞는 기술
   const hr=hurtRect(T);if(!overlap(rect,hr))continue;
   const k=T.id+':'+key,last=src.hitMap[k];
   if(last!==undefined&&(!hb.re||G.frame-last<hb.re))continue;

@@ -134,7 +134,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.5.5</div>
+<div class="ver">v0.6</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -264,9 +264,85 @@ const CHARS={
       kf:[K(0),K(8,{lean:-20,fl1:100,fl2:40,fa1:60,fa2:120}),K(10,Object.assign({},H_SPIN,{rot:0})),K(48,Object.assign({},H_SPIN,{rot:1440})),K(51,{lean:-30,fl1:40,fl2:0,bl1:-20,bl2:-20,rot:1440}),K(53,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(60,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(94,{rot:1440})],
       whiff:{at:18,lag:62},hits:[HB(10,48,-22,-44,48,40,2,3.2,0,72,{g:1,re:6,lock:[18,-6]}),HB(52,57,-4,-48,38,32,11,9,12,40,{g:2})],
       fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}}}
+  }},
+ sergei:{
+  name:'세르게이',from:'러시아',desc:'시베리아 벌목꾼 출신 상남자. 웬만한 공격은 몸으로 받아내며 밀고 들어간다. 느리지만 한 방이 가장 세다.',
+  jump:9,jumps:2,hurt:{w:26,h:44},
+  bars:{hp:10,atk:10,def:5,spd:3},
+  body:{thigh:9,shin:8,torso:16,uarm:9,farm:9,headR:6,limbW:6,legW:6,torsoW:15},
+  col:{skin:'#f0c8a8',top:'#f4f4f4',topAcc:'#2a4aa0',armU:'#f0c8a8',armL:'#f0c8a8',legU:'#4a5a3a',legL:'#4a5a3a',hand:'#f0c8a8',foot:'#2a2a2a',hair:'#c89a5a',main:'#4aa8e8'},
+  moves:{
+   // 곰 훅: 어깨를 크게 뒤로 젖혔다가 옆으로 후려치는 묵직한 훅
+   1:{name:'곰 훅',len:34,tip:'fh',
+      kf:[K(0),K(8,{lean:-12,fa1:-70,fa2:-20,ba1:60,ba2:100,fl1:30,bl1:-30}),K(11,{lean:28,fa1:95,fa2:88,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-35,bl2:-30}),K(17,{lean:28,fa1:95,fa2:88,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-35,bl2:-30}),K(34)],
+      hits:[HB(11,14,6,-46,40,26,12,6.5,9,32)],fx:(F,f,G)=>{if(f===10&&F.gr)F.vx=2.5*F.face;if(f===11)G.events.push({e:'shake',p:2})}},
+   // 대지 밟기: 한 발을 높이 들었다가 땅을 쾅 밟아 양옆 땅 위의 상대를 띄움 (공중 상대는 안 맞음)
+   2:{name:'대지 밟기',len:42,tip:'ff',
+      kf:[K(0),K(10,{lean:-12,fl1:115,fl2:20,bl1:-10,bl2:-5,fa1:150,fa2:170,ba1:140,ba2:160}),K(14,{lean:18,fl1:25,fl2:-5,bl1:-30,bl2:-40,fa1:60,fa2:30,ba1:40,ba2:20}),K(22,{lean:18,fl1:25,fl2:-5,bl1:-30,bl2:-40,fa1:60,fa2:30,ba1:40,ba2:20}),K(42)],
+      hits:[HB(14,17,-55,-16,110,18,9,5.5,9,80,{gnd:1})],
+      fx:(F,f,G)=>{if(f===14&&F.gr){G.events.push({e:'shake',p:6});for(const d of [-50,-25,0,25,50])G.events.push({e:'land',x:F.x+d,y:F.y,p:2})}}},
+   // 불곰 돌진: 어깨로 들이받으며 돌진. 돌진하는 동안은 맞아도 밀리지 않음(데미지는 받음)
+   3:{name:'불곰 돌진',len:46,tip:'sh',armor:[4,22],
+      kf:[K(0),K(5,{lean:35,head:10,fa1:20,fa2:60,ba1:-30,ba2:20,fl1:50,fl2:-20,bl1:-40,bl2:-50}),K(22,{lean:40,head:10,fa1:20,fa2:60,ba1:-30,ba2:20,fl1:60,fl2:-30,bl1:-50,bl2:-60}),K(30,{lean:15}),K(46)],
+      hits:[HB(7,22,4,-42,26,34,11,7,10,30)],
+      fx:(F,f,G)=>{if(f>=6&&f<=20){F.vx=6.5*F.face}if(f===6)G.events.push({e:'txt',x:F.x,y:F.y-56,s:'우라!',c:'#4aa8e8'})}},
+   // 박치기 로켓: 머리부터 하늘로 솟구치는 복귀기 (착지 전 1번)
+   4:{name:'박치기 로켓',len:42,tip:'head',up:1,
+      kf:[K(0),K(4,{lean:20,fa1:-40,fa2:-20,ba1:-50,ba2:-30,fl1:60,fl2:-40,bl1:-20,bl2:-60}),K(7,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(20,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(42,{fl1:30,fl2:-20})],
+      hits:[HB(5,15,-12,-62,32,26,12,7,10,85)],
+      fx:(F,f,G)=>{if(f===5){F.vy=-10.5;F.vx=1.5*F.face;F.gr=false}}},
+   // 시베리아 블리자드: 하늘 높이 뛰어올랐다가 그대로 내리꽂아 무대 위 넓은 범위에 얼음 충격파 (한 방)
+   sp:{name:'시베리아 블리자드',len:84,tip:'ff',inv:[0,40],ice:1,
+      kf:[K(0),K(5,{lean:25,fa1:40,fa2:20,ba1:30,ba2:10,fl1:70,fl2:-40,bl1:-20,bl2:-70}),K(9,{lean:-5,fa1:170,fa2:175,ba1:165,ba2:175,fl1:10,fl2:-5,bl1:-10,bl2:-10}),K(28,{lean:-10,fa1:175,fa2:180,ba1:170,ba2:180,fl1:40,fl2:-60,bl1:-30,bl2:-70}),K(32,{lean:10,fa1:150,fa2:150,ba1:140,ba2:150,fl1:10,fl2:0,bl1:-10,bl2:0}),K(58,{lean:10,fa1:150,fa2:150,ba1:140,ba2:150,fl1:10,fl2:0,bl1:-10,bl2:0}),K(62,{lean:40,fa1:60,fa2:10,ba1:50,ba2:10,fl1:70,fl2:-50,bl1:-40,bl2:-80}),K(72,{lean:40,fa1:60,fa2:10,ba1:50,ba2:10,fl1:70,fl2:-50,bl1:-40,bl2:-80}),K(84)],
+      hits:[HB(32,59,-16,-22,32,26,10,6,8,-70)],
+      fx:(F,f,G)=>{
+        if(f===6){F.vy=-13;F.vx=0;F.gr=false}
+        if(f>6&&f<30)F.vx*=0.9;
+        if(f>=31&&f<60){
+          if(F.gr){F.mf=60;F.vx=0;
+            G.events.push({e:'shake',p:12});for(let d=-120;d<=120;d+=30)G.events.push({e:'land',x:F.x+d,y:F.y,p:3});
+            G.events.push({e:'txt',x:F.x,y:F.y-60,s:'쾅!!',c:'#bfe8ff'});
+            const hb={dmg:24,kb:9,kbg:13,ang:62,gnd:0};
+            checkHits(G,F,F,{x:F.x,y:F.y-50,w:130,h:52},hb,1,'ice');checkHits(G,F,F,{x:F.x-130,y:F.y-50,w:130,h:52},hb,-1,'ice');
+          }else F.vy=14;
+        }}}
+  }},
+ kimura:{
+  name:'기무라',from:'일본',desc:'떠돌이 사무라이. 칼이 길어서 멀리서 먼저 벤다. 빠르고 날카롭지만 몸이 약하다.',
+  jump:10,jumps:2,hurt:{w:18,h:41},
+  bars:{hp:5,atk:9,def:5,spd:9},
+  body:{thigh:9,shin:9,torso:14,uarm:8,farm:8,headR:5,limbW:4,legW:6,torsoW:10},
+  col:{skin:'#e8c098',top:'#e8e2d0',topAcc:'#8a1c1c',armU:'#e8e2d0',armL:'#e8e2d0',legU:'#2a2a48',legL:'#2a2a48',hand:'#e8c098',foot:'#d8d0c0',hair:'#151515',main:'#8a5ad8'},
+  moves:{
+   // 발도: 칼집에서 칼을 뽑으며 그대로 앞을 길게 베는 가장 빠른 기술 (사거리 김, 넉백 약함)
+   1:{name:'발도 베기',len:24,tip:'blade',prop:'katana',
+      kf:[K(0),K(3,{lean:20,fa1:-30,fa2:20,ba1:-20,ba2:40,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(5,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(10,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(24)],
+      hits:[HB(4,7,6,-40,62,16,6,3.5,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=2*F.face}},
+   // 하단 베기: 한쪽 무릎을 꿇듯 낮게 앉으며 발목을 베어 넘어뜨림. 무대 끝 아래까지 닿음
+   2:{name:'하단 베기',len:28,tip:'blade',prop:'katana',
+      kf:[K(0),K(4,{lean:30,fa1:150,fa2:160,ba1:-20,ba2:20,fl1:80,fl2:-20,bl1:-60,bl2:-150}),K(7,{lean:40,fa1:70,fa2:55,ba1:-60,ba2:-40,fl1:85,fl2:-10,bl1:-70,bl2:-160}),K(13,{lean:40,fa1:70,fa2:55,ba1:-60,ba2:-40,fl1:85,fl2:-10,bl1:-70,bl2:-160}),K(28)],
+      hits:[HB(6,9,4,-16,62,24,7,4.5,6.5,75)],fx:()=>{}},
+   // 섬광 일섬: 눈 깜짝할 새 상대를 지나쳐 뒤로 빠지며 벰. 지나가는 동안 무적
+   3:{name:'섬광 일섬',len:42,tip:'blade',prop:'katana',inv:[6,14],
+      kf:[K(0),K(5,{lean:30,fa1:-20,fa2:10,ba1:-10,ba2:30,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(7,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(16,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(22,{lean:20,fa1:40,fa2:-30,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-40}),K(42)],
+      hits:[HB(6,14,-24,-42,56,34,10,6,8.5,40)],
+      fx:(F,f,G)=>{if(f===6){F.vx=12*F.face;G.events.push({e:'djump',x:F.x,y:F.y})}if(f>14)F.vx*=0.7;if(f>=6&&f<=14&&!F.gr)F.vy=Math.min(F.vy,0)}},
+   // 초승달 베기: 뛰어오르며 칼을 아래에서 머리 위로 크게 휘둘러 위쪽을 벰 (복귀기, 착지 전 1번)
+   4:{name:'초승달 베기',len:40,tip:'blade',prop:'katana',up:1,
+      kf:[K(0),K(3,{lean:25,fa1:30,fa2:20,ba1:-30,ba2:0,fl1:60,fl2:-40,bl1:-30,bl2:-60}),K(6,{lean:0,fa1:110,fa2:120,ba1:-50,ba2:-30,fl1:30,fl2:-30,bl1:-10,bl2:-40}),K(10,{lean:-20,fa1:190,fa2:200,ba1:-60,ba2:-40,fl1:40,fl2:-50,bl1:-10,bl2:-40}),K(16,{lean:-20,fa1:190,fa2:200,ba1:-60,ba2:-40,fl1:40,fl2:-50,bl1:-10,bl2:-40}),K(40)],
+      hits:[HB(4,8,0,-56,44,44,9,6,9,80),HB(9,13,-26,-80,48,30,6,5,7.5,95,{g:1})],
+      fx:(F,f)=>{if(f===4){F.vy=-9.5;F.vx=1.2*F.face;F.gr=false}}},
+   // 천본 벚꽃 베기: 돌진 베기가 맞으면 벚꽃이 흩날리며 사방에서 연속으로 베고, 칼을 집어넣는 순간 마무리
+   sp:{name:'천본 벚꽃 베기',len:104,tip:'blade',prop:'katana',inv:[0,12],petal:1,
+      kf:(()=>{const a=[K(0),K(5,{lean:30,fa1:-20,fa2:10,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(8,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80})];
+        for(let f=14,i=0;f<=60;f+=5,i++)a.push(K(f,i%2?{flip:1,lean:-5,fa1:160,fa2:130,ba1:-60,ba2:-20,fl1:50,fl2:-30,bl1:-40,bl2:-50}:{lean:25,fa1:60,fa2:40,ba1:-40,ba2:-20,fl1:60,fl2:-20,bl1:-50,bl2:-60}));
+        a.push(K(64,{lean:10,fa1:-30,fa2:60,ba1:20,ba2:80,fl1:30,fl2:-10,bl1:-30,bl2:-30}),K(80,{lean:10,fa1:-30,fa2:60,ba1:20,ba2:80,fl1:30,fl2:-10,bl1:-30,bl2:-30}),K(104));return a})(),
+      whiff:{at:14,lag:62},
+      hits:[HB(6,12,0,-44,46,36,4,4,0,30,{g:1,lock:[24,-4]}),HB(14,60,-10,-56,60,60,1.5,3,0,70,{g:2,re:6,lock:[24,-4]}),HB(66,69,-10,-56,60,60,14,9,13,40,{g:3})],
+      fx:(F,f,G)=>{if(f===6)F.vx=10*F.face;if(f>12&&f<66){F.vx=0;if(!F.gr)F.vy=-0.5}if(f===66)G.events.push({e:'txt',x:F.x,y:F.y-58,s:'칭!',c:'#ffb0d0'})}}
   }}
 };
-const CHAR_IDS=['andrew','harin','benito'];
+const CHAR_IDS=['andrew','harin','benito','sergei','kimura'];
 // 스탯은 포인트(1~10칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
 const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
@@ -320,6 +396,11 @@ function applyHit(G,A,T,hb,dirX,hx,hy){
  const CA=CHAR(A),CT=CHAR(T);
  const dmg=hb.dmg*CA.atk/CT.def;
  T.dmg+=dmg;
+ // 슈퍼아머(세르게이 돌진 등): 데미지만 받고 밀리거나 끊기지 않음
+ if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
+  T.lastBy=A.id;T.lastT=G.frame;A.gauge=Math.min(100,A.gauge+dmg*1.3);T.gauge=Math.min(100,T.gauge+dmg*0.6);
+  G.hitstop=Math.max(G.hitstop,4);G.events.push({e:'hit',x:hx,y:hy,p:2,d:dirX,dm:Math.round(dmg)});
+  G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'});return}}
  const pct=T.dmg/CT.hp*100;
  let kb=(hb.kb+hb.kbg*pct/100)/CT.wt;
  if(pct>=100)kb*=1.25;
@@ -345,6 +426,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy){
 function checkHits(G,A,src,rect,hb,dirX,key){
  for(const T of G.fighters){
   if(T===A||T.st==='dead'||T.gone||T.inv>0)continue;
+  if(hb.gnd&&!T.gr)continue; // 땅 위의 상대만 맞는 기술
   const hr=hurtRect(T);if(!overlap(rect,hr))continue;
   const k=T.id+':'+key,last=src.hitMap[k];
   if(last!==undefined&&(!hb.re||G.frame-last<hb.re))continue;
@@ -696,6 +778,15 @@ function drawFighter(ctx,F,opt){
  }else if(F.ch==='andrew'){
   disc(ctx,mid.x+dir*1,mid.y-1,2,flash?'#fff':'#ffffff');
   seg(ctx,W.hip.x,W.hip.y,W.hip.x+(W.neck.x-W.hip.x)*0.15,W.hip.y+(W.neck.y-W.hip.y)*0.15,b.torsoW,flash?'#fff':'#5a3a20');
+ }else if(F.ch==='sergei'){ // 줄무늬 러닝셔츠
+  for(let i=1;i<=4;i++){const t=i/5,x=W.hip.x+(W.neck.x-W.hip.x)*t,y=W.hip.y+(W.neck.y-W.hip.y)*t;seg(ctx,x-dir*6,y,x+dir*6,y,2,flash?'#fff':c.topAcc)}
+  seg(ctx,W.hip.x,W.hip.y,W.hip.x+(W.neck.x-W.hip.x)*0.1,W.hip.y+(W.neck.y-W.hip.y)*0.1,b.torsoW,flash?'#fff':'#3a2a1a');
+ }else if(F.ch==='kimura'){ // 붉은 허리띠 + 칼집
+  const bx=W.hip.x+(W.neck.x-W.hip.x)*0.18,by=W.hip.y+(W.neck.y-W.hip.y)*0.18;
+  seg(ctx,bx-dir*5,by,bx+dir*5,by,3,flash?'#fff':c.topAcc);
+  seg(ctx,W.neck.x-dir*2,W.neck.y+1,W.neck.x+dir*3,W.neck.y+7,2,flash?'#fff':'#c8c0a8');
+  seg(ctx,bx-dir*16,by+9,bx+dir*10,by-4,4,OL);seg(ctx,bx-dir*16,by+9,bx+dir*10,by-4,2,flash?'#fff':'#3a1a2a');
+  if(!(F.st==='move'&&CHARS[F.ch].moves[F.mv]&&CHARS[F.ch].moves[F.mv].prop==='katana')){seg(ctx,bx+dir*10,by-4,bx+dir*15,by-6,4,OL);seg(ctx,bx+dir*10,by-4,bx+dir*15,by-6,2,flash?'#fff':'#d8c070')}
  }else if(F.ch==='harin'){
   const bx=W.hip.x+(W.neck.x-W.hip.x)*0.22,by=W.hip.y+(W.neck.y-W.hip.y)*0.22;
   seg(ctx,bx-dir*4,by,bx+dir*4,by,2,flash?'#fff':'#111');seg(ctx,bx+dir*2,by,bx+dir*4,by+5,2,flash?'#fff':'#111');
@@ -715,6 +806,12 @@ function drawFighter(ctx,F,opt){
   px(1,-3,4,1,'#2a1a10');px(2,-2,2,2,'#111');px(5,-1,3,3,'#e09a6a');px(0,2,8,2,'#2a1a10');px(-1,3,3,1,'#2a1a10');px(6,3,2,1,'#2a1a10');
  }else if(F.ch==='andrew'){
   px(-6,-hr-2,11,4,OL);px(-5,-hr-1,10,3,'#d03030');px(-10,-hr+1,6,2,'#a01f1f');px(-5,-2,2,4,c.hair);px(1,-3,4,1,c.hair);px(2,-1,2,2,'#111');px(3,3,2,1,'#8a5030');
+ }else if(F.ch==='sergei'){ // 털모자(귀덮개) + 덥수룩한 수염
+  px(-7,-hr-4,14,6,OL);px(-6,-hr-3,12,5,'#7a5030');px(-6,-hr-4,12,2,'#9a6a40');px(-8,-hr+1,4,7,OL);px(-7,-hr+1,3,6,'#7a5030');
+  px(-4,1,11,6,OL);px(-3,1,10,5,c.hair);px(1,-3,4,1,'#5a3a1a');px(2,-1,2,2,'#111');px(5,0,2,2,'#e09a7a');
+ }else if(F.ch==='kimura'){ // 상투 + 머리띠
+  px(-5,-hr-1,10,3,c.hair);px(-6,-hr+1,4,6,c.hair);px(-3,-hr-4,4,3,c.hair);px(-8,-hr-3,4,2,c.hair);
+  px(-6,-hr+1,12,2,'#e8e2d0');px(-9,-hr+2,4,1,'#e8e2d0');px(1,-2,4,1,'#151515');px(2,-1,2,2,'#111');px(3,3,2,1,'#a06a50');
  }else if(F.ch==='harin'){
   px(-5,-hr-1,10,4,c.hair);px(-6,-hr+1,4,6,c.hair);px(2,-hr+1,4,2,c.hair);px(-7,-3,2,2,'#e8508a');px(2,-1,2,2,'#111');px(3,3,1,1,'#c0606a');
  }
@@ -743,8 +840,12 @@ function drawProp(ctx,F,W,dir,flash){
   seg(ctx,hx-ux*3,hy-uy*3,ex,ey,4,OL);seg(ctx,hx-ux*3,hy-uy*3,ex,ey,2,'#5a3420');
   disc(ctx,bx,by,8,OL);disc(ctx,bx,by,7,'#c8782a');disc(ctx,bx+ux*5,by+uy*5,6,'#c8782a');disc(ctx,bx,by,2,'#3a2010');
  }
+ if(M.prop==='katana'){const b=bladeOf(W),ux=b.ux,uy=b.uy,h0={x:W.fh.x-ux*5,y:W.fh.y-uy*5};
+  seg(ctx,h0.x,h0.y,b.x,b.y,4,OL);seg(ctx,W.fh.x+ux*3,W.fh.y+uy*3,b.x,b.y,2,flash?'#fff':'#e8eef8');seg(ctx,h0.x,h0.y,W.fh.x+ux*2,W.fh.y+uy*2,2,flash?'#fff':'#3a1a2a');
+  seg(ctx,W.fh.x+ux*3-uy*3,W.fh.y+uy*3+ux*3,W.fh.x+ux*3+uy*3,W.fh.y+uy*3-ux*3,2,flash?'#fff':'#d8c070')}
  if(M.prop==='meatball'&&f<22){const hx=(W.fh.x+W.bh.x)/2,hy=Math.min(W.fh.y,W.bh.y)-12;drawMeatball(ctx,hx-dir*2,hy-4,14,f*0.1)}
 }
+function bladeOf(W){const ax=W.fh.x-W.fe.x,ay=W.fh.y-W.fe.y,l=Math.hypot(ax,ay)||1,ux=ax/l,uy=ay/l;return {x:W.fh.x+ux*30,y:W.fh.y+uy*30,ux,uy}}
 function drawMeatball(ctx,x,y,r,spin){
  disc(ctx,x,y,r+1,OL);disc(ctx,x,y,r,'#7a3a1c');disc(ctx,x-r*0.3,y-r*0.35,r*0.45,'#9a5028');
  for(let i=0;i<5;i++){const a=spin+i*1.26;disc(ctx,x+Math.cos(a)*r*0.6,y+Math.sin(a)*r*0.6,2,'#5a2810')}
@@ -832,12 +933,14 @@ function updateFX(view){
  for(const F of view.f){
   if(F.st!=='move'||F.gone)continue;const M=CHARS[F.ch].moves[F.mv];if(!M)continue;
   if(M.fire&&F.mf>=3&&F.mf<60&&Math.random()<0.9)FX.parts.push({x:F.x+(Math.random()-0.5)*10+F.face*4,y:F.y-30-Math.random()*20,vx:(Math.random()-0.5)*0.8,vy:1+Math.random(),life:16,ml:16,c:['#ffe066','#ff9030','#ff4020'][Math.random()*3|0],s:3,g:0});
+  if(M.petal&&F.mf>=12&&F.mf<=72&&Math.random()<0.8)FX.parts.push({x:F.x+(Math.random()-0.5)*90,y:F.y-70+Math.random()*30,vx:(Math.random()-0.5)*1.2,vy:0.6+Math.random()*0.8,life:40,ml:40,c:['#ffb0d0','#ff8ab8','#fff0f6'][Math.random()*3|0],s:2,g:0});
+  if(M.ice&&F.mf>=58&&F.mf<=66)for(let i=0;i<3;i++)FX.parts.push({x:F.x+(Math.random()-0.5)*260,y:F.y-Math.random()*6,vx:(Math.random()-0.5)*1,vy:-1-Math.random()*2.5,life:24,ml:24,c:['#bfe8ff','#ffffff','#7ac8f0'][Math.random()*3|0],s:3,g:0.05});
   if(M.wind&&F.mf>=10&&F.mf<=50){const a=Math.random()*Math.PI*2;FX.parts.push({x:F.x+Math.cos(a)*22,y:F.y-22+Math.sin(a)*10,vx:-Math.sin(a)*2,vy:Math.cos(a)*0.6,life:12,ml:12,c:'#d8f0ff',s:2})}
  }
 }
 function tipPoint(F,W){
  const M=F.st==='move'?CHARS[F.ch].moves[F.mv]:null;if(!M||!M.tip)return null;
- if(M.tip==='hip')return W.hip;if(M.tip==='prop')return {x:(W.fh.x+W.bh.x)/2+(W.fh.x-W.fe.x)*2.2,y:(W.fh.y+W.bh.y)/2+(W.fh.y-W.fe.y)*2.2};
+ if(M.tip==='hip')return W.hip;if(M.tip==='blade')return bladeOf(W);if(M.tip==='prop')return {x:(W.fh.x+W.bh.x)/2+(W.fh.x-W.fe.x)*2.2,y:(W.fh.y+W.bh.y)/2+(W.fh.y-W.fe.y)*2.2};
  return W[M.tip];
 }
 function isActive(F){if(F.st!=='move')return false;const M=CHARS[F.ch].moves[F.mv];if(!M)return false;
@@ -1103,7 +1206,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.5.5';
+const VERSION='0.6';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -1124,7 +1227,7 @@ function cpuInput(F){
  if(F.x<m0.x0-5||F.x>m0.x1+5){ // 복귀
   m|=F.x<W/2?IN.R:IN.L;
   if(F.vy>0&&me.t%12===0)p|=IN.J;
-  if(F.vy>1&&F.y>m0.y-10&&F.ch==='andrew')p|=IN.A4;
+  if(F.vy>1&&F.y>m0.y-10&&CHARS[F.ch].moves[4].up&&F.ch!=='harin')p|=IN.A4;
  }else if(T&&F.st!=='hit'){
   const dx=T.x-F.x,dy=T.y-F.y;
   if(Math.abs(dx)>34)m|=dx>0?IN.R:IN.L;
@@ -1366,7 +1469,7 @@ function hostData(conn,d){
   if(NET.players.length>=4){conn.send({t:'err',m:'방이 가득 찼어요 (최대 4명).'});setTimeout(()=>conn.close(),300);return}
   const used=NET.players.map(p=>p.slot);let slot=0;while(used.includes(slot))slot++;
   const id=NET.nextId++;conn.pid=id;NET.conns[id]=conn;
-  NET.players.push({id,name:String(d.name||'플레이어').slice(0,10),ch:CHAR_IDS[id%3],slot,ready:false});
+  NET.players.push({id,name:String(d.name||'플레이어').slice(0,10),ch:CHAR_IDS[id%CHAR_IDS.length],slot,ready:false});
   NET.inp[id]={held:0,pend:0,prevHeld:0};
   NET.broadcastLobby();toast(d.name+' 님이 들어왔어요');sfx('ui');
  }else if(d.t==='pick'&&conn.pid!==undefined){

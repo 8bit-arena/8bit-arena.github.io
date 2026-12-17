@@ -124,9 +124,85 @@ const CHARS={
       kf:[K(0),K(8,{lean:-20,fl1:100,fl2:40,fa1:60,fa2:120}),K(10,Object.assign({},H_SPIN,{rot:0})),K(48,Object.assign({},H_SPIN,{rot:1440})),K(51,{lean:-30,fl1:40,fl2:0,bl1:-20,bl2:-20,rot:1440}),K(53,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(60,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(94,{rot:1440})],
       whiff:{at:18,lag:62},hits:[HB(10,48,-22,-44,48,40,2,3.2,0,72,{g:1,re:6,lock:[18,-6]}),HB(52,57,-4,-48,38,32,11,9,12,40,{g:2})],
       fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}}}
+  }},
+ sergei:{
+  name:'세르게이',from:'러시아',desc:'시베리아 벌목꾼 출신 상남자. 웬만한 공격은 몸으로 받아내며 밀고 들어간다. 느리지만 한 방이 가장 세다.',
+  jump:9,jumps:2,hurt:{w:26,h:44},
+  bars:{hp:10,atk:10,def:5,spd:3},
+  body:{thigh:9,shin:8,torso:16,uarm:9,farm:9,headR:6,limbW:6,legW:6,torsoW:15},
+  col:{skin:'#f0c8a8',top:'#f4f4f4',topAcc:'#2a4aa0',armU:'#f0c8a8',armL:'#f0c8a8',legU:'#4a5a3a',legL:'#4a5a3a',hand:'#f0c8a8',foot:'#2a2a2a',hair:'#c89a5a',main:'#4aa8e8'},
+  moves:{
+   // 곰 훅: 어깨를 크게 뒤로 젖혔다가 옆으로 후려치는 묵직한 훅
+   1:{name:'곰 훅',len:34,tip:'fh',
+      kf:[K(0),K(8,{lean:-12,fa1:-70,fa2:-20,ba1:60,ba2:100,fl1:30,bl1:-30}),K(11,{lean:28,fa1:95,fa2:88,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-35,bl2:-30}),K(17,{lean:28,fa1:95,fa2:88,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-35,bl2:-30}),K(34)],
+      hits:[HB(11,14,6,-46,40,26,12,6.5,9,32)],fx:(F,f,G)=>{if(f===10&&F.gr)F.vx=2.5*F.face;if(f===11)G.events.push({e:'shake',p:2})}},
+   // 대지 밟기: 한 발을 높이 들었다가 땅을 쾅 밟아 양옆 땅 위의 상대를 띄움 (공중 상대는 안 맞음)
+   2:{name:'대지 밟기',len:42,tip:'ff',
+      kf:[K(0),K(10,{lean:-12,fl1:115,fl2:20,bl1:-10,bl2:-5,fa1:150,fa2:170,ba1:140,ba2:160}),K(14,{lean:18,fl1:25,fl2:-5,bl1:-30,bl2:-40,fa1:60,fa2:30,ba1:40,ba2:20}),K(22,{lean:18,fl1:25,fl2:-5,bl1:-30,bl2:-40,fa1:60,fa2:30,ba1:40,ba2:20}),K(42)],
+      hits:[HB(14,17,-55,-16,110,18,9,5.5,9,80,{gnd:1})],
+      fx:(F,f,G)=>{if(f===14&&F.gr){G.events.push({e:'shake',p:6});for(const d of [-50,-25,0,25,50])G.events.push({e:'land',x:F.x+d,y:F.y,p:2})}}},
+   // 불곰 돌진: 어깨로 들이받으며 돌진. 돌진하는 동안은 맞아도 밀리지 않음(데미지는 받음)
+   3:{name:'불곰 돌진',len:46,tip:'sh',armor:[4,22],
+      kf:[K(0),K(5,{lean:35,head:10,fa1:20,fa2:60,ba1:-30,ba2:20,fl1:50,fl2:-20,bl1:-40,bl2:-50}),K(22,{lean:40,head:10,fa1:20,fa2:60,ba1:-30,ba2:20,fl1:60,fl2:-30,bl1:-50,bl2:-60}),K(30,{lean:15}),K(46)],
+      hits:[HB(7,22,4,-42,26,34,11,7,10,30)],
+      fx:(F,f,G)=>{if(f>=6&&f<=20){F.vx=6.5*F.face}if(f===6)G.events.push({e:'txt',x:F.x,y:F.y-56,s:'우라!',c:'#4aa8e8'})}},
+   // 박치기 로켓: 머리부터 하늘로 솟구치는 복귀기 (착지 전 1번)
+   4:{name:'박치기 로켓',len:42,tip:'head',up:1,
+      kf:[K(0),K(4,{lean:20,fa1:-40,fa2:-20,ba1:-50,ba2:-30,fl1:60,fl2:-40,bl1:-20,bl2:-60}),K(7,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(20,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(42,{fl1:30,fl2:-20})],
+      hits:[HB(5,15,-12,-62,32,26,12,7,10,85)],
+      fx:(F,f,G)=>{if(f===5){F.vy=-10.5;F.vx=1.5*F.face;F.gr=false}}},
+   // 시베리아 블리자드: 하늘 높이 뛰어올랐다가 그대로 내리꽂아 무대 위 넓은 범위에 얼음 충격파 (한 방)
+   sp:{name:'시베리아 블리자드',len:84,tip:'ff',inv:[0,40],ice:1,
+      kf:[K(0),K(5,{lean:25,fa1:40,fa2:20,ba1:30,ba2:10,fl1:70,fl2:-40,bl1:-20,bl2:-70}),K(9,{lean:-5,fa1:170,fa2:175,ba1:165,ba2:175,fl1:10,fl2:-5,bl1:-10,bl2:-10}),K(28,{lean:-10,fa1:175,fa2:180,ba1:170,ba2:180,fl1:40,fl2:-60,bl1:-30,bl2:-70}),K(32,{lean:10,fa1:150,fa2:150,ba1:140,ba2:150,fl1:10,fl2:0,bl1:-10,bl2:0}),K(58,{lean:10,fa1:150,fa2:150,ba1:140,ba2:150,fl1:10,fl2:0,bl1:-10,bl2:0}),K(62,{lean:40,fa1:60,fa2:10,ba1:50,ba2:10,fl1:70,fl2:-50,bl1:-40,bl2:-80}),K(72,{lean:40,fa1:60,fa2:10,ba1:50,ba2:10,fl1:70,fl2:-50,bl1:-40,bl2:-80}),K(84)],
+      hits:[HB(32,59,-16,-22,32,26,10,6,8,-70)],
+      fx:(F,f,G)=>{
+        if(f===6){F.vy=-13;F.vx=0;F.gr=false}
+        if(f>6&&f<30)F.vx*=0.9;
+        if(f>=31&&f<60){
+          if(F.gr){F.mf=60;F.vx=0;
+            G.events.push({e:'shake',p:12});for(let d=-120;d<=120;d+=30)G.events.push({e:'land',x:F.x+d,y:F.y,p:3});
+            G.events.push({e:'txt',x:F.x,y:F.y-60,s:'쾅!!',c:'#bfe8ff'});
+            const hb={dmg:24,kb:9,kbg:13,ang:62,gnd:0};
+            checkHits(G,F,F,{x:F.x,y:F.y-50,w:130,h:52},hb,1,'ice');checkHits(G,F,F,{x:F.x-130,y:F.y-50,w:130,h:52},hb,-1,'ice');
+          }else F.vy=14;
+        }}}
+  }},
+ kimura:{
+  name:'기무라',from:'일본',desc:'떠돌이 사무라이. 칼이 길어서 멀리서 먼저 벤다. 빠르고 날카롭지만 몸이 약하다.',
+  jump:10,jumps:2,hurt:{w:18,h:41},
+  bars:{hp:5,atk:9,def:5,spd:9},
+  body:{thigh:9,shin:9,torso:14,uarm:8,farm:8,headR:5,limbW:4,legW:6,torsoW:10},
+  col:{skin:'#e8c098',top:'#e8e2d0',topAcc:'#8a1c1c',armU:'#e8e2d0',armL:'#e8e2d0',legU:'#2a2a48',legL:'#2a2a48',hand:'#e8c098',foot:'#d8d0c0',hair:'#151515',main:'#8a5ad8'},
+  moves:{
+   // 발도: 칼집에서 칼을 뽑으며 그대로 앞을 길게 베는 가장 빠른 기술 (사거리 김, 넉백 약함)
+   1:{name:'발도 베기',len:24,tip:'blade',prop:'katana',
+      kf:[K(0),K(3,{lean:20,fa1:-30,fa2:20,ba1:-20,ba2:40,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(5,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(10,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(24)],
+      hits:[HB(4,7,6,-40,62,16,6,3.5,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=2*F.face}},
+   // 하단 베기: 한쪽 무릎을 꿇듯 낮게 앉으며 발목을 베어 넘어뜨림. 무대 끝 아래까지 닿음
+   2:{name:'하단 베기',len:28,tip:'blade',prop:'katana',
+      kf:[K(0),K(4,{lean:30,fa1:150,fa2:160,ba1:-20,ba2:20,fl1:80,fl2:-20,bl1:-60,bl2:-150}),K(7,{lean:40,fa1:70,fa2:55,ba1:-60,ba2:-40,fl1:85,fl2:-10,bl1:-70,bl2:-160}),K(13,{lean:40,fa1:70,fa2:55,ba1:-60,ba2:-40,fl1:85,fl2:-10,bl1:-70,bl2:-160}),K(28)],
+      hits:[HB(6,9,4,-16,62,24,7,4.5,6.5,75)],fx:()=>{}},
+   // 섬광 일섬: 눈 깜짝할 새 상대를 지나쳐 뒤로 빠지며 벰. 지나가는 동안 무적
+   3:{name:'섬광 일섬',len:42,tip:'blade',prop:'katana',inv:[6,14],
+      kf:[K(0),K(5,{lean:30,fa1:-20,fa2:10,ba1:-10,ba2:30,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(7,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(16,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(22,{lean:20,fa1:40,fa2:-30,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-40}),K(42)],
+      hits:[HB(6,14,-24,-42,56,34,10,6,8.5,40)],
+      fx:(F,f,G)=>{if(f===6){F.vx=12*F.face;G.events.push({e:'djump',x:F.x,y:F.y})}if(f>14)F.vx*=0.7;if(f>=6&&f<=14&&!F.gr)F.vy=Math.min(F.vy,0)}},
+   // 초승달 베기: 뛰어오르며 칼을 아래에서 머리 위로 크게 휘둘러 위쪽을 벰 (복귀기, 착지 전 1번)
+   4:{name:'초승달 베기',len:40,tip:'blade',prop:'katana',up:1,
+      kf:[K(0),K(3,{lean:25,fa1:30,fa2:20,ba1:-30,ba2:0,fl1:60,fl2:-40,bl1:-30,bl2:-60}),K(6,{lean:0,fa1:110,fa2:120,ba1:-50,ba2:-30,fl1:30,fl2:-30,bl1:-10,bl2:-40}),K(10,{lean:-20,fa1:190,fa2:200,ba1:-60,ba2:-40,fl1:40,fl2:-50,bl1:-10,bl2:-40}),K(16,{lean:-20,fa1:190,fa2:200,ba1:-60,ba2:-40,fl1:40,fl2:-50,bl1:-10,bl2:-40}),K(40)],
+      hits:[HB(4,8,0,-56,44,44,9,6,9,80),HB(9,13,-26,-80,48,30,6,5,7.5,95,{g:1})],
+      fx:(F,f)=>{if(f===4){F.vy=-9.5;F.vx=1.2*F.face;F.gr=false}}},
+   // 천본 벚꽃 베기: 돌진 베기가 맞으면 벚꽃이 흩날리며 사방에서 연속으로 베고, 칼을 집어넣는 순간 마무리
+   sp:{name:'천본 벚꽃 베기',len:104,tip:'blade',prop:'katana',inv:[0,12],petal:1,
+      kf:(()=>{const a=[K(0),K(5,{lean:30,fa1:-20,fa2:10,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(8,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80})];
+        for(let f=14,i=0;f<=60;f+=5,i++)a.push(K(f,i%2?{flip:1,lean:-5,fa1:160,fa2:130,ba1:-60,ba2:-20,fl1:50,fl2:-30,bl1:-40,bl2:-50}:{lean:25,fa1:60,fa2:40,ba1:-40,ba2:-20,fl1:60,fl2:-20,bl1:-50,bl2:-60}));
+        a.push(K(64,{lean:10,fa1:-30,fa2:60,ba1:20,ba2:80,fl1:30,fl2:-10,bl1:-30,bl2:-30}),K(80,{lean:10,fa1:-30,fa2:60,ba1:20,ba2:80,fl1:30,fl2:-10,bl1:-30,bl2:-30}),K(104));return a})(),
+      whiff:{at:14,lag:62},
+      hits:[HB(6,12,0,-44,46,36,4,4,0,30,{g:1,lock:[24,-4]}),HB(14,60,-10,-56,60,60,1.5,3,0,70,{g:2,re:6,lock:[24,-4]}),HB(66,69,-10,-56,60,60,14,9,13,40,{g:3})],
+      fx:(F,f,G)=>{if(f===6)F.vx=10*F.face;if(f>12&&f<66){F.vx=0;if(!F.gr)F.vy=-0.5}if(f===66)G.events.push({e:'txt',x:F.x,y:F.y-58,s:'칭!',c:'#ffb0d0'})}}
   }}
 };
-const CHAR_IDS=['andrew','harin','benito'];
+const CHAR_IDS=['andrew','harin','benito','sergei','kimura'];
 // 스탯은 포인트(1~10칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
 const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;

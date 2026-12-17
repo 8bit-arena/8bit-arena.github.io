@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.5.5';
+const VERSION='0.6';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -20,7 +20,7 @@ function cpuInput(F){
  if(F.x<m0.x0-5||F.x>m0.x1+5){ // 복귀
   m|=F.x<W/2?IN.R:IN.L;
   if(F.vy>0&&me.t%12===0)p|=IN.J;
-  if(F.vy>1&&F.y>m0.y-10&&F.ch==='andrew')p|=IN.A4;
+  if(F.vy>1&&F.y>m0.y-10&&CHARS[F.ch].moves[4].up&&F.ch!=='harin')p|=IN.A4;
  }else if(T&&F.st!=='hit'){
   const dx=T.x-F.x,dy=T.y-F.y;
   if(Math.abs(dx)>34)m|=dx>0?IN.R:IN.L;
@@ -262,7 +262,7 @@ function hostData(conn,d){
   if(NET.players.length>=4){conn.send({t:'err',m:'방이 가득 찼어요 (최대 4명).'});setTimeout(()=>conn.close(),300);return}
   const used=NET.players.map(p=>p.slot);let slot=0;while(used.includes(slot))slot++;
   const id=NET.nextId++;conn.pid=id;NET.conns[id]=conn;
-  NET.players.push({id,name:String(d.name||'플레이어').slice(0,10),ch:CHAR_IDS[id%3],slot,ready:false});
+  NET.players.push({id,name:String(d.name||'플레이어').slice(0,10),ch:CHAR_IDS[id%CHAR_IDS.length],slot,ready:false});
   NET.inp[id]={held:0,pend:0,prevHeld:0};
   NET.broadcastLobby();toast(d.name+' 님이 들어왔어요');sfx('ui');
  }else if(d.t==='pick'&&conn.pid!==undefined){
