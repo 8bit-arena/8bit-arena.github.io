@@ -45,6 +45,7 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 #roomCode{font-family:Galmuri14,monospace;font-size:40px;color:#ffd23c;letter-spacing:8px}
 #lobbyList{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;margin:6px 0}
 #lobbyList li{border:2px solid;width:170px;padding:8px;margin:4px;background:#1a1028;font-size:13px}#lobbyList li span{float:right;color:#bba8d0}#lobbyList i{color:#6a5a7a}
+#lobbyList .rd{font-size:11px;color:#9a88b0;margin-top:4px}#lobbyList .rd.on{color:#46d36a}
 #result{justify-content:center;background:rgba(10,5,20,.92)}#result h1{font-family:Galmuri14,monospace;color:#ffd23c;font-size:40px}
 #result ul{list-style:none;padding:0;font-size:15px;line-height:2}
 #keyList{min-width:min(560px,94vw)}
@@ -116,7 +117,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <ul id="lobbyList"></ul>
  <div>내 캐릭터 고르기</div>
  <div class="cards" id="lobbyCards"></div>
- <div class="row"><button class="gray" id="lobbyBack">← 나가기</button><button id="lobbyStart" disabled>⚔ 게임 시작</button><span id="lobbyWait" style="color:#bba8d0">방장이 시작하기를 기다리는 중...</span></div>
+ <div class="row"><button class="gray" id="lobbyBack">← 나가기</button><button id="lobbyStart">✔ 준비</button></div><div id="lobbyWait" style="color:#ffd23c;font-size:13px"></div>
 </div>
 
 <div class="screen" id="game"><canvas id="c" width="640" height="360"></canvas><button class="gray" id="quit">나가기 (Esc)</button>

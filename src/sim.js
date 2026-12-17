@@ -159,7 +159,14 @@ function stepFighter(G,F,inp){
   if(F.gr)F.vx*=0.88;else F.vx*=0.99;
   const mx=C.spd*1.0;if(!F.gr&&Math.abs(F.vx)>Math.max(mx,10))F.vx*=0.95;
   for(const hb of M.hits)if(F.mf>=hb.f0&&F.mf<=hb.f1)checkHits(G,F,F,hbRect(F,hb),hb,F.face,hb.g);
-  if(F.mf>=M.len){F.st=F.gr?'idle':'air';F.mv=null}
+  // 연타 필살기: 첫 타가 빗나가면 후속타 없이 후딜레이
+  if(M.whiff&&F.mf===M.whiff.at&&!Object.keys(F.hitMap).length){F.st='lag';F.lag=M.whiff.lag;F.an=0;F.inv=0;G.events.push({e:'txt',x:F.x,y:F.y-50,s:'헛침!',c:'#9ab0c8'})}
+  else if(F.mf>=M.len){F.st=F.gr?'idle':'air';F.mv=null}
+ }else if(F.st==='lag'){
+  F.lag--;
+  physics(G,F,GRAV,0);
+  if(F.gr)F.vx*=0.8;else F.vx*=0.97;
+  if(F.lag<=0){F.st=F.gr?'idle':'air';F.mv=null}
  }else{
   if(act){
    if(F.gr){
@@ -173,7 +180,7 @@ function stepFighter(G,F,inp){
    }
    F.dh=(h&IN.D)?(F.dh||0)+1:0;
    if(F.dh===5&&onPlatOnly(F)){F.drop=12;F.gr=false;F.y+=1}
-   if((h&IN.D)&&!F.gr&&F.vy>0)F.ff=1;
+   if((h&IN.D)&&!F.gr){F.ff=1;if(p&IN.D)F.vy=Math.max(F.vy,5)}
    if((p&IN.SP)&&F.gauge>=100){if(dir)F.face=dir;startMove(G,F,'sp')}
    else if(p&IN.AT){ // 간단 조작: 공격 버튼 + 방향
     const id=(h&IN.U)?4:(h&IN.D)?2:dir?3:1;
@@ -240,7 +247,7 @@ function endRound(G){
 function snapshot(G){
  const r=v=>Math.round(v*10)/10;
  return {fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
-  f:G.fighters.map(F=>({id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir})),
+  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir})),
   p:G.projs.map(P=>({id:P.id,k:P.k,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx)})),
   ev:G.events};
 }

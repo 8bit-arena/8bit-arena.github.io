@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.3.2';
+const VERSION='0.4';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -192,7 +192,7 @@ $('resAgain').onclick=()=>{
  else if(mode==='client'){NET.toHost({t:'again'});$('resAgain').disabled=true;$('resAgain').textContent='동의함 ✔'}
  else openLocal(mode==='cpu'?'cpu':'local');
 };
-$('resLobby').onclick=()=>{if(mode==='host'){NET.votes={};openLobby();NET.broadcastLobby();NET.send({t:'lobbyBack'})}};
+$('resLobby').onclick=()=>{if(mode==='host'){NET.votes={};for(const p of NET.players)p.ready=false;openLobby();NET.broadcastLobby();NET.send({t:'lobbyBack'})}};
 $('resMenu').onclick=()=>{leaveOnline();show('menu')};
 $('quit').onclick=()=>{if(confirmQuit()){running=false;leaveOnline();show('menu')}};
 function confirmQuit(){return true}
@@ -222,7 +222,7 @@ $('bHost').onclick=async()=>{
  if(!needPeer())return;await getIce();
  leaveOnline();mode='host';meId=0;
  const code=genCode();
- NET.players=[{id:0,name:myName(),ch:'andrew',slot:0}];NET.nextId=1;
+ NET.players=[{id:0,name:myName(),ch:'andrew',slot:0,ready:false}];NET.nextId=1;
  toast('방을 만드는 중...');
  const peer=NET.peer=new Peer(ROOM_PREFIX+code,peerOpts());
  peer.on('open',()=>{if(NET.code===code)return;NET.code=code;openLobby();toast('방이 만들어졌어요! 코드를 친구에게 알려주세요.')});
@@ -241,11 +241,13 @@ function hostData(conn,d){
   if(NET.players.length>=4){conn.send({t:'err',m:'방이 가득 찼어요 (최대 4명).'});setTimeout(()=>conn.close(),300);return}
   const used=NET.players.map(p=>p.slot);let slot=0;while(used.includes(slot))slot++;
   const id=NET.nextId++;conn.pid=id;NET.conns[id]=conn;
-  NET.players.push({id,name:String(d.name||'플레이어').slice(0,10),ch:CHAR_IDS[id%3],slot});
+  NET.players.push({id,name:String(d.name||'플레이어').slice(0,10),ch:CHAR_IDS[id%3],slot,ready:false});
   NET.inp[id]={held:0,pend:0,prevHeld:0};
   NET.broadcastLobby();toast(d.name+' 님이 들어왔어요');sfx('ui');
  }else if(d.t==='pick'&&conn.pid!==undefined){
   const p=NET.players.find(p=>p.id===conn.pid);if(p&&CHARS[d.ch]&&!running){p.ch=d.ch;NET.broadcastLobby()}
+ }else if(d.t==='ready'&&conn.pid!==undefined){
+  const p=NET.players.find(p=>p.id===conn.pid);if(p&&!running){p.ready=!!d.v;NET.broadcastLobby();hostCheckReady()}
  }else if(d.t==='again'&&conn.pid!==undefined){
   if(!running){NET.votes=NET.votes||{};NET.votes[conn.pid]=true;hostCheckVotes()}
  }else if(d.t==='in'&&conn.pid!==undefined){
@@ -259,7 +261,7 @@ function hostDrop(conn){
  NET.players=NET.players.filter(p=>p.id!==id);
  if(running&&G){const F=G.fighters.find(f=>f.id===id);if(F){F.gone=true;F.st='dead';F.dead=1e9}}
  if(p)toast(p.name+' 님이 나갔어요');
- if(!running){NET.broadcastLobby();if(NET.votes&&$('result').classList.contains('on'))hostCheckVotes()}
+ if(!running){NET.broadcastLobby();hostCheckReady();if(NET.votes&&$('result').classList.contains('on'))hostCheckVotes()}
 }
 $('bJoin').onclick=async()=>{
  const code=$('code').value.trim().toUpperCase();
@@ -289,13 +291,13 @@ function clientData(d){
  }
  else if(d.t==='over'){running=false;if(view)showResult(view)}
  else if(d.t==='votes'){showVotes(d.n,d.m)}
+ else if(d.t==='count'){toast('모두 준비 완료! 곧 시작해요',1500)}
  else if(d.t==='lobbyBack'){running=false;openLobby()}
 }
 function openLobby(){
  show('lobby');
  $('roomCode').textContent=NET.code||'-----';
- $('lobbyStart').style.display=mode==='host'?'':'none';
- $('lobbyWait').style.display=mode==='host'?'none':'';
+ $('lobbyStart').style.display='';
  const box=$('lobbyCards');box.innerHTML='';
  for(const ch of CHAR_IDS)box.appendChild(makeCard(ch,c=>{
   if(mode==='host'){NET.players[0].ch=c;NET.broadcastLobby()}else{NET.toHost({t:'pick',ch:c});const me=NET.players.find(p=>p.id===meId);if(me)me.ch=c;renderLobby()}
@@ -305,14 +307,32 @@ function openLobby(){
 function renderLobby(){
  const me=NET.players.find(p=>p.id===meId);
  for(const e of $('lobbyCards').children)e.classList.toggle('picked',!!me&&e.dataset.ch===me.ch);
- $('lobbyList').innerHTML=[0,1,2,3].map(s=>{const p=NET.players.find(p=>p.slot===s);return '<li style="border-color:'+SLOT_COL[s]+'">'+(p?'<b style="color:'+SLOT_COL[s]+'">'+(s+1)+'P</b> '+p.name+(p.id===meId?' (나)':'')+(p.id===0?' 👑':'')+'<span>'+CHARS[p.ch].name+'</span>':'<i>빈 자리</i>')+'</li>'}).join('');
- $('lobbyStart').disabled=NET.players.length<2;
+ $('lobbyList').innerHTML=[0,1,2,3].map(s=>{const p=NET.players.find(p=>p.slot===s);return '<li style="border-color:'+SLOT_COL[s]+'">'+(p?'<b style="color:'+SLOT_COL[s]+'">'+(s+1)+'P</b> '+p.name+(p.id===meId?' (나)':'')+(p.id===0?' 👑':'')+'<span>'+CHARS[p.ch].name+'</span><div class="rd '+(p.ready?'on':'')+'">'+(p.ready?'✔ 준비 완료':'준비 중…')+'</div>':'<i>빈 자리</i>')+'</li>'}).join('');
+ const mine=NET.players.find(p=>p.id===meId);
+ $('lobbyStart').textContent=mine&&mine.ready?'준비 취소':'✔ 준비';
+ const nReady=NET.players.filter(p=>p.ready).length;
+ $('lobbyWait').textContent=NET.players.length<2?'친구를 기다리는 중... (2명 이상 필요)':'준비 '+nReady+' / '+NET.players.length+'명 · 모두 준비하면 자동으로 시작해요';
 }
+// 준비: 모두 준비하면 방장이 자동으로 시작
 $('lobbyStart').onclick=()=>{
- if(NET.players.length<2)return;
- NET.send({t:'start'});
- startGame(NET.players.map(p=>({...p})),0);
+ const me=NET.players.find(p=>p.id===meId);if(!me)return;
+ const v=!me.ready;sfx('ui');
+ if(mode==='host'){me.ready=v;NET.broadcastLobby();hostCheckReady()}
+ else{me.ready=v;renderLobby();NET.toHost({t:'ready',v})}
 };
+let readyTimer=null;
+function hostCheckReady(){
+ clearTimeout(readyTimer);
+ const all=NET.players.length>=2&&NET.players.every(p=>p.ready);
+ if(!all)return;
+ NET.send({t:'count'});toast('모두 준비 완료! 곧 시작해요',1500);
+ readyTimer=setTimeout(()=>{
+  if(running||!(NET.players.length>=2&&NET.players.every(p=>p.ready)))return;
+  for(const p of NET.players)p.ready=false;
+  NET.send({t:'start'});
+  startGame(NET.players.map(p=>({...p})),0);
+ },1500);
+}
 $('lobbyBack').onclick=()=>{leaveOnline();show('menu')};
 $('copyCode').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(NET.code||'');toast('코드를 복사했어요')};
 $('help').onclick=()=>$('helpBox').classList.toggle('on');

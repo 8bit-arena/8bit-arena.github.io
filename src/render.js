@@ -34,6 +34,10 @@ function poseOf(F,t){
  const C=CHARS[F.ch];
  if(F.st==='move'&&C.moves[F.mv])return movePose(C.moves[F.mv],F.mf);
  const a=F.an;
+ if(F.st==='lag'){ // 헛친 뒤 숨 고르는 자세
+  const b=Math.sin(a*0.2)*3;
+  return P({lean:30+b,head:18,fa1:8,fa2:12,ba1:-6,ba2:4,fl1:28,fl2:-22,bl1:-22,bl2:-32});
+ }
  if(F.st==='hit'){
   const s=Math.sin(a*0.6);
   return P({lean:-25,fa1:150+20*s,fa2:175,ba1:-140-20*s,ba2:-170,fl1:40+10*s,fl2:-30,bl1:-40,bl2:-60,head:-15,rot:F.tum?(a*24*(F.face>0?-1:1)):-12});
@@ -262,6 +266,7 @@ function render(ctx,view,meId){
   const Wj={};
   if(F.inv>0&&F.st!=='move'&&(F.an%8<4)){ctx.globalAlpha=0.55}
   const flash=F.st==='hit'&&F.an<3;
+  if((F.gauge||0)>=100)drawAura(ctx,F,view.fr||0);
   const W2=drawFighter(ctx,F,{flash});
   ctx.globalAlpha=1;
   // 잔상(공격 궤적)
@@ -305,6 +310,24 @@ function render(ctx,view,meId){
  if(FX.spFlash)drawSpBanner(ctx,view);
  drawHUD(ctx,view,meId);
 }
+// 필살기 게이지가 가득 차면 몸 주위로 넘실거리는 노란 오라
+function drawAura(ctx,F,fr){
+ const C=CHARS[F.ch],h=C.hurt.h,w=C.hurt.w;
+ const t=(F.an||0)+fr;
+ const H2=h+16;
+ for(const [pad,al,col] of [[10,0.32,'#ffb020'],[5,0.45,'#ffd23c'],[1,0.35,'#fff6b0']]){
+  ctx.globalAlpha=al+0.12*Math.sin(t*0.3);
+  for(let y=0;y<H2;y+=2){
+   const k=y/H2,wave=Math.sin(t*0.4+y*0.35)*3+Math.sin(t*0.23-y*0.6)*2;
+   const half=(w/2+pad)*(0.35+0.65*Math.sin(Math.PI*Math.min(1,(1-k)*1.05)))+wave*(k+0.3);
+   // 위쪽은 불꽃처럼 갈라짐
+   if(k>0.7&&((y+t)>>1)%3===0)continue;
+   rect(ctx,F.x-half,F.y+2-y,Math.max(2,half*2),2,col);
+  }
+ }
+ ctx.globalAlpha=1;
+ if(t%2===0)for(let i=0;i<2;i++){FX.parts.push({x:F.x+(Math.random()-0.5)*(w+14),y:F.y-Math.random()*h,vx:(Math.random()-0.5)*0.3,vy:-0.8-Math.random()*0.8,life:18,ml:18,c:Math.random()<0.5?'#ffd23c':'#fff6b0',s:2,g:0})}
+}
 function drawSpBanner(ctx,view){
  const s=FX.spFlash,F=view.f.find(f=>f.id===s.id);if(!F)return;
  const C=CHARS[F.ch],k=s.t/40,slide=Math.min(1,(40-s.t)/6);
@@ -342,7 +365,9 @@ function drawHUD(ctx,view,meId){
   ctx.font='9px Galmuri9, monospace';ctx.fillStyle=hp<=0?'#ff5050':'#ffffff';ctx.textAlign='left';
   ctx.fillText(hp<=0?'위험!':Math.ceil(hp)+'/'+C.hp,x0+4,y0+38);
   // 라운드 승리 표시
-  const rw=view.rw[F.id]||0;for(let r=0;r<WIN_ROUNDS;r++){rect(ctx,x0+pw-26+r*8,y0+5,6,3,r<rw?'#ffd23c':'#4a3a5a')}
+  const rw=view.rw[F.id]||0;
+  ctx.fillStyle='rgba(20,10,30,0.78)';ctx.fillRect(x0,y0-9,14+WIN_ROUNDS*9,9);
+  for(let r=0;r<WIN_ROUNDS;r++){const px=x0+4+r*9,py=y0-7;rect(ctx,px,py,6,5,OL);rect(ctx,px+1,py+1,4,3,r<rw?'#ffd23c':'#4a3a5a')}
   if(F.gone){ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(x0,y0,pw,40);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('나감',x0+pw/2,y0+24)}
  });
  // 타이머
