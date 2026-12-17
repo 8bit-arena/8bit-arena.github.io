@@ -24,6 +24,8 @@ input{font-family:inherit;font-size:15px;padding:9px 10px;border:2px solid #160f
 #helpBox{display:none;font-size:13px;line-height:1.7}#helpBox.on{display:block}
 kbd{display:inline-block;background:#f0e8ff;color:#160f1e;padding:0 5px;margin:0 2px;font-family:inherit;font-size:11px;border-bottom:2px solid #8a7aa0}
 h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
+.stageRow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:8px 0}.stageRow span{color:#ffd23c}.stageRow small{color:#9a88b0;font-size:11px}
+.stageRow .stg{font-size:12px;padding:6px 10px;background:#3a2a4a;color:#cbb8e0}.stageRow .stg.on{background:#ffd23c;color:#160f1e}
 .cards{display:flex;flex-wrap:wrap;justify-content:center}
 .card{width:210px;background:#24163a;border:3px solid #160f1e;margin:6px;padding:8px;cursor:pointer;box-shadow:0 5px 0 #0a0510;transition:transform .1s}
 .card:hover{transform:translateY(-3px)}
@@ -99,6 +101,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
 </div>
 
 <div class="screen" id="local">
+ <div class="stageRow"></div>
  <h2>1P (AD 이동 · Space 점프 · J 공격 · K 필살)</h2><div class="cards" id="sel1"></div>
  <h2 id="selT2">2P (방향키 · 숫자패드0 점프 · 1 공격 · 2 필살)</h2><div class="cards" id="sel2"></div>
  <div class="row"><button class="gray" id="localBack">← 뒤로</button><button id="localGo" disabled>⚔ 대전 시작!</button></div>
@@ -117,6 +120,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div id="roomKind">방 코드</div><div class="row"><span id="roomCode">-----</span><button class="gray" id="copyCode" style="font-size:11px">복사</button></div>
  <div id="roomHint" style="font-size:12px;color:#bba8d0"></div>
  <ul id="lobbyList"></ul>
+ <div class="stageRow" data-online="1"></div>
  <div>내 캐릭터 고르기</div>
  <div class="cards" id="lobbyCards"></div>
  <div class="row"><button class="gray" id="lobbyBack">← 나가기</button><button id="lobbyStart">✔ 준비</button></div><div id="lobbyWait" style="color:#ffd23c;font-size:13px"></div>

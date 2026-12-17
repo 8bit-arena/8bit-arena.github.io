@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.6';
+const VERSION='0.7';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -83,6 +83,17 @@ function tickPreviews(){
  }
 }
 
+// ---------- 맵 고르기 (-1 = 랜덤) ----------
+let stageSel=+(localStorage.getItem('pxStage')||-1);if(!(stageSel>=-1&&stageSel<STAGES.length))stageSel=-1;
+function pickStage(){return stageSel>=0?stageSel:Math.random()*STAGES.length|0}
+function drawStageRows(){
+ for(const el of document.querySelectorAll('.stageRow')){
+  const can=!(el.dataset.online&&mode==='client');
+  el.innerHTML='<span>맵</span>'+[-1,...STAGES.map((_,i)=>i)].map(i=>'<button class="stg'+(i===stageSel?' on':'')+'" data-i="'+i+'"'+(can?'':' disabled')+'>'+(i<0?'🎲 랜덤':STAGES[i].name)+'</button>').join('')+(can?'':'<small>방장이 골라요</small>');
+  for(const b of el.querySelectorAll('button'))b.onclick=()=>{stageSel=+b.dataset.i;localStorage.setItem('pxStage',stageSel);sfx('ui');drawStageRows();if(mode==='host'&&el.dataset.online)NET.broadcastLobby()};
+ }
+}
+
 // ---------- 로컬 대전 ----------
 let pick={1:null,2:null},localKind='local';
 function openLocal(kind){
@@ -92,7 +103,7 @@ function openLocal(kind){
   if(kind==='cpu'&&s===2){$('selT2').textContent='컴퓨터 (상대)'}else $('selT2').textContent='2P (방향키 · 숫자패드0 점프 · 1 공격 · 2 필살)';
   for(const ch of CHAR_IDS)box.appendChild(makeCard(ch,c=>{pick[s]=c;for(const e of box.children)e.classList.toggle('picked',e.dataset.ch===c);$('localGo').disabled=!(pick[1]&&pick[2])}));
  }
- $('localGo').disabled=true;show('local');
+ $('localGo').disabled=true;drawStageRows();show('local');
 }
 $('bLocal').onclick=()=>openLocal('local');
 $('bCpu').onclick=()=>openLocal('cpu');
@@ -100,7 +111,7 @@ $('localBack').onclick=()=>show('menu');
 $('localGo').onclick=()=>{
  mode=localKind==='cpu'?'cpu':'local';
  const ps=[{id:0,name:myName(),ch:pick[1],slot:0},{id:1,name:mode==='cpu'?'컴퓨터':'2P',ch:pick[2],slot:1}];
- startGame(ps,0);
+ startGame(ps,0,pickStage());
 };
 
 // ---------- 게임 시작/루프 ----------
@@ -108,8 +119,8 @@ function goFull(){
  if(!isTouch)return;
  try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
 }
-function startGame(players,me){
- G=newGame(players);meId=me;fxReset();running=true;show('game');ac();goFull();
+function startGame(players,me,stage){
+ G=newGame(players,stage);meId=me;fxReset();running=true;show('game');ac();goFull();
  for(const k in edge)delete edge[k];
 }
 let acc=0,last=performance.now(),netTick=0;
@@ -207,7 +218,7 @@ const ROOM_PREFIX='pxnanto-';
 const NET={peer:null,conns:{},host:null,players:[],nextId:1,inp:{},lastSent:-1,
  send(msg){for(const id in this.conns){const c=this.conns[id];if(c.open)try{c.send(msg)}catch(_){}}},
  toHost(msg){if(this.host&&this.host.open)try{this.host.send(msg)}catch(_){}},
- broadcastLobby(){const pl=this.players;for(const id in this.conns){const c=this.conns[id];if(c.open)c.send({t:'lobby',players:pl,you:+id})}renderLobby()}
+ broadcastLobby(){const pl=this.players;for(const id in this.conns){const c=this.conns[id];if(c.open)c.send({t:'lobby',players:pl,you:+id,stage:stageSel})}renderLobby()}
 };
 function leaveOnline(){
  try{NET.peer&&NET.peer.destroy()}catch(_){}
@@ -313,11 +324,11 @@ $('bJoin').onclick=async()=>{
  toast('방에 접속하는 중...');joinRoom(ROOM_PREFIX+code,code,null);
 };
 function clientData(d){
- if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
+ if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(d.stage!==undefined){stageSel=d.stage;drawStageRows()}if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
  else if(d.t==='err'){toast(d.m,5000);leaveOnline();show('menu')}
  else if(d.t==='start'){fxReset();view=null;running=true;show('game');ac();goFull()}
  else if(d.t==='s'){
-  view=d;
+  view=d;if(d.sg!==undefined&&STAGES[d.sg]!==STAGE)setStage(d.sg);
   if(d.ev)for(const ev of d.ev)onEvent(ev,view);
  }
  else if(d.t==='over'){running=false;if(view)showResult(view)}
@@ -335,7 +346,7 @@ function openLobby(){
  for(const ch of CHAR_IDS)box.appendChild(makeCard(ch,c=>{
   if(mode==='host'){NET.players[0].ch=c;NET.broadcastLobby()}else{NET.toHost({t:'pick',ch:c});const me=NET.players.find(p=>p.id===meId);if(me)me.ch=c;renderLobby()}
  }));
- renderLobby();
+ renderLobby();drawStageRows();
 }
 function renderLobby(){
  const me=NET.players.find(p=>p.id===meId);
@@ -363,7 +374,7 @@ function hostCheckReady(){
   if(running||!(NET.players.length>=2&&NET.players.every(p=>p.ready)))return;
   for(const p of NET.players)p.ready=false;
   NET.send({t:'start'});
-  startGame(NET.players.map(p=>({...p})),0);
+  startGame(NET.players.map(p=>({...p})),0,pickStage());
  },1500);
 }
 $('lobbyBack').onclick=()=>{leaveOnline();show('menu')};

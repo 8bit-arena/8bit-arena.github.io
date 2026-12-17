@@ -1,14 +1,22 @@
 // ===== 게임 시뮬레이션 (방장/로컬에서만 돌아감) =====
 const W=800,H=450;
-const STAGE={main:{x0:150,x1:650,y:340,b:410},plats:[{x0:212,x1:342,y:262},{x0:458,x1:588,y:262},{x0:340,x1:460,y:186}],blast:{l:-110,r:910,t:-210,b:590}};
+// 맵 목록. main=본 무대(벽 붙기 가능), plats=아래에서 뚫고 올라갈 수 있는 발판
+const STAGES=[
+ {name:'노을 신전',main:{x0:150,x1:650,y:340,b:410},plats:[{x0:212,x1:342,y:262},{x0:458,x1:588,y:262},{x0:340,x1:460,y:186}],blast:{l:-110,r:910,t:-210,b:590}},
+ {name:'얼음 호수',main:{x0:120,x1:680,y:350,b:405},plats:[{x0:190,x1:310,y:272},{x0:490,x1:610,y:272}],blast:{l:-110,r:910,t:-210,b:590}},
+ {name:'벚꽃 성',main:{x0:215,x1:585,y:330,b:420},plats:[{x0:95,x1:205,y:262},{x0:595,x1:705,y:262},{x0:335,x1:465,y:200}],blast:{l:-110,r:910,t:-210,b:590}}
+];
+let STAGE=STAGES[0];
+function setStage(i){STAGE=STAGES[i]||STAGES[0]}
 const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
 const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2;
 // 입력 비트
 const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024};
 
-function newGame(players){
- const G={frame:0,round:1,phase:'intro',pt:0,timer:ROUND_SEC*60,fighters:[],projs:[],events:[],roundWins:{},hitstop:0,winner:null,roundWinner:null,pid:0};
+function newGame(players,stage){
+ setStage(stage|0);
+ const G={stage:stage|0,frame:0,round:1,phase:'intro',pt:0,timer:ROUND_SEC*60,fighters:[],projs:[],events:[],roundWins:{},hitstop:0,winner:null,roundWinner:null,pid:0};
  players.forEach(p=>{G.roundWins[p.id]=0;G.fighters.push(newFighter(p))});
  placeFighters(G);
  return G;
@@ -38,12 +46,16 @@ function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb
 function applyHit(G,A,T,hb,dirX,hx,hy){
  const CA=CHAR(A),CT=CHAR(T);
  const dmg=hb.dmg*CA.atk/CT.def;
- T.dmg+=dmg;
+ // 받아치기 자세(기무라): 자세 중에 맞으면 피해 없이 반격
+ if(T.st==='move'&&!T.lock){const TM=CT.moves[T.mv];if(TM&&TM.counter&&T.mf>=TM.counter[0]&&T.mf<=TM.counter[1]){
+  T.face=A.x>=T.x?1:-1;startMove(G,T,'ctr');T.inv=Math.max(T.inv,2);
+  G.hitstop=Math.max(G.hitstop,14);G.events.push({e:'txt',x:T.x,y:T.y-56,s:'간파!',c:'#d8c8ff'});G.events.push({e:'shake',p:3});return}}
  // 슈퍼아머(세르게이 돌진 등): 데미지만 받고 밀리거나 끊기지 않음
  if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
-  T.lastBy=A.id;T.lastT=G.frame;A.gauge=Math.min(100,A.gauge+dmg*1.3);T.gauge=Math.min(100,T.gauge+dmg*0.6);
+  T.dmg+=dmg;T.lastBy=A.id;T.lastT=G.frame;A.gauge=Math.min(100,A.gauge+dmg*1.3);T.gauge=Math.min(100,T.gauge+dmg*0.6);
   G.hitstop=Math.max(G.hitstop,4);G.events.push({e:'hit',x:hx,y:hy,p:2,d:dirX,dm:Math.round(dmg)});
   G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'});return}}
+ T.dmg+=dmg;
  const pct=T.dmg/CT.hp*100;
  let kb=(hb.kb+hb.kbg*pct/100)/CT.wt;
  if(pct>=100)kb*=1.25;
@@ -272,7 +284,7 @@ function endRound(G){
 // 네트워크 전송용 상태
 function snapshot(G){
  const r=v=>Math.round(v*10)/10;
- return {fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
+ return {sg:G.stage,fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
   f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl})),
   p:G.projs.map(P=>({id:P.id,k:P.k,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx)})),
   ev:G.events};
@@ -280,4 +292,4 @@ function snapshot(G){
 function viewOf(G){ // 로컬/방장도 같은 모양으로 그림
  return {fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,f:G.fighters,p:G.projs};
 }
-if(typeof module!=='undefined')module.exports={newGame,step,snapshot,IN,STAGE};
+if(typeof module!=='undefined')module.exports={newGame,step,snapshot,IN,STAGES};

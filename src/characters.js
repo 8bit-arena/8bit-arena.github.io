@@ -140,17 +140,27 @@ const CHARS={
    2:{name:'대지 밟기',len:42,tip:'ff',
       kf:[K(0),K(10,{lean:-12,fl1:115,fl2:20,bl1:-10,bl2:-5,fa1:150,fa2:170,ba1:140,ba2:160}),K(14,{lean:18,fl1:25,fl2:-5,bl1:-30,bl2:-40,fa1:60,fa2:30,ba1:40,ba2:20}),K(22,{lean:18,fl1:25,fl2:-5,bl1:-30,bl2:-40,fa1:60,fa2:30,ba1:40,ba2:20}),K(42)],
       hits:[HB(14,17,-55,-16,110,18,9,5.5,9,80,{gnd:1})],
-      fx:(F,f,G)=>{if(f===14&&F.gr){G.events.push({e:'shake',p:6});for(const d of [-50,-25,0,25,50])G.events.push({e:'land',x:F.x+d,y:F.y,p:2})}}},
+      fx:(F,f,G)=>{if(f===14&&F.gr){G.events.push({e:'shake',p:7});G.events.push({e:'wave',x:F.x,y:F.y,r:60,c:'#ffe0a0'})}}},
    // 불곰 돌진: 어깨로 들이받으며 돌진. 돌진하는 동안은 맞아도 밀리지 않음(데미지는 받음)
    3:{name:'불곰 돌진',len:46,tip:'sh',armor:[4,22],
       kf:[K(0),K(5,{lean:35,head:10,fa1:20,fa2:60,ba1:-30,ba2:20,fl1:50,fl2:-20,bl1:-40,bl2:-50}),K(22,{lean:40,head:10,fa1:20,fa2:60,ba1:-30,ba2:20,fl1:60,fl2:-30,bl1:-50,bl2:-60}),K(30,{lean:15}),K(46)],
       hits:[HB(7,22,4,-42,26,34,11,7,10,30)],
       fx:(F,f,G)=>{if(f>=6&&f<=20){F.vx=6.5*F.face}if(f===6)G.events.push({e:'txt',x:F.x,y:F.y-56,s:'우라!',c:'#4aa8e8'})}},
-   // 박치기 로켓: 머리부터 하늘로 솟구치는 복귀기 (착지 전 1번)
-   4:{name:'박치기 로켓',len:42,tip:'head',up:1,
-      kf:[K(0),K(4,{lean:20,fa1:-40,fa2:-20,ba1:-50,ba2:-30,fl1:60,fl2:-40,bl1:-20,bl2:-60}),K(7,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(20,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(42,{fl1:30,fl2:-20})],
-      hits:[HB(5,15,-12,-62,32,26,12,7,10,85)],
-      fx:(F,f,G)=>{if(f===5){F.vy=-10.5;F.vx=1.5*F.face;F.gr=false}}},
+   // 박치기 로켓: 머리부터 솟구침. 맞으면 상대를 붙잡아 머리 위에서 한 바퀴 돌린 뒤 아래로 내리꽂음 (착지 전 1번)
+   4:{name:'박치기 로켓',len:44,tip:'head',up:1,
+      kf:[K(0),K(4,{lean:20,fa1:-40,fa2:-20,ba1:-50,ba2:-30,fl1:60,fl2:-40,bl1:-20,bl2:-60}),K(7,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(16,{lean:-5,head:-15,fa1:160,fa2:175,ba1:150,ba2:170,fl1:20,fl2:-20,bl1:-10,bl2:-30}),K(22,{lean:30,head:10,fa1:60,fa2:40,ba1:50,ba2:30,fl1:40,fl2:-40,bl1:-20,bl2:-50}),K(30,{lean:30,head:10,fa1:60,fa2:40,ba1:50,ba2:30,fl1:40,fl2:-40,bl1:-20,bl2:-50}),K(44,{fl1:30,fl2:-20})],
+      hits:[HB(5,13,-14,-62,38,42,5,4,0,85,{lock:[6,-58]})],
+      fx:(F,f,G)=>{
+        if(f===1)F.gf=0;
+        if(f===5){F.vy=-8;F.vx=1.2*F.face;F.gr=false}
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if(!F.gf){F.gf=f;F.vy=Math.min(F.vy,-2)}
+        const k=f-F.gf;F.vy=Math.min(F.vy,0.5);
+        if(k<10){T.lock.dx=Math.cos(k*0.63)*14;T.lock.dy=-58+Math.sin(k*0.63)*6}
+        else{T.lock=null;T.x=F.x+F.face*16;T.y=F.y-20;F.mf=Math.max(F.mf,22);
+          applyHit(G,F,T,{dmg:11,kb:8,kbg:12,ang:-80},F.face,T.x,T.y-10);
+          G.events.push({e:'shake',p:6});G.events.push({e:'txt',x:F.x,y:F.y-60,s:'내리꽂기!',c:'#4aa8e8'})}
+      }},
    // 시베리아 블리자드: 하늘 높이 뛰어올랐다가 그대로 내리꽂아 무대 위 넓은 범위에 얼음 충격파 (한 방)
    sp:{name:'시베리아 블리자드',len:84,tip:'ff',inv:[0,40],ice:1,
       kf:[K(0),K(5,{lean:25,fa1:40,fa2:20,ba1:30,ba2:10,fl1:70,fl2:-40,bl1:-20,bl2:-70}),K(9,{lean:-5,fa1:170,fa2:175,ba1:165,ba2:175,fl1:10,fl2:-5,bl1:-10,bl2:-10}),K(28,{lean:-10,fa1:175,fa2:180,ba1:170,ba2:180,fl1:40,fl2:-60,bl1:-30,bl2:-70}),K(32,{lean:10,fa1:150,fa2:150,ba1:140,ba2:150,fl1:10,fl2:0,bl1:-10,bl2:0}),K(58,{lean:10,fa1:150,fa2:150,ba1:140,ba2:150,fl1:10,fl2:0,bl1:-10,bl2:0}),K(62,{lean:40,fa1:60,fa2:10,ba1:50,ba2:10,fl1:70,fl2:-50,bl1:-40,bl2:-80}),K(72,{lean:40,fa1:60,fa2:10,ba1:50,ba2:10,fl1:70,fl2:-50,bl1:-40,bl2:-80}),K(84)],
@@ -160,7 +170,7 @@ const CHARS={
         if(f>6&&f<30)F.vx*=0.9;
         if(f>=31&&f<60){
           if(F.gr){F.mf=60;F.vx=0;
-            G.events.push({e:'shake',p:12});for(let d=-120;d<=120;d+=30)G.events.push({e:'land',x:F.x+d,y:F.y,p:3});
+            G.events.push({e:'shake',p:12});G.events.push({e:'wave',x:F.x,y:F.y,r:135,c:'#bfe8ff'});
             G.events.push({e:'txt',x:F.x,y:F.y-60,s:'쾅!!',c:'#bfe8ff'});
             const hb={dmg:24,kb:9,kbg:13,ang:62,gnd:0};
             checkHits(G,F,F,{x:F.x,y:F.y-50,w:130,h:52},hb,1,'ice');checkHits(G,F,F,{x:F.x-130,y:F.y-50,w:130,h:52},hb,-1,'ice');
@@ -178,10 +188,16 @@ const CHARS={
    1:{name:'발도 베기',len:24,tip:'blade',prop:'katana',
       kf:[K(0),K(3,{lean:20,fa1:-30,fa2:20,ba1:-20,ba2:40,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(5,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(10,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(24)],
       hits:[HB(4,7,6,-40,62,16,6,3.5,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=2*F.face}},
-   // 하단 베기: 한쪽 무릎을 꿇듯 낮게 앉으며 발목을 베어 넘어뜨림. 무대 끝 아래까지 닿음
-   2:{name:'하단 베기',len:28,tip:'blade',prop:'katana',
-      kf:[K(0),K(4,{lean:30,fa1:150,fa2:160,ba1:-20,ba2:20,fl1:80,fl2:-20,bl1:-60,bl2:-150}),K(7,{lean:40,fa1:70,fa2:55,ba1:-60,ba2:-40,fl1:85,fl2:-10,bl1:-70,bl2:-160}),K(13,{lean:40,fa1:70,fa2:55,ba1:-60,ba2:-40,fl1:85,fl2:-10,bl1:-70,bl2:-160}),K(28)],
-      hits:[HB(6,9,4,-16,62,24,7,4.5,6.5,75)],fx:()=>{}},
+   // 간파 받아치기: 칼자루에 손을 얹고 자세를 잡음. 자세 중에 공격받으면 피해 없이 '간파!' 후 상대에게 번개처럼 반격 베기
+   // 아무것도 안 오면 자세가 풀리며 빈틈이 생김
+   2:{name:'간파 받아치기',len:44,tip:'fh',counter:[3,24],
+      kf:[K(0),K(3,{lean:22,head:5,fa1:20,fa2:150,ba1:10,ba2:120,fl1:55,fl2:-35,bl1:-40,bl2:-70}),K(24,{lean:22,head:5,fa1:20,fa2:150,ba1:10,ba2:120,fl1:55,fl2:-35,bl1:-40,bl2:-70}),K(30,{lean:5,fa1:20,fa2:120}),K(44)],
+      hits:[],fx:(F,f,G)=>{if(f===3)G.events.push({e:'txt',x:F.x,y:F.y-52,s:'…',c:'#d8c8ff'})}},
+   // 받아치기 반격 (선택창엔 안 나옴): 간파 성공 시 자동으로 나감
+   ctr:{name:'반격 베기',len:36,tip:'blade',prop:'katana',inv:[0,16],
+      kf:[K(0,{lean:30,fa1:-20,fa2:10,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(3,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(14,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(20,{lean:20,fa1:40,fa2:-30,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-40}),K(36)],
+      hits:[HB(2,11,-22,-46,58,40,13,7.5,11,38)],
+      fx:(F,f,G)=>{if(f===2){F.vx=11*F.face;G.events.push({e:'djump',x:F.x,y:F.y})}if(f>11)F.vx*=0.7;if(f<=11&&!F.gr)F.vy=Math.min(F.vy,0)}},
    // 섬광 일섬: 눈 깜짝할 새 상대를 지나쳐 뒤로 빠지며 벰. 지나가는 동안 무적
    3:{name:'섬광 일섬',len:42,tip:'blade',prop:'katana',inv:[6,14],
       kf:[K(0),K(5,{lean:30,fa1:-20,fa2:10,ba1:-10,ba2:30,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(7,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(16,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(22,{lean:20,fa1:40,fa2:-30,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-40}),K(42)],
