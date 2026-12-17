@@ -48,7 +48,12 @@ function applyHit(G,A,T,hb,dirX,hx,hy){
  T.vx=Math.cos(r)*kb*dirX;T.vy=-Math.sin(r)*kb;
  if(T.vy<-0.5)T.gr=false;
  T.st='hit';T.mv=null;T.mf=0;T.an=0;
- T.stun=Math.max(8,Math.round(kb*2.8+pct*0.1));
+ // 기절 시간: 체력이 줄수록 서서히 늘지만 최대 40프레임(0.67초)까지만
+ T.stun=Math.max(8,Math.min(40,Math.round(6+kb*1.3+pct*0.12)));
+ T.jumps=Math.max(T.jumps,1);T.airUp=0; // 맞으면 공중 점프 1회와 복귀기를 돌려줌
+ // 연타 필살기: 첫 타가 맞으면 상대를 붙잡아 마무리까지 확정
+ if(hb.lock){T.lock={by:A.id,dx:hb.lock[0],dy:hb.lock[1]};T.vx=T.vy=0;T.stun=999;T.tum=0}
+ else T.lock=null;
  T.tum=kb>9?1:0;T.face=-dirX||T.face;
  T.lastBy=A.id;T.lastT=G.frame;
  A.gauge=Math.min(100,A.gauge+dmg*1.3);T.gauge=Math.min(100,T.gauge+dmg*0.6);
@@ -119,7 +124,7 @@ function koCheck(G,F){
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
   F.score-=1;
   if(F.lastBy>=0&&G.frame-F.lastT<480){const A=G.fighters.find(o=>o.id===F.lastBy);if(A&&A!==F)A.score+=1}
-  F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;
+  F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
 }
 function respawn(F){
@@ -135,6 +140,11 @@ function stepFighter(G,F,inp){
  F.an++;
  const act=G.phase==='fight';
  const dir=((h&IN.R)?1:0)-((h&IN.L)?1:0);
+ if(F.st==='hit'&&F.lock){
+  const A=G.fighters.find(o=>o.id===F.lock.by);
+  if(!A||A.st!=='move'||A.mv!=='sp'){F.lock=null;F.stun=18}
+  else{F.x=A.x+A.face*F.lock.dx;F.y=A.y+F.lock.dy;F.vx=F.vy=0;F.gr=false;F.face=-A.face;koCheck(G,F);return}
+ }
  if(F.st==='hit'){
   F.stun--;
   physics(G,F,HITGRAV,0.95);
