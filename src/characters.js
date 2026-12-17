@@ -82,7 +82,7 @@ const CHARS={
       whiff:{at:16,lag:62},
       hits:[HB(3,14,4,-42,32,32,5,3,0,30,{g:1,lock:[18,-6]}),HB(18,23,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(36,41,-6,-58,36,56,6,7.5,0,86,{g:3,lock:[18,-6]}),HB(56,63,-6,-62,38,60,18,9.5,13,70,{g:4})],
       fx:(F,f)=>{
-        if(f===3)F.vx=7.5*F.face;if(f>3&&f<=14){if(Object.keys(F.hitMap).length)F.vx*=0.5;else F.vx*=0.9;if(!F.gr)F.vy=Math.min(F.vy,0)}
+        if(f===3)F.vx=15*F.face;if(f>3&&f<=14){if(Object.keys(F.hitMap).length)F.vx*=0.5;else F.vx*=0.9;if(!F.gr)F.vy=Math.min(F.vy,0)}
         if(f===18||f===36){F.vy=-8;F.vx=3.5*F.face;F.gr=false}
         if(f===56){F.vy=-10;F.vx=4.5*F.face;F.gr=false}
         if(f>=18&&f<70)F.vy-=0.12}}
