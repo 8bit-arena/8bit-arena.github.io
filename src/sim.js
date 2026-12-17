@@ -53,7 +53,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy){
  T.stun=Math.max(8,Math.min(40,Math.round(6+kb*1.3+pct*0.12)));
  T.jumps=Math.max(T.jumps,1);T.airUp=0; // 맞으면 공중 점프 1회와 복귀기를 돌려줌
  // 연타 필살기: 첫 타가 맞으면 상대를 붙잡아 마무리까지 확정
- if(hb.lock){T.lock={by:A.id,dx:hb.lock[0],dy:hb.lock[1]};T.vx=T.vy=0;T.stun=999;T.tum=0}
+ if(hb.lock){T.lock={by:A.id,mv:A.mv,dx:hb.lock[0],dy:hb.lock[1]};T.vx=T.vy=0;T.stun=999;T.tum=0}
  else T.lock=null;
  T.tum=kb>9?1:0;T.face=-dirX||T.face;
  T.lastBy=A.id;T.lastT=G.frame;
@@ -74,7 +74,7 @@ function checkHits(G,A,src,rect,hb,dirX,key){
 }
 function startMove(G,F,id){
  const M=CHAR(F).moves[id];
- if(id===4&&M.up){if(F.airUp)return;if(!F.gr)F.airUp=1}
+ if(M.up){const b=1<<id;if(F.airUp&b)return;if(!F.gr)F.airUp|=b} // 공중에서 착지 전 1번만
  if(id==='sp'){F.gauge=0;G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
  F.st='move';F.mv=id;F.mf=0;F.hitMap={};F.an=0;
 }
@@ -155,7 +155,7 @@ function stepFighter(G,F,inp){
  const dir=((h&IN.R)?1:0)-((h&IN.L)?1:0);
  if(F.st==='hit'&&F.lock){
   const A=G.fighters.find(o=>o.id===F.lock.by);
-  if(!A||A.st!=='move'||A.mv!=='sp'){F.lock=null;F.stun=18}
+  if(!A||A.st!=='move'||A.mv!==F.lock.mv){F.lock=null;F.stun=18}
   else{F.x=A.x+A.face*F.lock.dx;F.y=A.y+F.lock.dy;F.vx=F.vy=0;F.gr=false;F.face=-A.face;koCheck(G,F);return}
  }
  if(F.st==='hit'){

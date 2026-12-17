@@ -134,7 +134,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resLobby">대기실로 (캐릭터 바꾸기)</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.5.1</div>
+<div class="ver">v0.5.2</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -191,11 +191,23 @@ const CHARS={
    1:{name:'잽',len:14,tip:'fh',
       kf:[K(0),K(2,{fa1:60,fa2:80,lean:10}),K(3,{fa1:90,fa2:90,lean:18,ba1:5,ba2:150}),K(6,{fa1:90,fa2:90,lean:18,ba1:5,ba2:150}),K(14)],
       hits:[HB(3,5,8,-38,34,12,5,3.8,3.5,30)],fx:(F,f)=>{if(f===2&&F.gr)F.vx=3.5*F.face}},
-   2:{name:'로우킥',len:18,tip:'ff',
-      kf:[K(0),K(4,{fl1:75,fl2:10,lean:-8,fa1:20,fa2:140}),K(5,{fl1:72,fl2:74,lean:-18,bl1:-10,bl2:-10,fa1:20,fa2:140}),K(9,{fl1:72,fl2:74,lean:-18,bl1:-10,bl2:-10,fa1:20,fa2:140}),K(18)],
-      hits:[HB(5,8,6,-20,36,16,7,4,6,25)],fx:(F,f)=>{if(f===4&&F.gr)F.vx=3*F.face}},
-   3:{name:'대시 펀치',len:30,tip:'fh',
-      kf:[K(0),K(6,{lean:-12,fa1:-50,fa2:-80,ba1:40,ba2:120,fl1:35,fl2:0,bl1:-35,bl2:-30}),K(8,{lean:28,fa1:92,fa2:92,ba1:-50,ba2:-40,fl1:55,fl2:35,bl1:-55,bl2:-70}),K(16,{lean:28,fa1:92,fa2:92,ba1:-50,ba2:-40,fl1:55,fl2:35,bl1:-55,bl2:-70}),K(30)],
+   // 텍사스 수플렉스: 바로 앞 상대를 붙잡아 머리 위로 들어 올린 뒤 등 뒤로 메다꽂음. 놓치면 빈틈
+   2:{name:'텍사스 수플렉스',len:44,tip:'fh',
+      kf:[K(0),K(4,{lean:22,fa1:85,fa2:90,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(9,{lean:22,fa1:85,fa2:90,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(15,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:25,fl2:-5,bl1:-20,bl2:-25}),K(22,{lean:-60,head:-30,fa1:215,fa2:220,ba1:210,ba2:220,fl1:35,fl2:-40,bl1:-5,bl2:-50}),K(30,{lean:-60,head:-30,fa1:215,fa2:220,ba1:210,ba2:220,fl1:35,fl2:-40,bl1:-5,bl2:-50}),K(44)],
+      whiff:{at:9,lag:24},
+      hits:[HB(5,8,4,-40,28,34,3,0,0,0,{lock:[18,-4]})],
+      fx:(F,f,G)=>{
+        if(f===3&&F.gr)F.vx=2.5*F.face;
+        if(f<9||f>22)return;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if(f<22){const t=(f-8)/14;T.lock.dx=18*Math.cos(Math.PI*t);T.lock.dy=-4-40*Math.sin(Math.PI*t)}
+        else{T.lock=null;T.x=F.x-F.face*16;T.y=Math.min(T.y,F.y);
+          applyHit(G,F,T,{dmg:12,kb:6.5,kbg:11,ang:42},-F.face,T.x,F.y-10);
+          G.events.push({e:'shake',p:6});G.events.push({e:'land',x:T.x,y:F.y,p:2});
+          G.events.push({e:'txt',x:F.x,y:F.y-58,s:'수플렉스!',c:'#ffd23c'})}
+      }},
+   3:{name:'대시 펀치',len:36,tip:'fh',
+      kf:[K(0),K(6,{lean:-12,fa1:-50,fa2:-80,ba1:40,ba2:120,fl1:35,fl2:0,bl1:-35,bl2:-30}),K(8,{lean:28,fa1:92,fa2:92,ba1:-50,ba2:-40,fl1:55,fl2:35,bl1:-55,bl2:-70}),K(16,{lean:28,fa1:92,fa2:92,ba1:-50,ba2:-40,fl1:55,fl2:35,bl1:-55,bl2:-70}),K(36)],
       hits:[HB(8,15,6,-40,26,18,10,6,8.5,35)],fx:(F,f)=>{if(f===8){F.vx=10*F.face;if(!F.gr)F.vy=Math.min(F.vy,-1)}}},
    4:{name:'승룡권',len:40,tip:'fh',fire:1,up:1,inv:[1,6],
       kf:[K(0),K(3,A_CR),K(5,A_UP),K(16,A_UP),K(40,{fa1:120,fa2:140,lean:0,fl1:30,fl2:-20})],
@@ -217,10 +229,18 @@ const CHARS={
    1:{name:'앞차기',len:15,tip:'ff',
       kf:[K(0),K(2,{fl1:85,fl2:-25,lean:2,fa1:50,fa2:140,ba1:30,ba2:130}),K(4,{fl1:80,fl2:82,lean:-10,bl1:-25,bl2:-15,fa1:45,fa2:135,ba1:25,ba2:125}),K(7,{fl1:80,fl2:82,lean:-10,bl1:-25,bl2:-15,fa1:45,fa2:135,ba1:25,ba2:125}),K(10,{fl1:85,fl2:-20}),K(15)],
       hits:[HB(4,6,6,-30,36,16,5,4,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=3.5*F.face}},
-   // 돌려차기: 몸을 크게 뒤로 젖히며 발등이 아래→머리 위로 크게 돌아가는 상단 발차기 (상대를 띄움)
-   2:{name:'돌려차기',len:24,tip:'ff',
-      kf:[K(0),K(3,{fl1:55,fl2:-45,lean:-10,bl1:-10,bl2:-5,fa1:-30,fa2:20,ba1:60,ba2:120}),K(5,{fl1:120,fl2:70,lean:-35,bl1:-15,bl2:-10,fa1:-50,fa2:-20,ba1:95,ba2:120,rot:-8}),K(6,{fl1:140,fl2:150,lean:-50,bl1:-18,bl2:-12,fa1:-60,fa2:-30,ba1:100,ba2:110,rot:-12}),K(10,{fl1:140,fl2:150,lean:-50,bl1:-18,bl2:-12,fa1:-60,fa2:-30,ba1:100,ba2:110,rot:-12}),K(14,{fl1:70,fl2:20,lean:-15}),K(24)],
-      hits:[HB(6,9,2,-60,38,28,9,5,9,58)],fx:(F,f)=>{if(f===4&&F.gr)F.vx=2.5*F.face}},
+   // 나래차기: 살짝 떠올라 공중에 머문 채 양발을 번갈아 앞으로 3번 차고, 마지막 발로 날려 보냄 (착지 전 1번)
+   2:{name:'나래차기',len:38,tip:'ff',up:1,
+      kf:[K(0),K(3,{lean:-5,fl1:40,fl2:-60,bl1:-10,bl2:-40,fa1:40,fa2:100,ba1:-30,ba2:60}),
+          K(6,{lean:-25,fl1:100,fl2:95,bl1:-20,bl2:-50,fa1:-20,fa2:30,ba1:60,ba2:110}),K(9,{lean:-20,fl1:30,fl2:-50,bl1:-30,bl2:-40,fa1:-20,fa2:30,ba1:60,ba2:110}),
+          K(12,{lean:-25,bl1:100,bl2:95,fl1:-20,fl2:-50,fa1:60,fa2:110,ba1:-20,ba2:30}),K(15,{lean:-20,bl1:30,bl2:-50,fl1:-30,fl2:-40,fa1:60,fa2:110,ba1:-20,ba2:30}),
+          K(18,{lean:-35,fl1:110,fl2:110,bl1:-25,bl2:-60,fa1:-40,fa2:-10,ba1:70,ba2:120}),K(24,{lean:-35,fl1:110,fl2:110,bl1:-25,bl2:-60,fa1:-40,fa2:-10,ba1:70,ba2:120}),K(38)],
+      hits:[HB(6,8,4,-40,36,22,4,2.5,0,55,{g:1}),HB(12,14,4,-40,36,22,4,2.5,0,55,{g:2}),HB(18,22,4,-44,40,24,8,6,10,35,{g:3})],
+      fx:(F,f,G)=>{
+        if(f===2){F.vy=F.gr?-5:Math.min(F.vy,-2.5);F.gr=false}
+        if(f>=5&&f<=23){F.vy=Math.min(F.vy,0.2);F.vx=2.2*F.face}
+        if(f===18)G.events.push({e:'shake',p:2});
+      }},
    // 뒤후리기: 등을 보이며 한 바퀴 돌고, 곧게 편 뒷다리가 뒤쪽 아래→앞쪽 위로 크게 휘두르며 살짝 뜀
    3:{name:'뒤후리기',len:34,tip:'bf',
       kf:[K(0),K(4,{flip:1,lean:20,head:-25,fl1:10,fl2:-10,bl1:-25,bl2:-25,fa1:-40,fa2:-20,ba1:40,ba2:80}),K(8,{flip:1,lean:30,head:-35,fl1:5,fl2:-5,bl1:-40,bl2:-40,fa1:-60,fa2:-40,ba1:60,ba2:90}),K(9,{lean:-20,bl1:-95,bl2:-95,fl1:0,fl2:-5,fa1:60,fa2:90,ba1:-60,ba2:-90}),K(11,{lean:-35,bl1:30,bl2:30,fl1:-5,fl2:-5,fa1:-30,fa2:-10,ba1:-80,ba2:-100}),K(13,{lean:-45,bl1:125,bl2:125,fl1:-8,fl2:-8,fa1:-70,fa2:-50,ba1:-100,ba2:-120}),K(17,{lean:-45,bl1:125,bl2:125,fl1:-8,fl2:-8,fa1:-70,fa2:-50,ba1:-100,ba2:-120}),K(22,{lean:-15,bl1:40,bl2:0}),K(34)],
@@ -312,7 +332,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy){
  T.stun=Math.max(8,Math.min(40,Math.round(6+kb*1.3+pct*0.12)));
  T.jumps=Math.max(T.jumps,1);T.airUp=0; // 맞으면 공중 점프 1회와 복귀기를 돌려줌
  // 연타 필살기: 첫 타가 맞으면 상대를 붙잡아 마무리까지 확정
- if(hb.lock){T.lock={by:A.id,dx:hb.lock[0],dy:hb.lock[1]};T.vx=T.vy=0;T.stun=999;T.tum=0}
+ if(hb.lock){T.lock={by:A.id,mv:A.mv,dx:hb.lock[0],dy:hb.lock[1]};T.vx=T.vy=0;T.stun=999;T.tum=0}
  else T.lock=null;
  T.tum=kb>9?1:0;T.face=-dirX||T.face;
  T.lastBy=A.id;T.lastT=G.frame;
@@ -333,7 +353,7 @@ function checkHits(G,A,src,rect,hb,dirX,key){
 }
 function startMove(G,F,id){
  const M=CHAR(F).moves[id];
- if(id===4&&M.up){if(F.airUp)return;if(!F.gr)F.airUp=1}
+ if(M.up){const b=1<<id;if(F.airUp&b)return;if(!F.gr)F.airUp|=b} // 공중에서 착지 전 1번만
  if(id==='sp'){F.gauge=0;G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
  F.st='move';F.mv=id;F.mf=0;F.hitMap={};F.an=0;
 }
@@ -414,7 +434,7 @@ function stepFighter(G,F,inp){
  const dir=((h&IN.R)?1:0)-((h&IN.L)?1:0);
  if(F.st==='hit'&&F.lock){
   const A=G.fighters.find(o=>o.id===F.lock.by);
-  if(!A||A.st!=='move'||A.mv!=='sp'){F.lock=null;F.stun=18}
+  if(!A||A.st!=='move'||A.mv!==F.lock.mv){F.lock=null;F.stun=18}
   else{F.x=A.x+A.face*F.lock.dx;F.y=A.y+F.lock.dy;F.vx=F.vy=0;F.gr=false;F.face=-A.face;koCheck(G,F);return}
  }
  if(F.st==='hit'){
@@ -1081,7 +1101,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.5.1';
+const VERSION='0.5.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
