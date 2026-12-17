@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.5';
+const VERSION='0.5.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -38,7 +38,7 @@ function cpuInput(F){
 }
 
 // ---------- 화면 크기 ----------
-function fit(){const s=Math.max(1,Math.min(innerWidth/W,innerHeight/H));cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px'}
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px'}
 addEventListener('resize',fit);fit();
 
 // ---------- 화면 전환 ----------

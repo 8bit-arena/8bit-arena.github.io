@@ -291,6 +291,10 @@ function render(ctx,view,meId){
   ctx.fillStyle=SLOT_COL[F.slot];ctx.font='9px Galmuri9, monospace';ctx.textAlign='center';
   ctx.fillText(tag,Math.round(F.x),Math.round(top));
   rect(ctx,F.x-2,top+2,5,1,SLOT_COL[F.slot]);rect(ctx,F.x-1,top+3,3,1,SLOT_COL[F.slot]);
+  if(touchHud()){ // 모바일: 머리 위 작은 체력바
+   const k=Math.max(0,C.hp-F.dmg)/C.hp,bx=Math.round(F.x-14),by=Math.round(top-16);
+   rect(ctx,bx,by,28,5,OL);rect(ctx,bx+1,by+1,Math.round(26*k),3,k>0.5?'#46d36a':k>0.25?'#f2c23c':'#f24c3c');
+  }
   // 기절 별
   if(F.st==='hit'&&F.stun>40){for(let i=0;i<3;i++){const a=F.an*0.2+i*2.1;rect(ctx,F.x+Math.cos(a)*9-1,F.y-C.hurt.h-4+Math.sin(a)*3,3,3,'#ffe066')}}
   // 부활 발판
@@ -355,8 +359,10 @@ function drawSpBanner(ctx,view){
  drawFighter(ctx,big,{pose:movePose(C.moves.sp,30)});
  ctx.globalAlpha=1;
 }
+function touchHud(){return typeof isTouch!=='undefined'&&isTouch}
 function drawHUD(ctx,view,meId){
- const n=view.f.length,pw=Math.min(150,(W-20)/n-6),y0=H-44;
+ // 모바일은 아래쪽이 조작 버튼에 가려서 체력 패널을 화면 위쪽에 그림
+ const top=touchHud(),n=view.f.length,pw=Math.min(150,(W-20)/n-6),y0=top?46:H-44,py0=top?y0+42:y0-9;
  view.f.forEach((F,i)=>{
   const x0=Math.round(W/2-(n*(pw+6))/2+i*(pw+6)),C=CHARS[F.ch];
   ctx.fillStyle='rgba(20,10,30,0.78)';ctx.fillRect(x0,y0,pw,40);
@@ -381,8 +387,8 @@ function drawHUD(ctx,view,meId){
   ctx.fillText(hp<=0?'위험!':Math.ceil(hp)+'/'+C.hp,x0+4,y0+38);
   // 라운드 승리 표시
   const rw=view.rw[F.id]||0;
-  ctx.fillStyle='rgba(20,10,30,0.78)';ctx.fillRect(x0,y0-9,14+WIN_ROUNDS*9,9);
-  for(let r=0;r<WIN_ROUNDS;r++){const px=x0+4+r*9,py=y0-7;rect(ctx,px,py,6,5,OL);rect(ctx,px+1,py+1,4,3,r<rw?'#ffd23c':'#4a3a5a')}
+  ctx.fillStyle='rgba(20,10,30,0.78)';ctx.fillRect(x0,py0,14+WIN_ROUNDS*9,9);
+  for(let r=0;r<WIN_ROUNDS;r++){const px=x0+4+r*9,py=py0+2;rect(ctx,px,py,6,5,OL);rect(ctx,px+1,py+1,4,3,r<rw?'#ffd23c':'#4a3a5a')}
   if(F.gone){ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(x0,y0,pw,40);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('나감',x0+pw/2,y0+24)}
  });
  // 타이머

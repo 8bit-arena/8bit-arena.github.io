@@ -24,9 +24,9 @@ const CHARS={
   body:{thigh:7,shin:7,torso:13,uarm:7,farm:7,headR:6,limbW:5,legW:5,torsoW:13},
   col:{skin:'#f2c28f',top:'#f4f1ea',topAcc:'#d23c3c',armU:'#f4f1ea',armL:'#f2c28f',legU:'#2f6b3a',legL:'#2f6b3a',hand:'#f2c28f',foot:'#5a3420',hair:'#2a1a10',main:'#d23c3c'},
   moves:{
-   1:{name:'피자 던지기',len:24,tip:'fh',prop:'pizza',
-      kf:[K(0),K(7,{lean:-12,fa1:-130,fa2:-160,ba1:40,ba2:80}),K(9,{lean:15,fa1:100,fa2:95,ba1:-20,ba2:-10}),K(13,{lean:15,fa1:100,fa2:95,ba1:-20,ba2:-10}),K(24)],
-      hits:[],fx:(F,f,G)=>{if(f===9)spawnProj(G,F,{k:'pizza',dx:14,dy:-30,vx:6.5,vy:-1,gr:0.06,life:80,r:6,dmg:6,kb:3,kbg:6,ang:30})}},
+   1:{name:'피자 던지기',len:28,tip:'fh',prop:'pizza',
+      kf:[K(0),K(9,{lean:-12,fa1:-130,fa2:-160,ba1:40,ba2:80}),K(11,{lean:15,fa1:100,fa2:95,ba1:-20,ba2:-10}),K(15,{lean:15,fa1:100,fa2:95,ba1:-20,ba2:-10}),K(28)],
+      hits:[],fx:(F,f,G)=>{if(f===11)spawnProj(G,F,{k:'pizza',dx:14,dy:-30,vx:6.5,vy:-1,gr:0.06,life:80,r:6,dmg:6,kb:3,kbg:6,ang:30})}},
    2:{name:'엉덩이 박치기',len:32,tip:'hip',
       kf:[K(0),K(4,{flip:1,lean:20,fa1:-20,fa2:-40,ba1:-30,ba2:-60,fl1:40,fl2:-10,bl1:-10,bl2:-30}),K(9,Object.assign({},B_BUTT,{lean:35})),K(10,B_BUTT),K(18,B_BUTT),K(32)],
       hits:[HB(10,15,-2,-30,28,22,11,5.5,10,38)],
@@ -61,9 +61,9 @@ const CHARS={
       kf:[K(0),K(3,A_CR),K(5,A_UP),K(16,A_UP),K(40,{fa1:120,fa2:140,lean:0,fl1:30,fl2:-20})],
       hits:[HB(4,7,0,-54,30,50,16,7.5,12,78),HB(8,14,0,-62,24,32,6,4,4,72)],
       fx:(F,f)=>{if(f===4){F.vy=-11;F.vx=3.2*F.face;F.gr=false}if(f>12)F.vx*=0.88}},
-   sp:{name:'버닝 승룡 콤보',len:92,tip:'fh',fire:1,inv:[0,60],
-      kf:[K(0),K(6,A_CR),K(9,A_UP),K(20,A_UP),K(24,A_CR),K(27,A_UPB),K(40,A_UPB),K(44,A_CR),K(47,A_UP),K(72,A_UP),K(92,{fa1:120,fa2:140})],
-      whiff:{at:14,lag:45},hits:[HB(8,13,-6,-58,36,56,6,7.5,0,86,{g:1,lock:[18,-6]}),HB(26,31,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(46,53,-6,-62,38,60,18,9.5,13,70,{g:3})],
+   sp:{name:'버닝 승룡 콤보',len:102,tip:'fh',fire:1,inv:[0,60],
+      kf:[K(0),K(6,A_CR),K(9,A_UP),K(20,A_UP),K(24,A_CR),K(27,A_UPB),K(40,A_UPB),K(44,A_CR),K(47,A_UP),K(72,A_UP),K(102,{fa1:120,fa2:140})],
+      whiff:{at:14,lag:62},hits:[HB(8,13,-6,-58,36,56,6,7.5,0,86,{g:1,lock:[18,-6]}),HB(26,31,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(46,53,-6,-62,38,60,18,9.5,13,70,{g:3})],
       fx:(F,f)=>{if(f===8||f===26){F.vy=-8;F.vx=3.5*F.face;F.gr=false}if(f===46){F.vy=-10;F.vx=4.5*F.face;F.gr=false}if(f<60)F.vy-=0.12}}
   }},
  harin:{
@@ -98,9 +98,9 @@ const CHARS={
           if(F.gr){F.mf=35;F.vx*=0.2;G.events.push({e:'shake',p:4});G.events.push({e:'land',x:F.x+F.face*14,y:F.y,p:2})}
           else{F.vy=8.5;F.vx=5*F.face}
         }}},
-   sp:{name:'회오리 연속 발차기',len:84,tip:'ff',inv:[0,12],wind:1,
-      kf:[K(0),K(8,{lean:-20,fl1:100,fl2:40,fa1:60,fa2:120}),K(10,Object.assign({},H_SPIN,{rot:0})),K(48,Object.assign({},H_SPIN,{rot:1440})),K(51,{lean:-30,fl1:40,fl2:0,bl1:-20,bl2:-20,rot:1440}),K(53,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(60,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(84,{rot:1440})],
-      whiff:{at:18,lag:45},hits:[HB(10,48,-22,-44,48,40,2,3.2,0,72,{g:1,re:6,lock:[18,-6]}),HB(52,57,-4,-48,38,32,11,9,12,40,{g:2})],
+   sp:{name:'회오리 연속 발차기',len:94,tip:'ff',inv:[0,12],wind:1,
+      kf:[K(0),K(8,{lean:-20,fl1:100,fl2:40,fa1:60,fa2:120}),K(10,Object.assign({},H_SPIN,{rot:0})),K(48,Object.assign({},H_SPIN,{rot:1440})),K(51,{lean:-30,fl1:40,fl2:0,bl1:-20,bl2:-20,rot:1440}),K(53,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(60,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(94,{rot:1440})],
+      whiff:{at:18,lag:62},hits:[HB(10,48,-22,-44,48,40,2,3.2,0,72,{g:1,re:6,lock:[18,-6]}),HB(52,57,-4,-48,38,32,11,9,12,40,{g:2})],
       fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}}}
   }}
 };
