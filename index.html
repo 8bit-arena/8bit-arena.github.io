@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>픽셀 난투 - 온라인 플랫폼 대전</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <style>
@@ -45,6 +46,27 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 #lobbyList li{border:2px solid;width:170px;padding:8px;margin:4px;background:#1a1028;font-size:13px}#lobbyList li span{float:right;color:#bba8d0}#lobbyList i{color:#6a5a7a}
 #result{justify-content:center;background:rgba(10,5,20,.92)}#result h1{font-family:Galmuri14,monospace;color:#ffd23c;font-size:40px}
 #result ul{list-style:none;padding:0;font-size:15px;line-height:2}
+#keyList{min-width:min(560px,94vw)}
+.krow{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #3a2a4a;padding:2px 0;font-size:13px}.krow .kl{flex:1}
+.kslot{min-width:110px;font-size:12px;padding:5px 8px;margin:2px}.kslot.wait{background:#ffd23c;color:#160f1e}
+.ktab.on{background:#ffd23c;color:#160f1e}
+#touch{position:fixed;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none}
+#joyZone{position:absolute;left:0;top:0;bottom:0;width:50%;pointer-events:auto;touch-action:none}
+#joyZone .hint{position:absolute;left:24px;bottom:18px;font-size:12px;color:rgba(255,255,255,.35)}
+#joyBase{display:none;position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35)}
+#knob{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:rgba(255,210,60,.75);border:3px solid #160f1e}
+#btns{position:absolute;right:14px;bottom:14px;width:210px;height:190px;pointer-events:none}
+.tbtn{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;color:#160f1e;border:3px solid #160f1e;box-shadow:0 4px 0 #160f1e;opacity:.85}
+.tbtn.on{transform:translateY(3px);box-shadow:0 1px 0 #160f1e;opacity:1}
+.tbtn.at{width:86px;height:86px;right:70px;bottom:0;background:#ff6a4a}
+.tbtn.jp{width:70px;height:70px;right:0;bottom:70px;background:#4d8dff;color:#fff}
+.tbtn.sp{width:64px;height:64px;right:96px;bottom:104px;background:#ffd23c}
+body:not(.touch) #touch{display:none}
+body.touch .pc{display:none}
+#rotate{display:none;position:fixed;inset:0;background:#120a1c;align-items:center;justify-content:center;font-size:20px;z-index:20}
+@media (orientation:portrait){body.touch #game.on #rotate{display:flex}}
+body.touch #quit{top:4px;right:auto;left:4px}
+@media (max-width:700px){#menu h1{font-size:38px}.card{width:46vw;max-width:210px;padding:5px}.card .ds{display:none}h2{font-size:16px}}
 .ver{position:fixed;left:8px;bottom:6px;font-size:11px;color:#6a5a7a}
 </style>
 </head>
@@ -53,24 +75,37 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
  <h1>픽셀 난투</h1>
  <div class="sub">날려버려라! 2D 픽셀 플랫폼 대전 · 최대 4명 온라인</div>
  <div class="row"><input id="name" maxlength="10" placeholder="닉네임"></div>
- <div class="row"><button id="bCpu">🤖 혼자 연습 (컴퓨터 상대)</button><button id="bLocal">🎮 한 키보드 2인 대전</button></div>
+ <div class="row"><button id="bCpu">🤖 혼자 연습 (컴퓨터 상대)</button><button id="bLocal" class="pc">🎮 한 키보드 2인 대전</button></div>
  <div class="row"><button class="alt" id="bHost">🌐 온라인 방 만들기</button></div>
  <div class="row"><input id="code" maxlength="6" placeholder="방 코드" style="width:120px;text-transform:uppercase"><button class="alt" id="bJoin">방 참가</button></div>
- <div class="row"><button class="gray" id="help">❓ 조작법 / 규칙</button><button class="gray" id="mute">🔊 소리 켜짐</button></div>
+ <div class="row"><button class="gray" id="help">❓ 조작법 / 규칙</button><button class="gray pc" id="bKeys">⌨ 키 설정</button><button class="gray" id="mute">🔊 소리 켜짐</button></div>
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
   화면 밖으로 날아가면 <b>-1점</b>, 날려보낸 사람은 <b>+1점</b>. 라운드(90초)가 끝났을 때 점수가 가장 높은 사람이 라운드 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
   공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요.<br><br>
-  <b>1P / 온라인</b> 이동 <kbd>A</kbd><kbd>D</kbd> 점프 <kbd>W</kbd>(공중 점프 가능) 내려가기 <kbd>S</kbd> · 기술 <kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd> · 필살기 <kbd>T</kbd> 또는 <kbd>Space</kbd> (온라인은 방향키 이동도 가능)<br>
-  <b>2P</b> 이동 <kbd>←</kbd><kbd>→</kbd> 점프 <kbd>↑</kbd> 내려가기 <kbd>↓</kbd> · 기술 숫자패드 <kbd>1</kbd><kbd>2</kbd><kbd>4</kbd><kbd>5</kbd> 필살기 <kbd>0</kbd> (숫자패드 없으면 <kbd>,</kbd><kbd>.</kbd><kbd>L</kbd><kbd>;</kbd> 필살기 <kbd>/</kbd>)<br>
+  <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
+  &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>
+  <b>PC (기본값)</b> 이동 <kbd>A</kbd><kbd>D</kbd> 또는 방향키 · 점프 <kbd>W</kbd>/<kbd>Space</kbd> · 아래 <kbd>S</kbd> (길게 누르면 발판에서 내려감)<br>
+  &nbsp;공격 <kbd>J</kbd> 또는 <b>마우스 왼쪽</b> · 필살기 <kbd>K</kbd> 또는 <b>마우스 오른쪽</b> · 기술 바로 쓰기 <kbd>1</kbd>~<kbd>4</kbd> · 모든 키는 ⌨ 키 설정에서 바꿀 수 있어요<br>
+  <b>2P (한 키보드 대전)</b> 방향키 이동/점프 · 공격 숫자패드<kbd>1</kbd> 또는 <kbd>.</kbd> · 필살기 숫자패드<kbd>2</kbd> 또는 <kbd>/</kbd><br>
+  <b>모바일</b> 화면을 가로로 돌리고, 왼쪽 아무 곳이나 눌러 끌면 조이스틱, 오른쪽 버튼으로 공격/필살/점프<br>
+  <b>온라인 팁</b> 같은 와이파이끼리는 잘 연결돼요. 데이터(LTE/5G)끼리는 통신사에 따라 연결이 안 될 수 있어요.<br>
   <kbd>Esc</kbd> 메뉴로 나가기
  </div>
 </div>
 
 <div class="screen" id="local">
- <h2>1P (WASD + F G H J)</h2><div class="cards" id="sel1"></div>
- <h2 id="selT2">2P (방향키 + 숫자패드)</h2><div class="cards" id="sel2"></div>
+ <h2>1P (WASD 이동 · J 공격 · K 필살)</h2><div class="cards" id="sel1"></div>
+ <h2 id="selT2">2P (방향키 · 숫자패드1 공격 · 2 필살)</h2><div class="cards" id="sel2"></div>
  <div class="row"><button class="gray" id="localBack">← 뒤로</button><button id="localGo" disabled>⚔ 대전 시작!</button></div>
+</div>
+
+<div class="screen" id="keys">
+ <h2>⌨ 키 설정</h2>
+ <div class="row"><button class="ktab gray" data-t="p1">1P / 온라인</button><button class="ktab gray" data-t="p2">2P (한 키보드 대전)</button></div>
+ <div style="font-size:12px;color:#bba8d0">칸을 누르고 원하는 키나 마우스 버튼을 누르세요 · Backspace = 지우기 · Esc = 취소</div>
+ <div class="panel" id="keyList"></div>
+ <div class="row"><button class="gray" id="keysBack">← 저장하고 돌아가기</button><button class="gray" id="keysReset">기본값으로</button></div>
 </div>
 
 <div class="screen" id="lobby">
@@ -83,14 +118,18 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
  <div class="row"><button class="gray" id="lobbyBack">← 나가기</button><button id="lobbyStart" disabled>⚔ 게임 시작</button><span id="lobbyWait" style="color:#bba8d0">방장이 시작하기를 기다리는 중...</span></div>
 </div>
 
-<div class="screen" id="game"><canvas id="c" width="640" height="360"></canvas><button class="gray" id="quit">나가기 (Esc)</button></div>
+<div class="screen" id="game"><canvas id="c" width="640" height="360"></canvas><button class="gray" id="quit">나가기 (Esc)</button>
+ <div id="touch"><div id="joyZone"><div id="joyBase"><div id="knob"></div></div><span class="hint">여기를 눌러 끌기</span></div>
+  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div></div></div>
+ <div id="rotate">📱 화면을 가로로 돌려주세요</div>
+</div>
 
 <div class="screen" id="result">
  <h1 id="resT"></h1><ul id="resL"></ul>
  <div class="row"><button id="resAgain">다시 하기</button><span id="resWait" style="color:#bba8d0">방장이 다시 시작하기를 기다리는 중...</span><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.1</div>
+<div class="ver">v0.2</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -197,7 +236,7 @@ const STAGE={main:{x0:120,x1:520,y:270,b:330},plats:[{x0:170,x1:270,y:205},{x0:3
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
 const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2;
 // 입력 비트
-const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256};
+const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024};
 
 function newGame(players){
  const G={frame:0,round:1,phase:'intro',pt:0,timer:ROUND_SEC*60,fighters:[],projs:[],events:[],roundWins:{},hitstop:0,winner:null,roundWinner:null,pid:0};
@@ -349,13 +388,18 @@ function stepFighter(G,F,inp){
    }else{
     if(dir){F.vx+=dir*0.32;const lim=C.spd*0.95;if(Math.abs(F.vx)>lim)F.vx*=0.94}else F.vx*=0.985;
    }
-   if(p&IN.U){
+   if(p&IN.J){
     if(F.gr){F.vy=-C.jump;F.gr=false;G.events.push({e:'jump',x:F.x,y:F.y})}
     else if(F.jumps>0){F.jumps--;F.vy=-C.jump*0.9;F.ff=0;if(dir)F.vx=dir*C.spd*0.8;G.events.push({e:'djump',x:F.x,y:F.y})}
    }
-   if((p&IN.D)&&onPlatOnly(F)){F.drop=12;F.gr=false;F.y+=1}
+   F.dh=(h&IN.D)?(F.dh||0)+1:0;
+   if(F.dh===5&&onPlatOnly(F)){F.drop=12;F.gr=false;F.y+=1}
    if((h&IN.D)&&!F.gr&&F.vy>0)F.ff=1;
    if((p&IN.SP)&&F.gauge>=100){if(dir)F.face=dir;startMove(G,F,'sp')}
+   else if(p&IN.AT){ // 간단 조작: 공격 버튼 + 방향
+    const id=(h&IN.U)?4:(h&IN.D)?2:dir?3:1;
+    if(dir)F.face=dir;startMove(G,F,id);
+   }
    else for(const [bit,id] of [[IN.A1,1],[IN.A2,2],[IN.A3,3],[IN.A4,4]])if(p&bit){if(dir)F.face=dir;startMove(G,F,id);break}
   }else F.vx*=0.7;
   if(F.st!=='move'){
@@ -822,26 +866,119 @@ function drawHUD(ctx,view,meId){
  }
 }
 
+// ---- input.js ----
+// ===== 입력: 키보드/마우스 키 설정 + 모바일 터치 =====
+const ACTIONS=[
+ ['left','왼쪽 이동',IN.L],['right','오른쪽 이동',IN.R],['up','위 (위 공격 방향)',IN.U],['down','아래 (아래 공격, 길게: 발판 내려가기)',IN.D],
+ ['jump','점프',IN.J],['attack','공격 (방향 + 공격 = 기술 4개)',IN.AT],['special','필살기',IN.SP],
+ ['s1','기술 1 바로 쓰기',IN.A1],['s2','기술 2 바로 쓰기',IN.A2],['s3','기술 3 바로 쓰기',IN.A3],['s4','기술 4 바로 쓰기',IN.A4]
+];
+const DEFAULT_KEYS={
+ p1:{left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['Space','KeyW'],attack:['KeyJ','Mouse0'],special:['KeyK','Mouse2'],s1:['Digit1',''],s2:['Digit2',''],s3:['Digit3',''],s4:['Digit4','']},
+ p2:{left:['ArrowLeft',''],right:['ArrowRight',''],up:['ArrowUp',''],down:['ArrowDown',''],jump:['ArrowUp',''],attack:['Numpad1','Period'],special:['Numpad2','Slash'],s1:['',''],s2:['',''],s3:['',''],s4:['','']}
+};
+// 2인 대전일 때 1P는 방향키를 쓰지 않는다(2P와 겹침)
+let KEYS=JSON.parse(JSON.stringify(DEFAULT_KEYS));
+try{const s=JSON.parse(localStorage.getItem('pxKeys2')||'null');if(s&&s.p1&&s.p2){for(const pl of ['p1','p2'])for(const a of ACTIONS)if(Array.isArray(s[pl][a[0]]))KEYS[pl][a[0]]=s[pl][a[0]].slice(0,2)}}catch(_){}
+const saveKeys=()=>localStorage.setItem('pxKeys2',JSON.stringify(KEYS));
+function keyName(c){
+ if(!c)return '-';
+ const M={Space:'Space',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Mouse0:'마우스 왼쪽',Mouse1:'마우스 휠',Mouse2:'마우스 오른쪽',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",ShiftLeft:'왼쪽 Shift',ShiftRight:'오른쪽 Shift',ControlLeft:'왼쪽 Ctrl',ControlRight:'오른쪽 Ctrl',AltLeft:'Alt',Enter:'Enter',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Tab:'Tab'};
+ if(M[c])return M[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return '숫자패드 '+c.slice(6);return c;
+}
+const pressedCodes=new Set();
+function maskFor(pl,noArrows){
+ let m=0;const K=KEYS[pl];
+ for(const [id,,bit] of ACTIONS)for(const c of K[id])if(c&&pressedCodes.has(c)&&!(noArrows&&c.startsWith('Arrow')))m|=bit;
+ return m;
+}
+let rebinding=null;
+addEventListener('keydown',e=>{
+ if(rebinding){e.preventDefault();finishRebind(e.code==='Escape'?null:e.code==='Backspace'||e.code==='Delete'?'':e.code);return}
+ if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
+ if(running&&(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Slash'||e.code==='Quote'))e.preventDefault();
+ pressedCodes.add(e.code);
+});
+addEventListener('keyup',e=>pressedCodes.delete(e.code));
+addEventListener('blur',()=>pressedCodes.clear());
+addEventListener('mousedown',e=>{
+ if(rebinding){if(e.target.closest&&e.target.closest('.kslot'))return;e.preventDefault();finishRebind('Mouse'+e.button);return}
+ if(running&&e.target===cv)pressedCodes.add('Mouse'+e.button);
+});
+addEventListener('mouseup',e=>pressedCodes.delete('Mouse'+e.button));
+addEventListener('contextmenu',e=>{if(running||rebinding)e.preventDefault()});
+
+// --- 키 설정 화면 ---
+let keyTab='p1';
+function renderKeys(){
+ const box=$('keyList');box.innerHTML='';
+ for(const [id,label] of ACTIONS){
+  const row=document.createElement('div');row.className='krow';
+  row.innerHTML='<span class="kl">'+label+'</span>';
+  for(let i=0;i<2;i++){
+   const b=document.createElement('button');b.className='kslot gray';
+   const c=KEYS[keyTab][id][i];
+   b.textContent=rebinding&&rebinding.id===id&&rebinding.i===i?'키를 누르세요…':keyName(c);
+   if(rebinding&&rebinding.id===id&&rebinding.i===i)b.classList.add('wait');
+   b.onclick=e=>{e.stopPropagation();rebinding={id,i};renderKeys()};
+   row.appendChild(b);
+  }
+  box.appendChild(row);
+ }
+ for(const t of document.querySelectorAll('.ktab'))t.classList.toggle('on',t.dataset.t===keyTab);
+}
+function finishRebind(code){
+ const r=rebinding;rebinding=null;
+ if(code!==null){
+  // 같은 플레이어 안에서 겹치는 키는 지운다 (점프/위처럼 일부러 겹친 기본값은 허용)
+  if(code)for(const [id] of ACTIONS)for(let i=0;i<2;i++)if(KEYS[keyTab][id][i]===code&&!(id===r.id&&i===r.i))KEYS[keyTab][id][i]='';
+  KEYS[keyTab][r.id][r.i]=code;saveKeys();sfx('ui');
+ }
+ renderKeys();
+}
+function openKeys(){keyTab='p1';rebinding=null;renderKeys();show('keys')}
+
+// --- 모바일 터치 ---
+const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+const touch={mask:0,joy:null,btn:{}};
+function touchMask(){
+ let m=0;const j=touch.joy;
+ if(j){const dx=j.x-j.ox,dy=j.y-j.oy;if(dx<-16)m|=IN.L;if(dx>16)m|=IN.R;if(dy<-26)m|=IN.U;if(dy>26)m|=IN.D}
+ for(const k in touch.btn)if(touch.btn[k])m|=touch.btn[k];
+ return m;
+}
+function setupTouch(){
+ const T=$('touch');if(!isTouch){T.style.display='none';return}
+ const knob=$('knob'),base=$('joyBase');
+ const zone=$('joyZone');
+ const upd=()=>{const j=touch.joy;if(!j){base.style.display='none';return}
+  base.style.display='block';base.style.left=(j.ox-55)+'px';base.style.top=(j.oy-55)+'px';
+  let dx=j.x-j.ox,dy=j.y-j.oy;const d=Math.hypot(dx,dy),mx=45;if(d>mx){dx*=mx/d;dy*=mx/d}
+  knob.style.transform='translate('+dx+'px,'+dy+'px)'};
+ zone.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];if(!touch.joy){touch.joy={id:t.identifier,ox:t.clientX,oy:t.clientY,x:t.clientX,y:t.clientY};upd();ac()}},{passive:false});
+ zone.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(touch.joy&&t.identifier===touch.joy.id){touch.joy.x=t.clientX;touch.joy.y=t.clientY;upd()}},{passive:false});
+ const end=e=>{for(const t of e.changedTouches)if(touch.joy&&t.identifier===touch.joy.id){touch.joy=null;upd()}};
+ zone.addEventListener('touchend',end);zone.addEventListener('touchcancel',end);
+ for(const b of document.querySelectorAll('.tbtn')){
+  const bit=IN[b.dataset.bit];
+  b.addEventListener('touchstart',e=>{e.preventDefault();touch.btn[b.dataset.bit]=bit;b.classList.add('on');ac()},{passive:false});
+  const off=e=>{e.preventDefault();touch.btn[b.dataset.bit]=0;b.classList.remove('on')};
+  b.addEventListener('touchend',off,{passive:false});b.addEventListener('touchcancel',off,{passive:false});
+ }
+}
+
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.1';
+const VERSION='0.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
 let G=null,view=null,meId=0,running=false;
 
-// ---------- 입력 ----------
-const keys=new Set();
-const MAP_P1={KeyA:IN.L,KeyD:IN.R,KeyW:IN.U,KeyS:IN.D,KeyF:IN.A1,KeyG:IN.A2,KeyH:IN.A3,KeyJ:IN.A4,KeyT:IN.SP,Space:IN.SP};
-const MAP_P2={ArrowLeft:IN.L,ArrowRight:IN.R,ArrowUp:IN.U,ArrowDown:IN.D,Numpad1:IN.A1,Numpad2:IN.A2,Numpad4:IN.A3,Numpad5:IN.A4,Numpad0:IN.SP,Comma:IN.A1,Period:IN.A2,KeyL:IN.A3,Semicolon:IN.A4,Slash:IN.SP};
-const MAP_ONLINE=Object.assign({},MAP_P1,{ArrowLeft:IN.L,ArrowRight:IN.R,ArrowUp:IN.U,ArrowDown:IN.D});
-addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.tagName==='INPUT')return;if(running&&(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Slash'))e.preventDefault();keys.add(e.code)});
-addEventListener('keyup',e=>keys.delete(e.code));
-addEventListener('blur',()=>keys.clear());
-const maskOf=map=>{let m=0;for(const k of keys)if(map[k])m|=map[k];return m};
+// ---------- 입력 (input.js) ----------
 const edge={};
-function readInput(tag,map){const m=maskOf(map),p=m&~(edge[tag]||0);edge[tag]=m;return {held:m,pressed:p}}
-
+function readInput(tag,m){const p=m&~(edge[tag]||0);edge[tag]=m;return {held:m,pressed:p}}
+const myMask=()=>maskFor('p1',mode==='local')|touchMask();
 // ---------- 컴퓨터(연습 상대) ----------
 const cpuMem={};
 function cpuInput(F){
@@ -852,14 +989,14 @@ function cpuInput(F){
  const m0=STAGE.main;
  if(F.x<m0.x0-5||F.x>m0.x1+5){ // 복귀
   m|=F.x<320?IN.R:IN.L;
-  if(F.vy>0&&me.t%12===0)p|=IN.U;
+  if(F.vy>0&&me.t%12===0)p|=IN.J;
   if(F.vy>1&&F.y>m0.y-10&&F.ch==='andrew')p|=IN.A4;
  }else if(T&&F.st!=='hit'){
   const dx=T.x-F.x,dy=T.y-F.y;
   if(Math.abs(dx)>34)m|=dx>0?IN.R:IN.L;
   else if(me.t%20===0)m|=dx>0?IN.R:IN.L;
-  if(dy<-40&&F.gr&&me.t%30===0)p|=IN.U;
-  if(dy>20&&F.gr&&me.t%40===0)p|=IN.D;
+  if(dy<-40&&F.gr&&me.t%30===0)p|=IN.J;
+  if(dy>20&&F.gr&&me.t%40===0)m|=IN.D;
   if(--me.cool<=0&&Math.abs(dx)<46&&Math.abs(dy)<40){
    if(F.gauge>=100)p|=IN.SP;else p|=[IN.A1,IN.A2,IN.A3,IN.A4][Math.random()*4|0];
    me.cool=25+Math.random()*40;
@@ -887,7 +1024,7 @@ function makeCard(ch,onPick){
  const C=CHARS[ch],d=document.createElement('div');d.className='card';d.dataset.ch=ch;
  const pc=document.createElement('canvas');pc.width=96;pc.height=80;
  const bars=['hp','atk','def','spd'].map((k,i)=>'<div class="bar"><span>'+['체력','공격','방어','속도'][i]+'</span><i>'+'<b></b>'.repeat(C.bars[k])+'<u></u>'.repeat(5-C.bars[k])+'</i></div>').join('');
- const mv=[1,2,3,4].map(i=>'<li><kbd>'+i+'</kbd>'+C.moves[i].name+'</li>').join('')+'<li class="sp"><kbd>★</kbd>'+C.moves.sp.name+'</li>';
+ const mv=[1,2,3,4].map(i=>'<li><kbd>'+['공격','↓+공격','→+공격','↑+공격'][i-1]+'</kbd>'+C.moves[i].name+'</li>').join('')+'<li class="sp"><kbd>필살</kbd>'+C.moves.sp.name+'</li>';
  d.innerHTML='<div class="pv"></div><div class="nm" style="color:'+C.col.main+'">'+C.name+' <small>'+C.from+'</small></div><div class="mvn"></div><div class="ds">'+C.desc+'</div>'+bars+'<ul>'+mv+'</ul>';
  d.querySelector('.pv').appendChild(pc);
  d.onclick=()=>{sfx('ui');onPick(ch)};
@@ -937,49 +1074,61 @@ $('localGo').onclick=()=>{
 };
 
 // ---------- 게임 시작/루프 ----------
+function goFull(){
+ if(!isTouch)return;
+ try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
+}
 function startGame(players,me){
- G=newGame(players);meId=me;fxReset();running=true;show('game');ac();
+ G=newGame(players);meId=me;fxReset();running=true;show('game');ac();goFull();
  for(const k in edge)delete edge[k];
 }
 let acc=0,last=performance.now(),netTick=0;
-function frame(now){
- requestAnimationFrame(frame);
- const dt=Math.min(100,now-last);last=now;
- tickPreviews();
+// 시뮬레이션은 rAF와 워커 타이머 둘 다에서 돌린다 (방장 탭이 뒤로 가도 멈추지 않게)
+function simTick(){
+ const now=performance.now(),dt=Math.min(250,now-last);last=now;
  if(!running)return;
- if(mode==='local'||mode==='cpu'||mode==='host'){
-  acc+=dt;
-  while(acc>=1000/60){
-   acc-=1000/60;
+ acc+=dt;
+ let n=0;
+ while(acc>=1000/60&&n<15){
+  acc-=1000/60;n++;
+  if(mode==='local'||mode==='cpu'||mode==='host'){
    const inputs={};
    if(mode==='host'){
-    inputs[0]=readInput('me',MAP_ONLINE);
+    inputs[0]=readInput('me',myMask());
     for(const id in NET.inp){const I=NET.inp[id];inputs[id]={held:I.held,pressed:I.pend|(I.held&~I.prevHeld)};I.prevHeld=I.held;I.pend=0}
    }else{
-    inputs[0]=readInput('p1',mode==='cpu'?MAP_ONLINE:MAP_P1);
-    inputs[1]=mode==='cpu'?cpuInput(G.fighters[1]):readInput('p2',MAP_P2);
+    inputs[0]=readInput('p1',myMask());
+    inputs[1]=mode==='cpu'?cpuInput(G.fighters[1]):readInput('p2',maskFor('p2'));
    }
    G.events=[];
    step(G,inputs);
    const v=viewOf(G);
    for(const ev of G.events)onEvent(ev,v);
    updateFX(v);
-   if(mode==='host'){NET.send(Object.assign({t:'s'},snapshot(G)))}
+   if(mode==='host')NET.send(Object.assign({t:'s'},snapshot(G)));
    if(G.phase==='over'){gameOver();break}
-  }
-  render(ctx,viewOf(G),meId);
- }else if(mode==='client'){
-  acc+=dt;
-  while(acc>=1000/60){acc-=1000/60;
-   const I=readInput('me',MAP_ONLINE);
+  }else if(mode==='client'){
+   const I=readInput('me',myMask());
    netTick++;
    if(I.pressed||I.held!==NET.lastSent||netTick%15===0){NET.toHost({t:'in',m:I.held,p:I.pressed});NET.lastSent=I.held}
    if(view)updateFX(view);
   }
-  if(view)render(ctx,view,meId);
  }
+ if(acc>1000)acc=0;
+}
+function frame(){
+ requestAnimationFrame(frame);
+ tickPreviews();
+ simTick();
+ if(!running)return;
+ if(mode==='client'){if(view)render(ctx,view,meId)}
+ else if(G)render(ctx,viewOf(G),meId);
 }
 requestAnimationFrame(frame);
+try{
+ const wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'],{type:'text/javascript'})));
+ wk.onmessage=()=>{if(document.hidden)simTick()};
+}catch(_){setInterval(()=>{if(document.hidden)simTick()},16)}
 
 function gameOver(){
  running=false;
@@ -1072,9 +1221,12 @@ $('bJoin').onclick=async()=>{
  leaveOnline();mode='client';
  toast('방에 접속하는 중...');
  const peer=NET.peer=new Peer(peerOpts());
+ let opened=false;
+ const myPeer=peer;
+ setTimeout(()=>{if(!opened&&NET.peer===myPeer&&mode==='client'){toast('방장과 연결이 안 돼요. 데이터(LTE/5G)끼리는 통신사에 따라 막힐 수 있어요. 같은 와이파이로 접속해 보세요.',7000);leaveOnline();show('menu')}},15000);
  peer.on('open',()=>{
   const conn=NET.host=peer.connect(ROOM_PREFIX+code,{serialization:'json',reliable:true});
-  conn.on('open',()=>{conn.send({t:'hello',name:myName(),v:VERSION});NET.code=code});
+  conn.on('open',()=>{opened=true;conn.send({t:'hello',name:myName(),v:VERSION});NET.code=code});
   conn.on('data',clientData);
   conn.on('close',()=>{if(mode==='client'){running=false;toast('방장과 연결이 끊겼어요',4000);leaveOnline();show('menu')}});
  });
@@ -1083,7 +1235,7 @@ $('bJoin').onclick=async()=>{
 function clientData(d){
  if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(!running)openLobby();else renderLobby()}
  else if(d.t==='err'){toast(d.m,5000);leaveOnline();show('menu')}
- else if(d.t==='start'){fxReset();view=null;running=true;show('game');ac()}
+ else if(d.t==='start'){fxReset();view=null;running=true;show('game');ac();goFull()}
  else if(d.t==='s'){
   view=d;
   if(d.ev)for(const ev of d.ev)onEvent(ev,view);
@@ -1117,6 +1269,12 @@ $('lobbyBack').onclick=()=>{leaveOnline();show('menu')};
 $('copyCode').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(NET.code||'');toast('코드를 복사했어요')};
 $('help').onclick=()=>$('helpBox').classList.toggle('on');
 $('mute').onclick=()=>{MUTE=!MUTE;$('mute').textContent=MUTE?'🔇 소리 꺼짐':'🔊 소리 켜짐'};
+$('bKeys').onclick=openKeys;
+$('keysBack').onclick=()=>{rebinding=null;show('menu')};
+$('keysReset').onclick=()=>{KEYS[keyTab]=JSON.parse(JSON.stringify(DEFAULT_KEYS[keyTab]));saveKeys();renderKeys();toast('기본값으로 되돌렸어요')};
+for(const t of document.querySelectorAll('.ktab'))t.onclick=()=>{keyTab=t.dataset.t;rebinding=null;renderKeys()};
+setupTouch();
+if(isTouch){document.body.classList.add('touch')}
 show('menu');
 
 </script>

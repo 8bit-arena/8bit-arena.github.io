@@ -1,0 +1,239 @@
+// ===== 게임 시뮬레이션 (방장/로컬에서만 돌아감) =====
+const W=640,H=360;
+const STAGE={main:{x0:120,x1:520,y:270,b:330},plats:[{x0:170,x1:270,y:205},{x0:370,x1:470,y:205},{x0:272,x1:368,y:145}],blast:{l:-90,r:730,t:-180,b:470}};
+const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
+const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2;
+// 입력 비트
+const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024};
+
+function newGame(players){
+ const G={frame:0,round:1,phase:'intro',pt:0,timer:ROUND_SEC*60,fighters:[],projs:[],events:[],roundWins:{},hitstop:0,winner:null,roundWinner:null,pid:0};
+ players.forEach(p=>{G.roundWins[p.id]=0;G.fighters.push(newFighter(p))});
+ placeFighters(G);
+ return G;
+}
+function newFighter(p){
+ return {id:p.id,name:p.name,ch:p.ch,slot:p.slot,x:0,y:0,vx:0,vy:0,face:1,gr:true,jumps:0,dmg:0,gauge:0,st:'idle',mv:null,mf:0,stun:0,inv:0,score:0,lastBy:-1,lastT:-9999,dead:0,airUp:0,an:0,tum:0,drop:0,hitMap:{},mvAir:false,gone:false,prev:0,pend:0,held:0};
+}
+function placeFighters(G){
+ const n=G.fighters.length;
+ G.fighters.forEach((F,i)=>{
+  const C=CHARS[F.ch];
+  F.x=STAGE.main.x0+60+i*((STAGE.main.x1-STAGE.main.x0-120)/Math.max(1,n-1));
+  if(n===1)F.x=320;
+  F.y=STAGE.main.y;F.vx=F.vy=0;F.face=F.x<320?1:-1;F.gr=true;F.jumps=C.jumps-1;
+  F.dmg=0;F.st='idle';F.mv=null;F.mf=0;F.stun=0;F.inv=0;F.dead=0;F.score=0;F.lastBy=-1;F.airUp=0;F.tum=0;
+ });
+ G.projs=[];
+}
+function spawnProj(G,F,o){
+ G.projs.push({id:++G.pid,k:o.k,own:F.id,x:F.x+o.dx*F.face,y:F.y+o.dy,vx:o.vx*F.face,vy:o.vy,gr:o.gr||0,life:o.life,r:o.r,dmg:o.dmg,kb:o.kb,kbg:o.kbg,ang:o.ang,roll:o.roll||0,hitMap:{},spin:0});
+}
+const CHAR=F=>CHARS[F.ch];
+const hurtRect=F=>{const h=CHAR(F).hurt;return {x:F.x-h.w/2,y:F.y-h.h,w:h.w,h:h.h}};
+const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb.y,w:hb.w,h:hb.h}}
+
+function applyHit(G,A,T,hb,dirX,hx,hy){
+ const CA=CHAR(A),CT=CHAR(T);
+ const dmg=hb.dmg*CA.atk/CT.def;
+ T.dmg+=dmg;
+ const pct=T.dmg/CT.hp*100;
+ let kb=(hb.kb+hb.kbg*pct/100)/CT.wt;
+ if(pct>=100)kb*=1.25;
+ let ang=hb.ang;
+ if(hb.air!==undefined&&A.mvAir)ang=hb.air;
+ if(ang<0&&T.gr)ang=Math.abs(ang)*0.6;
+ const r=ang*Math.PI/180;
+ T.vx=Math.cos(r)*kb*dirX;T.vy=-Math.sin(r)*kb;
+ if(T.vy<-0.5)T.gr=false;
+ T.st='hit';T.mv=null;T.mf=0;T.an=0;
+ T.stun=Math.max(8,Math.round(kb*2.8+pct*0.1));
+ T.tum=kb>9?1:0;T.face=-dirX||T.face;
+ T.lastBy=A.id;T.lastT=G.frame;
+ A.gauge=Math.min(100,A.gauge+dmg*1.3);T.gauge=Math.min(100,T.gauge+dmg*0.6);
+ G.hitstop=Math.max(G.hitstop,Math.min(14,3+Math.floor(hb.dmg/2)));
+ G.events.push({e:'hit',x:hx,y:hy,p:kb,d:dirX,dm:Math.round(dmg)});
+}
+function checkHits(G,A,src,rect,hb,dirX,key){
+ for(const T of G.fighters){
+  if(T===A||T.st==='dead'||T.gone||T.inv>0)continue;
+  const hr=hurtRect(T);if(!overlap(rect,hr))continue;
+  const k=T.id+':'+key,last=src.hitMap[k];
+  if(last!==undefined&&(!hb.re||G.frame-last<hb.re))continue;
+  src.hitMap[k]=G.frame;
+  const hx=(Math.max(rect.x,hr.x)+Math.min(rect.x+rect.w,hr.x+hr.w))/2,hy=(Math.max(rect.y,hr.y)+Math.min(rect.y+rect.h,hr.y+hr.h))/2;
+  applyHit(G,A,T,hb,dirX,hx,hy);
+ }
+}
+function startMove(G,F,id){
+ const M=CHAR(F).moves[id];
+ if(id===4&&M.up){if(F.airUp)return;if(!F.gr)F.airUp=1}
+ if(id==='sp'){F.gauge=0;G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
+ F.st='move';F.mv=id;F.mf=0;F.hitMap={};F.an=0;
+}
+function landCheck(F,prevY){
+ if(F.vy<0)return false;
+ const m=STAGE.main;
+ if(F.x>=m.x0-4&&F.x<=m.x1+4&&prevY<=m.y+0.01&&F.y>=m.y){F.y=m.y;return true}
+ if(F.drop>0)return false;
+ for(const p of STAGE.plats)if(F.x>=p.x0&&F.x<=p.x1&&prevY<=p.y+0.01&&F.y>=p.y){F.y=p.y;return true}
+ return false;
+}
+function onGround(F){
+ const m=STAGE.main;
+ if(Math.abs(F.y-m.y)<0.5&&F.x>=m.x0-4&&F.x<=m.x1+4)return true;
+ if(F.drop>0)return false;
+ for(const p of STAGE.plats)if(Math.abs(F.y-p.y)<0.5&&F.x>=p.x0&&F.x<=p.x1)return true;
+ return false;
+}
+function onPlatOnly(F){return F.gr&&Math.abs(F.y-STAGE.main.y)>1}
+
+function physics(G,F,grav,drag){
+ const prevY=F.y,C=CHAR(F);
+ F.vy=Math.min(F.vy+grav,F.st==='hit'?14:(F.ff?FASTFALL:MAXFALL));
+ if(drag){F.vx*=drag;if(F.vy<0)F.vy*=0.985}
+ F.x+=F.vx;F.y+=F.vy;
+ // 본 무대 옆면/아랫면
+ const m=STAGE.main,hw=C.hurt.w/2;
+ if(F.y>m.y+2&&F.y-C.hurt.h<m.b&&F.x+hw>m.x0&&F.x-hw<m.x1){
+  if(prevY-C.hurt.h>=m.b-2&&F.vy<0){F.y=m.b+C.hurt.h;F.vy=0}
+  else if(F.x<(m.x0+m.x1)/2){F.x=m.x0-hw;if(F.st==='hit')F.vx=-Math.abs(F.vx)*0.5;else F.vx=Math.min(F.vx,0)}
+  else{F.x=m.x1+hw;if(F.st==='hit')F.vx=Math.abs(F.vx)*0.5;else F.vx=Math.max(F.vx,0)}
+ }
+ const was=F.gr;
+ if(landCheck(F,prevY)){
+  if(F.st==='hit'&&F.vy>5){F.vy=-F.vy*0.45;F.vx*=0.7;F.gr=false;G.events.push({e:'land',x:F.x,y:F.y,p:2})}
+  else{
+   if(!was&&F.vy>3)G.events.push({e:'land',x:F.x,y:F.y,p:1});
+   F.vy=0;F.gr=true;F.jumps=C.jumps-1;F.airUp=0;F.ff=0;
+  }
+ }else if(F.gr&&!onGround(F)){F.gr=false}
+ if(F.drop>0)F.drop--;
+}
+function koCheck(G,F){
+ const b=STAGE.blast;
+ if(F.x<b.l||F.x>b.r||F.y<b.t||F.y>b.b){
+  const ex=Math.max(0,Math.min(W,F.x)),ey=Math.max(0,Math.min(H,F.y-20));
+  G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
+  F.score-=1;
+  if(F.lastBy>=0&&G.frame-F.lastT<480){const A=G.fighters.find(o=>o.id===F.lastBy);if(A&&A!==F)A.score+=1}
+  F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;
+ }
+}
+function respawn(F){
+ const C=CHAR(F);
+ F.x=320+(F.slot%2?-30:30)*(F.slot>>1?2:1);F.y=40;F.vx=0;F.vy=0;F.st='air';F.gr=false;F.inv=120;F.dmg=0;F.jumps=C.jumps-1;F.airUp=0;F.mv=null;F.an=0;
+}
+
+function stepFighter(G,F,inp){
+ const C=CHAR(F),h=inp.held,p=inp.pressed;
+ if(F.gone)return;
+ if(F.st==='dead'){if(--F.dead<=0)respawn(F);return}
+ if(F.inv>0)F.inv--;
+ F.an++;
+ const act=G.phase==='fight';
+ const dir=((h&IN.R)?1:0)-((h&IN.L)?1:0);
+ if(F.st==='hit'){
+  F.stun--;
+  physics(G,F,HITGRAV,0.95);
+  if(F.gr)F.vx*=0.8;
+  if(F.stun<=0){F.st=F.gr?'idle':'air';F.tum=0}
+ }else if(F.st==='move'){
+  const M=C.moves[F.mv];F.mf++;
+  if(M.inv&&F.mf>=M.inv[0]&&F.mf<=M.inv[1])F.inv=Math.max(F.inv,1);
+  if(M.fx)M.fx(F,F.mf,G);
+  if(!F.gr&&act)F.vx+=dir*0.15;
+  physics(G,F,GRAV,0);
+  if(F.gr)F.vx*=0.88;else F.vx*=0.99;
+  const mx=C.spd*1.0;if(!F.gr&&Math.abs(F.vx)>Math.max(mx,10))F.vx*=0.95;
+  for(const hb of M.hits)if(F.mf>=hb.f0&&F.mf<=hb.f1)checkHits(G,F,F,hbRect(F,hb),hb,F.face,hb.g);
+  if(F.mf>=M.len){F.st=F.gr?'idle':'air';F.mv=null}
+ }else{
+  if(act){
+   if(F.gr){
+    if(dir){F.vx+=(dir*C.spd-F.vx)*0.35;F.face=dir}else F.vx*=0.7;
+   }else{
+    if(dir){F.vx+=dir*0.32;const lim=C.spd*0.95;if(Math.abs(F.vx)>lim)F.vx*=0.94}else F.vx*=0.985;
+   }
+   if(p&IN.J){
+    if(F.gr){F.vy=-C.jump;F.gr=false;G.events.push({e:'jump',x:F.x,y:F.y})}
+    else if(F.jumps>0){F.jumps--;F.vy=-C.jump*0.9;F.ff=0;if(dir)F.vx=dir*C.spd*0.8;G.events.push({e:'djump',x:F.x,y:F.y})}
+   }
+   F.dh=(h&IN.D)?(F.dh||0)+1:0;
+   if(F.dh===5&&onPlatOnly(F)){F.drop=12;F.gr=false;F.y+=1}
+   if((h&IN.D)&&!F.gr&&F.vy>0)F.ff=1;
+   if((p&IN.SP)&&F.gauge>=100){if(dir)F.face=dir;startMove(G,F,'sp')}
+   else if(p&IN.AT){ // 간단 조작: 공격 버튼 + 방향
+    const id=(h&IN.U)?4:(h&IN.D)?2:dir?3:1;
+    if(dir)F.face=dir;startMove(G,F,id);
+   }
+   else for(const [bit,id] of [[IN.A1,1],[IN.A2,2],[IN.A3,3],[IN.A4,4]])if(p&bit){if(dir)F.face=dir;startMove(G,F,id);break}
+  }else F.vx*=0.7;
+  if(F.st!=='move'){
+   physics(G,F,GRAV,0);
+   F.st=F.gr?(Math.abs(F.vx)>0.4&&dir&&act?'run':'idle'):'air';
+  }
+ }
+ koCheck(G,F);
+}
+function stepProjs(G){
+ for(const P of G.projs){
+  P.life--;P.vy+=P.gr;P.x+=P.vx;P.y+=P.vy;P.spin+=P.vx*0.12;
+  if(P.roll){
+   const m=STAGE.main;
+   if(P.x>=m.x0&&P.x<=m.x1&&P.y+P.r>=m.y&&P.y+P.r-P.vy<=m.y+1){P.y=m.y-P.r;P.vy=P.vy>2?-P.vy*0.35:0}
+  }
+  const A=G.fighters.find(f=>f.id===P.own);
+  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if(P.k==='pizza'&&Object.keys(P.hitMap).length)P.life=0}
+  if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
+ }
+ G.projs=G.projs.filter(P=>P.life>0);
+}
+// inputs: {id:{held,pressed}}
+function step(G,inputs){
+ if(G.phase==='over')return;
+ if(G.hitstop>0){G.hitstop--;return}
+ G.frame++;G.pt++;
+ const none={held:0,pressed:0};
+ if(G.phase==='intro'&&G.pt>=INTRO){G.phase='fight';G.pt=0;G.events.push({e:'fight'})}
+ if(G.phase==='fight'){
+  G.timer--;
+  const alive=G.fighters.filter(f=>!f.gone);
+  if(G.timer<=0||alive.length<2)endRound(G);
+ }
+ if(G.phase==='outro'&&G.pt>=OUTRO){
+  const best=Math.max(...Object.values(G.roundWins));
+  if(best>=WIN_ROUNDS||G.fighters.filter(f=>!f.gone).length<2){G.phase='over';G.winner=G.fighters.filter(f=>!f.gone).sort((a,b)=>G.roundWins[b.id]-G.roundWins[a.id])[0].id;G.events.push({e:'over'});return}
+  G.round++;G.phase='intro';G.pt=0;G.timer=ROUND_SEC*60;placeFighters(G);
+ }
+ for(const F of G.fighters)stepFighter(G,F,inputs[F.id]||none);
+ stepProjs(G);
+}
+function endRound(G){
+ G.phase='outro';G.pt=0;
+ const alive=G.fighters.filter(f=>!f.gone);
+ const top=Math.max(...alive.map(f=>f.score));
+ const best=alive.filter(f=>f.score===top);
+ let w=null;
+ if(best.length===1)w=best[0];
+ else{ // 동점이면 받은 피해가 적은 쪽
+  const lo=Math.min(...best.map(f=>f.dmg/CHAR(f).hp));const b2=best.filter(f=>f.dmg/CHAR(f).hp===lo);if(b2.length===1)w=b2[0];
+ }
+ if(alive.length===1)w=alive[0];
+ G.roundWinner=w?w.id:-1;
+ if(w)G.roundWins[w.id]++;
+ G.events.push({e:'roundEnd',w:G.roundWinner});
+}
+// 네트워크 전송용 상태
+function snapshot(G){
+ const r=v=>Math.round(v*10)/10;
+ return {fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
+  f:G.fighters.map(F=>({id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir})),
+  p:G.projs.map(P=>({id:P.id,k:P.k,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx)})),
+  ev:G.events};
+}
+function viewOf(G){ // 로컬/방장도 같은 모양으로 그림
+ return {fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,f:G.fighters,p:G.projs};
+}
+if(typeof module!=='undefined')module.exports={newGame,step,snapshot,IN,STAGE};
