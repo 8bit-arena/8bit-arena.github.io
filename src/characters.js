@@ -54,10 +54,10 @@ const CHARS={
    // 텍사스 수플렉스: 바로 앞 상대를 붙잡아 머리 위로 들어 올린 뒤 등 뒤로 메다꽂음. 놓치면 빈틈
    2:{name:'텍사스 수플렉스',len:44,tip:'fh',
       kf:[K(0),K(4,{lean:22,fa1:85,fa2:90,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(9,{lean:22,fa1:85,fa2:90,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(15,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:25,fl2:-5,bl1:-20,bl2:-25}),K(22,{lean:-60,head:-30,fa1:215,fa2:220,ba1:210,ba2:220,fl1:35,fl2:-40,bl1:-5,bl2:-50}),K(30,{lean:-60,head:-30,fa1:215,fa2:220,ba1:210,ba2:220,fl1:35,fl2:-40,bl1:-5,bl2:-50}),K(44)],
-      whiff:{at:9,lag:24},
+      whiff:{at:9,lag:18},
       hits:[HB(5,8,4,-40,28,34,3,0,0,0,{lock:[18,-4]})],
       fx:(F,f,G)=>{
-        if(f===3&&F.gr)F.vx=2.5*F.face;
+        if(f===3&&F.gr)F.vx=5*F.face;
         if(f<9||f>22)return;
         const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
         if(f<22){const t=(f-8)/14;T.lock.dx=18*Math.cos(Math.PI*t);T.lock.dy=-4-40*Math.sin(Math.PI*t)}
@@ -124,7 +124,7 @@ const CHARS={
       fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}}}
   }}
 };
-const CHAR_IDS=['benito','andrew','harin'];
+const CHAR_IDS=['andrew','harin','benito'];
 // 스탯은 포인트(1~5칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
 const STAT_TOTAL=14;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
