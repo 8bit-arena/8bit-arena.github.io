@@ -150,7 +150,7 @@ function koCheck(G,F){
  if(F.x<b.l||F.x>b.r||F.y<b.t||F.y>b.b){
   const ex=Math.max(0,Math.min(W,F.x)),ey=Math.max(0,Math.min(H,F.y-20));
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
-  F.score-=1;
+  F.score=Math.max(0,F.score-1); // 점수는 0 아래로 안 내려감
   if(F.lastBy>=0&&G.frame-F.lastT<480){const A=G.fighters.find(o=>o.id===F.lastBy);if(A&&A!==F)A.score+=1}
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }

@@ -142,7 +142,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.8.3</div>
+<div class="ver">v0.8.4</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -223,10 +223,17 @@ const CHARS={
       kf:[K(0),K(3,A_CR),K(5,A_UP),K(16,A_UP),K(40,{fa1:120,fa2:140,lean:0,fl1:30,fl2:-20})],
       hits:[HB(4,7,0,-54,30,50,16,7.5,12,78),HB(8,14,0,-62,24,32,6,4,4,72)],
       fx:(F,f)=>{if(f===4){F.vy=-11;F.vx=3.2*F.face;F.gr=false}if(f>12)F.vx*=0.88}},
-   sp:{name:'버닝 승룡 콤보',len:102,tip:'fh',fire:1,inv:[0,60],
-      kf:[K(0),K(6,A_CR),K(9,A_UP),K(20,A_UP),K(24,A_CR),K(27,A_UPB),K(40,A_UPB),K(44,A_CR),K(47,A_UP),K(72,A_UP),K(102,{fa1:120,fa2:140})],
-      whiff:{at:14,lag:62},hits:[HB(8,13,-6,-58,36,56,6,7.5,0,86,{g:1,lock:[18,-6]}),HB(26,31,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(46,53,-6,-62,38,60,18,9.5,13,70,{g:3})],
-      fx:(F,f)=>{if(f===8||f===26){F.vy=-8;F.vx=3.5*F.face;F.gr=false}if(f===46){F.vy=-10;F.vx=4.5*F.face;F.gr=false}if(f<60)F.vy-=0.12}}
+   // 버닝 승룡 콤보: 먼저 불꽃 주먹으로 앞으로 돌진. 돌진이 맞으면 상대를 붙잡고 승룡권 2연타 + 마무리 대승룡
+   // 돌진이 빗나가면 후속타 없이 큰 빈틈
+   sp:{name:'버닝 승룡 콤보',len:112,tip:'fh',fire:1,inv:[16,70],
+      kf:[K(0),K(3,{lean:30,fa1:90,fa2:90,ba1:-40,ba2:-20,fl1:60,fl2:-20,bl1:-50,bl2:-60}),K(14,{lean:30,fa1:90,fa2:90,ba1:-40,ba2:-20,fl1:60,fl2:-20,bl1:-50,bl2:-60}),K(16,A_CR),K(19,A_UP),K(30,A_UP),K(34,A_CR),K(37,A_UPB),K(50,A_UPB),K(54,A_CR),K(57,A_UP),K(82,A_UP),K(112,{fa1:120,fa2:140})],
+      whiff:{at:16,lag:62},
+      hits:[HB(3,14,4,-42,32,32,5,3,0,30,{g:1,lock:[18,-6]}),HB(18,23,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(36,41,-6,-58,36,56,6,7.5,0,86,{g:3,lock:[18,-6]}),HB(56,63,-6,-62,38,60,18,9.5,13,70,{g:4})],
+      fx:(F,f)=>{
+        if(f>=3&&f<=14){if(Object.keys(F.hitMap).length)F.vx*=0.5;else{F.vx=9*F.face;if(!F.gr)F.vy=Math.min(F.vy,0)}}
+        if(f===18||f===36){F.vy=-8;F.vx=3.5*F.face;F.gr=false}
+        if(f===56){F.vy=-10;F.vx=4.5*F.face;F.gr=false}
+        if(f>=18&&f<70)F.vy-=0.12}}
   }},
  harin:{cheer:'하트 뿅♡',
   name:'하린',from:'한국',desc:'태권도 국가대표 출신. 가볍고 빠른 발차기 연타로 상대를 몰아붙인다. 3단 점프 가능.',
@@ -527,7 +534,7 @@ function koCheck(G,F){
  if(F.x<b.l||F.x>b.r||F.y<b.t||F.y>b.b){
   const ex=Math.max(0,Math.min(W,F.x)),ey=Math.max(0,Math.min(H,F.y-20));
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
-  F.score-=1;
+  F.score=Math.max(0,F.score-1); // 점수는 0 아래로 안 내려감
   if(F.lastBy>=0&&G.frame-F.lastT<480){const A=G.fighters.find(o=>o.id===F.lastBy);if(A&&A!==F)A.score+=1}
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
@@ -1321,7 +1328,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.8.3';
+const VERSION='0.8.4';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
