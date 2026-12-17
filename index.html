@@ -86,18 +86,18 @@ body.touch #quit{top:4px;right:auto;left:4px}
   공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요.<br><br>
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
   &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>
-  <b>PC (기본값)</b> 이동 <kbd>A</kbd><kbd>D</kbd> 또는 방향키 · 점프 <kbd>W</kbd>/<kbd>Space</kbd> · 아래 <kbd>S</kbd> (길게 누르면 발판에서 내려감)<br>
+  <b>PC (기본값)</b> 이동 <kbd>A</kbd><kbd>D</kbd> 또는 방향키 · 점프 <kbd>Space</kbd> · 기술 방향 <kbd>W</kbd>(위) <kbd>S</kbd>(아래, 길게 누르면 발판에서 내려감)<br>
   &nbsp;공격 <kbd>J</kbd> 또는 <b>마우스 왼쪽</b> · 필살기 <kbd>K</kbd> 또는 <b>마우스 오른쪽</b> · 기술 바로 쓰기 <kbd>1</kbd>~<kbd>4</kbd> · 모든 키는 ⌨ 키 설정에서 바꿀 수 있어요<br>
-  <b>2P (한 키보드 대전)</b> 방향키 이동/점프 · 공격 숫자패드<kbd>1</kbd> 또는 <kbd>.</kbd> · 필살기 숫자패드<kbd>2</kbd> 또는 <kbd>/</kbd><br>
-  <b>모바일</b> 화면을 가로로 돌리고, 왼쪽 아무 곳이나 눌러 끌면 조이스틱, 오른쪽 버튼으로 공격/필살/점프<br>
+  <b>2P (한 키보드 대전)</b> 방향키 이동/기술 방향 · 점프 숫자패드<kbd>0</kbd> 또는 오른쪽 <kbd>Shift</kbd> · 공격 숫자패드<kbd>1</kbd> 또는 <kbd>.</kbd> · 필살기 숫자패드<kbd>2</kbd> 또는 <kbd>/</kbd><br>
+  <b>모바일</b> 화면을 가로로 돌리고, 왼쪽을 눌러 끌면 조이스틱(이동과 기술 방향만, 점프 안 함), 점프는 파란 점프 버튼으로 따로<br>
   <b>온라인 팁</b> 같은 와이파이끼리는 잘 연결돼요. 데이터(LTE/5G)끼리는 통신사에 따라 연결이 안 될 수 있어요.<br>
   <kbd>Esc</kbd> 메뉴로 나가기
  </div>
 </div>
 
 <div class="screen" id="local">
- <h2>1P (WASD 이동 · J 공격 · K 필살)</h2><div class="cards" id="sel1"></div>
- <h2 id="selT2">2P (방향키 · 숫자패드1 공격 · 2 필살)</h2><div class="cards" id="sel2"></div>
+ <h2>1P (AD 이동 · Space 점프 · J 공격 · K 필살)</h2><div class="cards" id="sel1"></div>
+ <h2 id="selT2">2P (방향키 · 숫자패드0 점프 · 1 공격 · 2 필살)</h2><div class="cards" id="sel2"></div>
  <div class="row"><button class="gray" id="localBack">← 뒤로</button><button id="localGo" disabled>⚔ 대전 시작!</button></div>
 </div>
 
@@ -131,7 +131,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resLobby">대기실로 (캐릭터 바꾸기)</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.3.1</div>
+<div class="ver">v0.3.2</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -210,15 +210,18 @@ const CHARS={
   body:{thigh:9,shin:10,torso:13,uarm:7,farm:7,headR:5,limbW:4,legW:4,torsoW:8},
   col:{skin:'#f0c8a0',top:'#f6f6f0',topAcc:'#1a1a1a',armU:'#f6f6f0',armL:'#f6f6f0',legU:'#f6f6f0',legL:'#f6f6f0',hand:'#f0c8a0',foot:'#f0c8a0',hair:'#1a1420',main:'#e8508a'},
   moves:{
+   // 앞차기: 무릎을 들었다가 배 높이로 곧게 밀어 차며 반 발짝 전진 (낮고 짧고 빠름)
    1:{name:'앞차기',len:15,tip:'ff',
-      kf:[K(0),K(3,{fl1:105,fl2:5,lean:-10}),K(4,{fl1:92,fl2:92,lean:-18}),K(7,{fl1:92,fl2:92,lean:-18}),K(15)],
-      hits:[HB(4,6,6,-32,26,14,5,4,5,35)]},
-   2:{name:'돌려차기',len:22,tip:'ff',
-      kf:[K(0),K(5,{fl1:110,fl2:20,lean:-25,fa1:30,fa2:150,ba1:-20,ba2:60}),K(6,{fl1:118,fl2:125,lean:-38,fa1:20,fa2:140,ba1:-40,ba2:20}),K(10,{fl1:118,fl2:125,lean:-38,fa1:20,fa2:140,ba1:-40,ba2:20}),K(22)],
-      hits:[HB(6,9,6,-44,30,18,9,5,9,45)]},
-   3:{name:'뒤후리기',len:32,tip:'bf',
-      kf:[K(0),K(6,{flip:1,lean:10,fl1:20,bl1:-30,fa1:-30,ba1:30}),K(10,{lean:-30,bl1:60,bl2:20,fa1:-40,fa2:0,ba1:-60,ba2:-30}),K(11,{lean:-42,bl1:122,bl2:128,fl1:-5,fl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60}),K(15,{lean:-42,bl1:122,bl2:128,fl1:-5,fl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60}),K(32)],
-      hits:[HB(11,14,4,-46,36,24,12,7,11,38)]},
+      kf:[K(0),K(2,{fl1:85,fl2:-25,lean:2,fa1:50,fa2:140,ba1:30,ba2:130}),K(4,{fl1:80,fl2:82,lean:-10,bl1:-25,bl2:-15,fa1:45,fa2:135,ba1:25,ba2:125}),K(7,{fl1:80,fl2:82,lean:-10,bl1:-25,bl2:-15,fa1:45,fa2:135,ba1:25,ba2:125}),K(10,{fl1:85,fl2:-20}),K(15)],
+      hits:[HB(4,6,6,-28,26,14,5,4,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=3*F.face}},
+   // 돌려차기: 몸을 크게 뒤로 젖히며 발등이 아래→머리 위로 크게 돌아가는 상단 발차기 (상대를 띄움)
+   2:{name:'돌려차기',len:24,tip:'ff',
+      kf:[K(0),K(3,{fl1:55,fl2:-45,lean:-10,bl1:-10,bl2:-5,fa1:-30,fa2:20,ba1:60,ba2:120}),K(5,{fl1:120,fl2:70,lean:-35,bl1:-15,bl2:-10,fa1:-50,fa2:-20,ba1:95,ba2:120,rot:-8}),K(6,{fl1:140,fl2:150,lean:-50,bl1:-18,bl2:-12,fa1:-60,fa2:-30,ba1:100,ba2:110,rot:-12}),K(10,{fl1:140,fl2:150,lean:-50,bl1:-18,bl2:-12,fa1:-60,fa2:-30,ba1:100,ba2:110,rot:-12}),K(14,{fl1:70,fl2:20,lean:-15}),K(24)],
+      hits:[HB(6,9,2,-58,30,24,9,5,9,58)]},
+   // 뒤후리기: 등을 보이며 한 바퀴 돌고, 곧게 편 뒷다리가 뒤쪽 아래→앞쪽 위로 크게 휘두르며 살짝 뜀
+   3:{name:'뒤후리기',len:34,tip:'bf',
+      kf:[K(0),K(4,{flip:1,lean:20,head:-25,fl1:10,fl2:-10,bl1:-25,bl2:-25,fa1:-40,fa2:-20,ba1:40,ba2:80}),K(8,{flip:1,lean:30,head:-35,fl1:5,fl2:-5,bl1:-40,bl2:-40,fa1:-60,fa2:-40,ba1:60,ba2:90}),K(9,{lean:-20,bl1:-95,bl2:-95,fl1:0,fl2:-5,fa1:60,fa2:90,ba1:-60,ba2:-90}),K(11,{lean:-35,bl1:30,bl2:30,fl1:-5,fl2:-5,fa1:-30,fa2:-10,ba1:-80,ba2:-100}),K(13,{lean:-45,bl1:125,bl2:125,fl1:-8,fl2:-8,fa1:-70,fa2:-50,ba1:-100,ba2:-120}),K(17,{lean:-45,bl1:125,bl2:125,fl1:-8,fl2:-8,fa1:-70,fa2:-50,ba1:-100,ba2:-120}),K(22,{lean:-15,bl1:40,bl2:0}),K(34)],
+      hits:[HB(11,15,0,-50,40,32,12,7,11,38)],fx:(F,f,G)=>{if(f===9&&F.gr){F.vy=-3.2;F.vx=2.5*F.face;F.gr=false}if(f===11)G.events.push({e:'shake',p:3})}},
    4:{name:'내려찍기',len:34,tip:'ff',
       kf:[K(0),K(4,{fl1:150,fl2:170,lean:-25,fa1:40,fa2:100}),K(10,{fl1:172,fl2:180,lean:-30,fa1:60,fa2:120}),K(13,{fl1:70,fl2:60,lean:10}),K(18,{fl1:70,fl2:60,lean:10}),K(34)],
       hits:[HB(12,16,2,-40,28,42,10,5.5,9.5,70,{air:-65})],
@@ -893,17 +896,17 @@ function drawHUD(ctx,view,meId){
 // ===== 입력: 키보드/마우스 키 설정 + 모바일 터치 =====
 const ACTIONS=[
  ['left','왼쪽 이동',IN.L],['right','오른쪽 이동',IN.R],['up','위 (위 공격 방향)',IN.U],['down','아래 (아래 공격, 길게: 발판 내려가기)',IN.D],
- ['jump','점프',IN.J],['attack','공격 (방향 + 공격 = 기술 4개)',IN.AT],['special','필살기',IN.SP],
+ ['jump','점프 (W/↑와 따로)',IN.J],['attack','공격 (방향 + 공격 = 기술 4개)',IN.AT],['special','필살기',IN.SP],
  ['s1','기술 1 바로 쓰기',IN.A1],['s2','기술 2 바로 쓰기',IN.A2],['s3','기술 3 바로 쓰기',IN.A3],['s4','기술 4 바로 쓰기',IN.A4]
 ];
 const DEFAULT_KEYS={
- p1:{left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['Space','KeyW'],attack:['KeyJ','Mouse0'],special:['KeyK','Mouse2'],s1:['Digit1',''],s2:['Digit2',''],s3:['Digit3',''],s4:['Digit4','']},
- p2:{left:['ArrowLeft',''],right:['ArrowRight',''],up:['ArrowUp',''],down:['ArrowDown',''],jump:['ArrowUp',''],attack:['Numpad1','Period'],special:['Numpad2','Slash'],s1:['',''],s2:['',''],s3:['',''],s4:['','']}
+ p1:{left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['Space',''],attack:['KeyJ','Mouse0'],special:['KeyK','Mouse2'],s1:['Digit1',''],s2:['Digit2',''],s3:['Digit3',''],s4:['Digit4','']},
+ p2:{left:['ArrowLeft',''],right:['ArrowRight',''],up:['ArrowUp',''],down:['ArrowDown',''],jump:['Numpad0','ShiftRight'],attack:['Numpad1','Period'],special:['Numpad2','Slash'],s1:['',''],s2:['',''],s3:['',''],s4:['','']}
 };
 // 2인 대전일 때 1P는 방향키를 쓰지 않는다(2P와 겹침)
 let KEYS=JSON.parse(JSON.stringify(DEFAULT_KEYS));
-try{const s=JSON.parse(localStorage.getItem('pxKeys2')||'null');if(s&&s.p1&&s.p2){for(const pl of ['p1','p2'])for(const a of ACTIONS)if(Array.isArray(s[pl][a[0]]))KEYS[pl][a[0]]=s[pl][a[0]].slice(0,2)}}catch(_){}
-const saveKeys=()=>localStorage.setItem('pxKeys2',JSON.stringify(KEYS));
+try{const s=JSON.parse(localStorage.getItem('pxKeys3')||'null');if(s&&s.p1&&s.p2){for(const pl of ['p1','p2'])for(const a of ACTIONS)if(Array.isArray(s[pl][a[0]]))KEYS[pl][a[0]]=s[pl][a[0]].slice(0,2)}}catch(_){}
+const saveKeys=()=>localStorage.setItem('pxKeys3',JSON.stringify(KEYS));
 function keyName(c){
  if(!c)return '-';
  const M={Space:'Space',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Mouse0:'마우스 왼쪽',Mouse1:'마우스 휠',Mouse2:'마우스 오른쪽',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",ShiftLeft:'왼쪽 Shift',ShiftRight:'오른쪽 Shift',ControlLeft:'왼쪽 Ctrl',ControlRight:'오른쪽 Ctrl',AltLeft:'Alt',Enter:'Enter',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Tab:'Tab'};
@@ -993,7 +996,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.3.1';
+const VERSION='0.3.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -1083,7 +1086,7 @@ function openLocal(kind){
  localKind=kind;pick={1:null,2:null};
  for(const s of [1,2]){
   const box=$('sel'+s);box.innerHTML='';
-  if(kind==='cpu'&&s===2){$('selT2').textContent='컴퓨터 (상대)'}else $('selT2').textContent='2P (방향키 + 숫자패드)';
+  if(kind==='cpu'&&s===2){$('selT2').textContent='컴퓨터 (상대)'}else $('selT2').textContent='2P (방향키 · 숫자패드0 점프 · 1 공격 · 2 필살)';
   for(const ch of CHAR_IDS)box.appendChild(makeCard(ch,c=>{pick[s]=c;for(const e of box.children)e.classList.toggle('picked',e.dataset.ch===c);$('localGo').disabled=!(pick[1]&&pick[2])}));
  }
  $('localGo').disabled=true;show('local');
