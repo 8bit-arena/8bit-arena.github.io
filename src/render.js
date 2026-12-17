@@ -46,6 +46,10 @@ function poseOf(F,t){
   const sp=Math.abs(F.vx)/C.spd,ph=a*0.32*Math.max(0.6,sp*1.1),s=Math.sin(ph),c=Math.cos(ph);
   return P({lean:16,fl1:12+38*s,fl2:-10-35*Math.max(0,-c),bl1:12-38*s,bl2:-10-35*Math.max(0,c),fa1:20-40*s,fa2:100-20*s,ba1:20+40*s,ba2:100+20*s,head:-4});
  }
+ if(F.wl&&F.st==='air'){ // 벽에 붙은 자세
+  const b=Math.sin(a*0.15)*4;
+  return P({lean:-8,head:-10,fa1:150+b,fa2:165,ba1:125-b,ba2:150,fl1:75,fl2:-5,bl1:35,bl2:-30});
+ }
  if(!F.gr&&F.st!=='idle'){
   if(F.vy<0)return P({lean:0,fl1:70,fl2:-10,bl1:20,bl2:-45,fa1:130,fa2:160,ba1:-40,ba2:-10});
   return P({lean:4,fl1:30,fl2:-5,bl1:-25,bl2:-35,fa1:100,fa2:140,ba1:-90,ba2:-70});
@@ -163,22 +167,26 @@ let BG=null;
 function makeBG(){
  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
  const sky=['#2a1b4a','#3b2460','#5a2f72','#86407a','#b85a70','#e07a5f','#f2a65a'];
- for(let i=0;i<sky.length;i++){g.fillStyle=sky[i];g.fillRect(0,i*34,W,36)}
- g.fillStyle='#f2a65a';g.fillRect(0,236,W,140);
- disc(g,470,190,30,'#ffd37a');disc(g,470,190,24,'#ffe9a8');
+ for(let i=0;i<sky.length;i++){g.fillStyle=sky[i];g.fillRect(0,i*43,W,44)}
+ g.fillStyle='#f2a65a';g.fillRect(0,300,W,H-300);
+ disc(g,590,238,36,'#ffd37a');disc(g,590,238,29,'#ffe9a8');
  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
- for(let i=0;i<60;i++){g.fillStyle=rnd()>0.5?'#ffffff':'#d8c8ff';g.fillRect(rnd()*W|0,rnd()*120|0,1,1)}
- for(const [cx,cy,w] of [[80,70,60],[260,40,80],[560,90,50],[400,120,70]]){g.fillStyle='#c87090';g.fillRect(cx,cy,w,6);g.fillRect(cx+8,cy-4,w-20,4);g.fillStyle='#e8a0a8';g.fillRect(cx+4,cy,w-10,2)}
+ for(let i=0;i<80;i++){g.fillStyle=rnd()>0.5?'#ffffff':'#d8c8ff';g.fillRect(rnd()*W|0,rnd()*150|0,1,1)}
+ for(const [cx,cy,w] of [[100,88,70],[320,50,95],[690,112,60],[500,150,85],[40,180,50]]){g.fillStyle='#c87090';g.fillRect(cx,cy,w,7);g.fillRect(cx+9,cy-5,w-22,5);g.fillStyle='#e8a0a8';g.fillRect(cx+4,cy,w-10,2)}
  // 먼 산
- g.fillStyle='#6a3a6a';for(let x=0;x<W;x++){const h=40+Math.sin(x*0.02)*18+Math.sin(x*0.07)*6;g.fillRect(x,300-h,1,h+60)}
- g.fillStyle='#4a2a58';for(let x=0;x<W;x++){const h=24+Math.sin(x*0.035+2)*14+Math.sin(x*0.11)*4;g.fillRect(x,320-h,1,h+60)}
+ g.fillStyle='#6a3a6a';for(let x=0;x<W;x++){const h=50+Math.sin(x*0.016)*22+Math.sin(x*0.06)*7;g.fillRect(x,375-h,1,h+80)}
+ g.fillStyle='#4a2a58';for(let x=0;x<W;x++){const h=30+Math.sin(x*0.028+2)*16+Math.sin(x*0.09)*5;g.fillRect(x,400-h,1,h+80)}
  // 경기장 기둥 실루엣
- g.fillStyle='#3a2048';for(let i=0;i<9;i++){const x=20+i*75;g.fillRect(x,230,10,80);g.fillRect(x-3,226,16,5)}
- g.fillRect(0,300,W,60);
- // 본 무대(떠 있는 섬)
+ g.fillStyle='#3a2048';for(let i=0;i<9;i++){const x=25+i*94;g.fillRect(x,288,12,100);g.fillRect(x-4,283,20,6)}
+ g.fillRect(0,378,W,H-378);
+ // 본 무대: 윗면 + 매달릴 수 있는 곧은 절벽 벽 + 아래로 좁아지는 바위
  const m=STAGE.main;
- g.fillStyle=OL;g.fillRect(m.x0-1,m.y-1,m.x1-m.x0+2,12);
- for(let y=0;y<70;y++){const inset=Math.floor(y*y/45);const x0=m.x0+inset,x1=m.x1-inset;if(x1<=x0)break;g.fillStyle=OL;g.fillRect(x0-1,m.y+10+y,x1-x0+2,1);g.fillStyle=y%9<5?'#6a5a7a':'#5a4a6a';g.fillRect(x0,m.y+10+y,x1-x0,1)}
+ g.fillStyle=OL;g.fillRect(m.x0-1,m.y-1,m.x1-m.x0+2,m.b-m.y+2);
+ for(let y=m.y+10;y<m.b;y++){g.fillStyle=((y-m.y)%12<6)?'#6a5a7a':'#5a4a6a';g.fillRect(m.x0,y,m.x1-m.x0,1)}
+ for(let y=m.y+10;y<m.b;y+=12)for(let x=m.x0+((y/12|0)%2?8:0);x<m.x1;x+=16){g.fillStyle='#4a3a5a';g.fillRect(x,y,1,6)}
+ // 벽면 손잡이 느낌의 밝은 테두리
+ g.fillStyle='#8a7a9a';g.fillRect(m.x0,m.y+10,2,m.b-m.y-10);g.fillRect(m.x1-2,m.y+10,2,m.b-m.y-10);
+ for(let y=0;y<60;y++){const inset=Math.floor(y*y/30)+1;const x0=m.x0+inset,x1=m.x1-inset;if(x1<=x0)break;g.fillStyle=OL;g.fillRect(x0-1,m.b+y,x1-x0+2,1);g.fillStyle=y%9<5?'#5a4a6a':'#4a3a5a';g.fillRect(x0,m.b+y,x1-x0,1)}
  g.fillStyle='#4caf50';g.fillRect(m.x0,m.y,m.x1-m.x0,4);g.fillStyle='#2e7d32';g.fillRect(m.x0,m.y+4,m.x1-m.x0,2);
  g.fillStyle='#8a7a9a';g.fillRect(m.x0,m.y+6,m.x1-m.x0,4);
  for(let x=m.x0;x<m.x1;x+=14){g.fillStyle='#7a6a8a';g.fillRect(x,m.y+6,1,4)}
@@ -311,22 +319,29 @@ function render(ctx,view,meId){
  drawHUD(ctx,view,meId);
 }
 // 필살기 게이지가 가득 차면 몸 주위로 넘실거리는 노란 오라
+// 캐릭터 실루엣을 노랗게 칠해 여러 방향으로 살짝 밀어 겹쳐 그림 → 몸 모양을 따라 끊김 없이 일렁임
+let AURA=null;
 function drawAura(ctx,F,fr){
- const C=CHARS[F.ch],h=C.hurt.h,w=C.hurt.w;
- const t=(F.an||0)+fr;
- const H2=h+16;
- for(const [pad,al,col] of [[10,0.32,'#ffb020'],[5,0.45,'#ffd23c'],[1,0.35,'#fff6b0']]){
-  ctx.globalAlpha=al+0.12*Math.sin(t*0.3);
-  for(let y=0;y<H2;y+=2){
-   const k=y/H2,wave=Math.sin(t*0.4+y*0.35)*3+Math.sin(t*0.23-y*0.6)*2;
-   const half=(w/2+pad)*(0.35+0.65*Math.sin(Math.PI*Math.min(1,(1-k)*1.05)))+wave*(k+0.3);
-   // 위쪽은 불꽃처럼 갈라짐
-   if(k>0.7&&((y+t)>>1)%3===0)continue;
-   rect(ctx,F.x-half,F.y+2-y,Math.max(2,half*2),2,col);
+ if(!AURA){AURA=document.createElement('canvas');AURA.width=120;AURA.height=110}
+ const g=AURA.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,120,110);
+ drawFighter(g,Object.assign({},F,{x:60,y:96}),{});
+ g.globalCompositeOperation='source-in';g.fillStyle='#ffd23c';g.fillRect(0,0,120,110);g.globalCompositeOperation='source-over';
+ const t=(F.an||0)+fr*0.5,ox=Math.round(F.x)-60,oy=Math.round(F.y)-96;
+ const rings=[[4,0.18],[3,0.26],[2,0.34]];
+ for(const [r,al] of rings){
+  ctx.globalAlpha=al+0.08*Math.sin(t*0.25+r);
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,wob=Math.sin(t*0.3+i*1.7)*1.2;
+   const dx=Math.round(Math.cos(a)*(r+wob)),dy=Math.round(Math.sin(a)*(r+wob)-(Math.sin(a)<0?1.5+Math.sin(t*0.4+i)*1.5:0));
+   ctx.drawImage(AURA,ox+dx,oy+dy);
   }
  }
+ // 위로 피어오르는 불꽃 혀
+ ctx.globalAlpha=0.22+0.1*Math.sin(t*0.5);
+ ctx.drawImage(AURA,ox,oy-4-Math.round(2+2*Math.sin(t*0.35)));
  ctx.globalAlpha=1;
- if(t%2===0)for(let i=0;i<2;i++){FX.parts.push({x:F.x+(Math.random()-0.5)*(w+14),y:F.y-Math.random()*h,vx:(Math.random()-0.5)*0.3,vy:-0.8-Math.random()*0.8,life:18,ml:18,c:Math.random()<0.5?'#ffd23c':'#fff6b0',s:2,g:0})}
+ const C=CHARS[F.ch];
+ if(Math.round(t)%3===0)FX.parts.push({x:F.x+(Math.random()-0.5)*(C.hurt.w+12),y:F.y-Math.random()*C.hurt.h,vx:(Math.random()-0.5)*0.3,vy:-0.7-Math.random()*0.7,life:20,ml:20,c:Math.random()<0.5?'#ffd23c':'#fff6b0',s:2,g:0});
 }
 function drawSpBanner(ctx,view){
  const s=FX.spFlash,F=view.f.find(f=>f.id===s.id);if(!F)return;

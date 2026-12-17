@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.4';
+const VERSION='0.5';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -18,7 +18,7 @@ function cpuInput(F){
  const T=foes.sort((a,b)=>Math.abs(a.x-F.x)-Math.abs(b.x-F.x))[0];
  const m0=STAGE.main;
  if(F.x<m0.x0-5||F.x>m0.x1+5){ // 복귀
-  m|=F.x<320?IN.R:IN.L;
+  m|=F.x<W/2?IN.R:IN.L;
   if(F.vy>0&&me.t%12===0)p|=IN.J;
   if(F.vy>1&&F.y>m0.y-10&&F.ch==='andrew')p|=IN.A4;
  }else if(T&&F.st!=='hit'){
@@ -212,28 +212,50 @@ const NET={peer:null,conns:{},host:null,players:[],nextId:1,inp:{},lastSent:-1,
 };
 function leaveOnline(){
  try{NET.peer&&NET.peer.destroy()}catch(_){}
- NET.peer=null;NET.conns={};NET.host=null;NET.players=[];NET.inp={};
+ NET.peer=null;NET.conns={};NET.host=null;NET.players=[];NET.inp={};NET.code=null;
  if(mode==='host'||mode==='client')mode='menu';
 }
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.random()*a.length|0];return s}
 function needPeer(){if(typeof Peer==='undefined'){toast('온라인 모듈(PeerJS)을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',4000);return false}return true}
 
-$('bHost').onclick=async()=>{
- if(!needPeer())return;await getIce();
- leaveOnline();mode='host';meId=0;
- const code=genCode();
+// 방 열기: peerId로 방장이 된다. onTaken: 그 id를 이미 누가 쓰고 있을 때
+function hostRoom(peerId,label,onTaken){
+ leaveOnline();mode='host';meId=0;NET.fixed=onTaken?label:null;
  NET.players=[{id:0,name:myName(),ch:'andrew',slot:0,ready:false}];NET.nextId=1;
- toast('방을 만드는 중...');
- const peer=NET.peer=new Peer(ROOM_PREFIX+code,peerOpts());
- peer.on('open',()=>{if(NET.code===code)return;NET.code=code;openLobby();toast('방이 만들어졌어요! 코드를 친구에게 알려주세요.')});
+ const peer=NET.peer=new Peer(peerId,peerOpts());
+ peer.on('open',()=>{if(NET.code===label)return;NET.code=label;openLobby();toast(onTaken?"고정방 '"+label+"'을 열었어요. 같은 이름으로 들어오면 바로 만나요.":'방이 만들어졌어요! 코드를 친구에게 알려주세요.')});
  peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(_){}},500)});
  peer.on('connection',conn=>{
   conn.on('data',d=>hostData(conn,d));
   conn.on('close',()=>hostDrop(conn));
   conn.on('error',()=>hostDrop(conn));
  });
- peer.on('error',e=>{if(e.type==='unavailable-id'){toast('코드가 겹쳤어요. 다시 눌러주세요.')}else toast('연결 오류: '+e.type,4000)});
+ peer.on('error',e=>{
+  if(e.type==='unavailable-id'){if(onTaken){try{peer.destroy()}catch(_){}NET.peer=null;onTaken()}else toast('코드가 겹쳤어요. 다시 눌러주세요.')}
+  else toast('연결 오류: '+e.type,4000);
+ });
+}
+$('bHost').onclick=async()=>{
+ if(!needPeer())return;await getIce();
+ toast('방을 만드는 중...');const code=genCode();hostRoom(ROOM_PREFIX+code,code,null);
 };
+// 고정방: 같은 이름이면 같은 방. 먼저 온 사람이 방장, 나중 사람은 자동 입장 (종족전쟁 방식)
+const fixedId=n=>{n=n.trim().toLowerCase();let a=0x811c9dc5,b=0x9e3779b9;for(const ch of n){const c=ch.codePointAt(0);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b^c,2246822519)>>>0}return ROOM_PREFIX+'r-'+a.toString(36)+b.toString(36)};
+function fixedRoom(name,tries){
+ const id=fixedId(name);
+ toast("고정방 '"+name+"'에 들어가는 중...");
+ hostRoom(id,name,()=>{ // 이미 방장이 있으면 손님으로
+  joinRoom(id,name,()=>{if(tries<4)setTimeout(()=>fixedRoom(name,tries+1),400+Math.random()*600);else{toast('고정방에 들어가지 못했어요. 잠시 후 다시 해주세요.',4000);show('menu')}});
+ });
+}
+$('bRoom').onclick=async()=>{
+ const n=$('room').value.trim();
+ if(!n){toast('고정방 이름을 입력해 주세요');return}
+ localStorage.setItem('pxRoom',n);
+ if(!needPeer())return;await getIce();
+ fixedRoom(n,0);
+};
+$('room').value=localStorage.getItem('pxRoom')||'';
 function hostData(conn,d){
  if(d.t==='hello'){
   if(d.v!==VERSION){conn.send({t:'err',m:'게임 버전이 달라요. 새로고침(Ctrl+F5) 해주세요.'});setTimeout(()=>conn.close(),300);return}
@@ -263,23 +285,33 @@ function hostDrop(conn){
  if(p)toast(p.name+' 님이 나갔어요');
  if(!running){NET.broadcastLobby();hostCheckReady();if(NET.votes&&$('result').classList.contains('on'))hostCheckVotes()}
 }
-$('bJoin').onclick=async()=>{
- const code=$('code').value.trim().toUpperCase();
- if(code.length<4){toast('방 코드를 입력해 주세요');return}
- if(!needPeer())return;await getIce();
- leaveOnline();mode='client';
- toast('방에 접속하는 중...');
+function joinRoom(peerId,label,onMissing){
+ leaveOnline();mode='client';NET.fixed=onMissing?label:null;
  const peer=NET.peer=new Peer(peerOpts());
  let opened=false;
  const myPeer=peer;
  setTimeout(()=>{if(!opened&&NET.peer===myPeer&&mode==='client'){toast('방장과 연결이 안 돼요. 데이터(LTE/5G)끼리는 통신사에 따라 막힐 수 있어요. 같은 와이파이로 접속해 보세요.',7000);leaveOnline();show('menu')}},15000);
  peer.on('open',()=>{
-  const conn=NET.host=peer.connect(ROOM_PREFIX+code,{serialization:'json',reliable:true});
-  conn.on('open',()=>{opened=true;conn.send({t:'hello',name:myName(),v:VERSION});NET.code=code});
+  const conn=NET.host=peer.connect(peerId,{serialization:'json',reliable:true});
+  conn.on('open',()=>{opened=true;conn.send({t:'hello',name:myName(),v:VERSION});NET.code=label});
   conn.on('data',clientData);
-  conn.on('close',()=>{if(mode==='client'){running=false;toast('방장과 연결이 끊겼어요',4000);leaveOnline();show('menu')}});
+  conn.on('close',()=>{if(mode==='client'&&NET.peer===myPeer){
+   running=false;const fx=NET.fixed;leaveOnline();
+   if(fx){toast('방장이 나갔어요. 고정방에 다시 들어가는 중...',3000);setTimeout(()=>fixedRoom(fx,0),300+Math.random()*900)}
+   else{toast('방장과 연결이 끊겼어요',4000);show('menu')}
+  }});
  });
- peer.on('error',e=>{if(e.type==='peer-unavailable')toast('그런 방이 없어요. 코드를 확인해 주세요.',4000);else toast('연결 오류: '+e.type,4000);if(!running){leaveOnline();show('menu')}});
+ peer.on('error',e=>{
+  if(e.type==='peer-unavailable'&&onMissing){try{peer.destroy()}catch(_){}if(NET.peer===myPeer)NET.peer=null;onMissing();return}
+  if(e.type==='peer-unavailable')toast('그런 방이 없어요. 코드를 확인해 주세요.',4000);else toast('연결 오류: '+e.type,4000);
+  if(!running){leaveOnline();show('menu')}
+ });
+}
+$('bJoin').onclick=async()=>{
+ const code=$('code').value.trim().toUpperCase();
+ if(code.length<4){toast('방 코드를 입력해 주세요');return}
+ if(!needPeer())return;await getIce();
+ toast('방에 접속하는 중...');joinRoom(ROOM_PREFIX+code,code,null);
 };
 function clientData(d){
  if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
@@ -297,6 +329,8 @@ function clientData(d){
 function openLobby(){
  show('lobby');
  $('roomCode').textContent=NET.code||'-----';
+ $('roomKind').textContent=NET.fixed?'고정방 이름':'방 코드';
+ $('roomHint').textContent=NET.fixed?'친구가 메뉴의 고정방에 같은 이름을 넣으면 들어와요 (2~4명)':'친구가 메뉴에서 이 코드를 입력하면 들어와요 (2~4명)';
  $('lobbyStart').style.display='';
  const box=$('lobbyCards');box.innerHTML='';
  for(const ch of CHAR_IDS)box.appendChild(makeCard(ch,c=>{

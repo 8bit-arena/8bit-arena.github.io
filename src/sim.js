@@ -1,6 +1,7 @@
 // ===== 게임 시뮬레이션 (방장/로컬에서만 돌아감) =====
-const W=640,H=360;
-const STAGE={main:{x0:120,x1:520,y:270,b:330},plats:[{x0:170,x1:270,y:205},{x0:370,x1:470,y:205},{x0:272,x1:368,y:145}],blast:{l:-90,r:730,t:-180,b:470}};
+const W=800,H=450;
+const STAGE={main:{x0:150,x1:650,y:340,b:410},plats:[{x0:212,x1:342,y:262},{x0:458,x1:588,y:262},{x0:340,x1:460,y:186}],blast:{l:-110,r:910,t:-210,b:590}};
+const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
 const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2;
 // 입력 비트
@@ -20,8 +21,8 @@ function placeFighters(G){
  G.fighters.forEach((F,i)=>{
   const C=CHARS[F.ch];
   F.x=STAGE.main.x0+60+i*((STAGE.main.x1-STAGE.main.x0-120)/Math.max(1,n-1));
-  if(n===1)F.x=320;
-  F.y=STAGE.main.y;F.vx=F.vy=0;F.face=F.x<320?1:-1;F.gr=true;F.jumps=C.jumps-1;
+  if(n===1)F.x=W/2;
+  F.y=STAGE.main.y;F.vx=F.vy=0;F.face=F.x<W/2?1:-1;F.gr=true;F.jumps=C.jumps-1;
   F.dmg=0;F.st='idle';F.mv=null;F.mf=0;F.stun=0;F.inv=0;F.dead=0;F.score=0;F.lastBy=-1;F.airUp=0;F.tum=0;
  });
  G.projs=[];
@@ -112,10 +113,22 @@ function physics(G,F,grav,drag){
   if(F.st==='hit'&&F.vy>5){F.vy=-F.vy*0.45;F.vx*=0.7;F.gr=false;G.events.push({e:'land',x:F.x,y:F.y,p:2})}
   else{
    if(!was&&F.vy>3)G.events.push({e:'land',x:F.x,y:F.y,p:1});
-   F.vy=0;F.gr=true;F.jumps=C.jumps-1;F.airUp=0;F.ff=0;
+   F.vy=0;F.gr=true;F.jumps=C.jumps-1;F.airUp=0;F.ff=0;F.wj=0;F.wt=0;F.wl=0;
   }
  }else if(F.gr&&!onGround(F)){F.gr=false}
  if(F.drop>0)F.drop--;
+}
+// 벽 붙기: 본 무대 옆 벽에 공중에서 벽 쪽으로 누르고 있으면 천천히 미끄러짐
+// 무한 벽타기 방지: 착지 전까지 벽 점프 WALL_JUMPS번, 붙어있는 시간 WALL_TIME프레임
+function wallCheck(F,dir,h){
+ if(F.wcd>0)F.wcd--;
+ const m=STAGE.main,C=CHAR(F),hw=C.hurt.w/2;
+ let side=0;
+ if(!F.gr&&F.y>m.y+6&&F.y-C.hurt.h<m.b-4){
+  if(Math.abs(F.x-(m.x0-hw))<1.5)side=1;else if(Math.abs(F.x-(m.x1+hw))<1.5)side=-1;
+ }
+ const ok=side&&dir===side&&!(h&IN.D)&&!(F.wcd>0)&&(F.wj||0)<WALL_JUMPS&&(F.wt||0)<WALL_TIME;
+ if(ok){if(!F.wl)F.an=0;F.wl=side;F.face=side;F.wt=(F.wt||0)+1;F.vx=side*0.6}else F.wl=0;
 }
 function koCheck(G,F){
  const b=STAGE.blast;
@@ -129,7 +142,7 @@ function koCheck(G,F){
 }
 function respawn(F){
  const C=CHAR(F);
- F.x=320+(F.slot%2?-30:30)*(F.slot>>1?2:1);F.y=40;F.vx=0;F.vy=0;F.st='air';F.gr=false;F.inv=120;F.dmg=0;F.jumps=C.jumps-1;F.airUp=0;F.mv=null;F.an=0;
+ F.x=W/2+(F.slot%2?-36:36)*(F.slot>>1?2:1);F.y=50;F.vx=0;F.vy=0;F.st='air';F.gr=false;F.inv=120;F.dmg=0;F.jumps=C.jumps-1;F.airUp=0;F.wj=0;F.wt=0;F.wl=0;F.mv=null;F.an=0;
 }
 
 function stepFighter(G,F,inp){
@@ -146,7 +159,7 @@ function stepFighter(G,F,inp){
   else{F.x=A.x+A.face*F.lock.dx;F.y=A.y+F.lock.dy;F.vx=F.vy=0;F.gr=false;F.face=-A.face;koCheck(G,F);return}
  }
  if(F.st==='hit'){
-  F.stun--;
+  F.stun--;F.wl=0;
   physics(G,F,HITGRAV,0.95);
   if(F.gr)F.vx*=0.8;
   if(F.stun<=0){F.st=F.gr?'idle':'air';F.tum=0}
@@ -174,7 +187,10 @@ function stepFighter(G,F,inp){
    }else{
     if(dir){F.vx+=dir*0.32;const lim=C.spd*0.95;if(Math.abs(F.vx)>lim)F.vx*=0.94}else F.vx*=0.985;
    }
-   if(p&IN.J){
+   if((p&IN.J)&&F.wl&&!F.gr){ // 벽 점프 (공중에 있는 동안 최대 WALL_JUMPS번)
+    F.vy=-C.jump*0.95;F.vx=-F.wl*2.2;F.face=-F.wl;F.ff=0;F.wj=(F.wj||0)+1;F.wl=0;F.wcd=8;
+    G.events.push({e:'djump',x:F.x,y:F.y});
+   }else if(p&IN.J){
     if(F.gr){F.vy=-C.jump;F.gr=false;G.events.push({e:'jump',x:F.x,y:F.y})}
     else if(F.jumps>0){F.jumps--;F.vy=-C.jump*0.9;F.ff=0;if(dir)F.vx=dir*C.spd*0.8;G.events.push({e:'djump',x:F.x,y:F.y})}
    }
@@ -189,9 +205,11 @@ function stepFighter(G,F,inp){
    else for(const [bit,id] of [[IN.A1,1],[IN.A2,2],[IN.A3,3],[IN.A4,4]])if(p&bit){if(dir)F.face=dir;startMove(G,F,id);break}
   }else F.vx*=0.7;
   if(F.st!=='move'){
+   if(F.wl){F.vy=Math.min(F.vy,0.7);F.ff=0}
    physics(G,F,GRAV,0);
    F.st=F.gr?(Math.abs(F.vx)>0.4&&dir&&act?'run':'idle'):'air';
-  }
+   wallCheck(F,act?dir:0,h);
+  }else F.wl=0;
  }
  koCheck(G,F);
 }
@@ -247,7 +265,7 @@ function endRound(G){
 function snapshot(G){
  const r=v=>Math.round(v*10)/10;
  return {fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
-  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir})),
+  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl})),
   p:G.projs.map(P=>({id:P.id,k:P.k,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx)})),
   ev:G.events};
 }

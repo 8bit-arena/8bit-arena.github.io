@@ -42,7 +42,7 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 #quit{position:fixed;top:6px;right:6px;font-size:11px;padding:4px 8px;opacity:.6}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#160f1e;border:2px solid #ffd23c;padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
-#roomCode{font-family:Galmuri14,monospace;font-size:40px;color:#ffd23c;letter-spacing:8px}
+#roomCode{font-family:Galmuri14,Galmuri11,monospace;font-size:40px;color:#ffd23c;letter-spacing:4px}
 #lobbyList{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;margin:6px 0}
 #lobbyList li{border:2px solid;width:170px;padding:8px;margin:4px;background:#1a1028;font-size:13px}#lobbyList li span{float:right;color:#bba8d0}#lobbyList i{color:#6a5a7a}
 #lobbyList .rd{font-size:11px;color:#9a88b0;margin-top:4px}#lobbyList .rd.on{color:#46d36a}
@@ -80,6 +80,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="bCpu">🤖 혼자 연습 (컴퓨터 상대)</button><button id="bLocal" class="pc">🎮 한 키보드 2인 대전</button></div>
  <div class="row"><button class="alt" id="bHost">🌐 온라인 방 만들기</button></div>
  <div class="row"><input id="code" maxlength="6" placeholder="방 코드" style="width:120px;text-transform:uppercase"><button class="alt" id="bJoin">방 참가</button></div>
+ <div class="row"><input id="room" maxlength="16" placeholder="고정방 이름 (예: 우리반)" style="width:170px"><button class="alt" id="bRoom">🏠 고정방 입장</button></div>
  <div class="row"><button class="gray" id="help">❓ 조작법 / 규칙</button><button class="gray" id="bKeys">⌨ 키 설정</button><button class="gray" id="mute">🔊 소리 켜짐</button></div>
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
@@ -91,6 +92,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
   &nbsp;공격 <kbd>J</kbd> 또는 <b>마우스 왼쪽</b> · 필살기 <kbd>K</kbd> 또는 <b>마우스 오른쪽</b> · 기술 바로 쓰기 <kbd>1</kbd>~<kbd>4</kbd> · 모든 키는 ⌨ 키 설정에서 바꿀 수 있어요<br>
   <b>2P (한 키보드 대전)</b> 방향키 이동/기술 방향 · 점프 숫자패드<kbd>0</kbd> 또는 오른쪽 <kbd>Shift</kbd> · 공격 숫자패드<kbd>1</kbd> 또는 <kbd>.</kbd> · 필살기 숫자패드<kbd>2</kbd> 또는 <kbd>/</kbd><br>
   <b>모바일</b> 화면을 가로로 돌리고, 왼쪽을 눌러 끌면 조이스틱(이동과 기술 방향만, 점프 안 함), 점프는 파란 점프 버튼으로 따로<br>
+  <b>고정방</b> 같은 이름을 넣은 사람끼리 바로 만나요. 먼저 들어온 사람이 방장이 되고, 방장이 나가면 남은 사람끼리 자동으로 다시 모여요.<br>
   <b>온라인 팁</b> 같은 와이파이끼리는 잘 연결돼요. 데이터(LTE/5G)끼리는 통신사에 따라 연결이 안 될 수 있어요.<br>
   <kbd>Esc</kbd> 메뉴로 나가기
  </div>
@@ -112,15 +114,15 @@ body.touch #quit{top:4px;right:auto;left:4px}
 
 <div class="screen" id="lobby">
  <h2>온라인 대기실</h2>
- <div>방 코드</div><div class="row"><span id="roomCode">-----</span><button class="gray" id="copyCode" style="font-size:11px">복사</button></div>
- <div style="font-size:12px;color:#bba8d0">친구가 메뉴에서 이 코드를 입력하면 들어와요 (2~4명)</div>
+ <div id="roomKind">방 코드</div><div class="row"><span id="roomCode">-----</span><button class="gray" id="copyCode" style="font-size:11px">복사</button></div>
+ <div id="roomHint" style="font-size:12px;color:#bba8d0"></div>
  <ul id="lobbyList"></ul>
  <div>내 캐릭터 고르기</div>
  <div class="cards" id="lobbyCards"></div>
  <div class="row"><button class="gray" id="lobbyBack">← 나가기</button><button id="lobbyStart">✔ 준비</button></div><div id="lobbyWait" style="color:#ffd23c;font-size:13px"></div>
 </div>
 
-<div class="screen" id="game"><canvas id="c" width="640" height="360"></canvas><button class="gray" id="quit">나가기 (Esc)</button>
+<div class="screen" id="game"><canvas id="c" width="800" height="450"></canvas><button class="gray" id="quit">나가기 (Esc)</button>
  <div id="touch"><div id="joyZone"><div id="joyBase"><div id="knob"></div></div><span class="hint">여기를 눌러 끌기</span></div>
   <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div></div></div>
  <div id="rotate">📱 화면을 가로로 돌려주세요</div>

@@ -85,10 +85,19 @@ const CHARS={
    3:{name:'뒤후리기',len:34,tip:'bf',
       kf:[K(0),K(4,{flip:1,lean:20,head:-25,fl1:10,fl2:-10,bl1:-25,bl2:-25,fa1:-40,fa2:-20,ba1:40,ba2:80}),K(8,{flip:1,lean:30,head:-35,fl1:5,fl2:-5,bl1:-40,bl2:-40,fa1:-60,fa2:-40,ba1:60,ba2:90}),K(9,{lean:-20,bl1:-95,bl2:-95,fl1:0,fl2:-5,fa1:60,fa2:90,ba1:-60,ba2:-90}),K(11,{lean:-35,bl1:30,bl2:30,fl1:-5,fl2:-5,fa1:-30,fa2:-10,ba1:-80,ba2:-100}),K(13,{lean:-45,bl1:125,bl2:125,fl1:-8,fl2:-8,fa1:-70,fa2:-50,ba1:-100,ba2:-120}),K(17,{lean:-45,bl1:125,bl2:125,fl1:-8,fl2:-8,fa1:-70,fa2:-50,ba1:-100,ba2:-120}),K(22,{lean:-15,bl1:40,bl2:0}),K(34)],
       hits:[HB(11,15,0,-52,46,34,12,7,11,38)],fx:(F,f,G)=>{if(f===9&&F.gr){F.vy=-3.2;F.vx=2.5*F.face;F.gr=false}if(f===11)G.events.push({e:'shake',p:3})}},
-   4:{name:'내려찍기',len:34,tip:'ff',
-      kf:[K(0),K(4,{fl1:150,fl2:170,lean:-25,fa1:40,fa2:100}),K(10,{fl1:172,fl2:180,lean:-30,fa1:60,fa2:120}),K(13,{fl1:70,fl2:60,lean:10}),K(18,{fl1:70,fl2:60,lean:10}),K(34)],
-      hits:[HB(12,16,2,-40,28,42,10,5.5,9.5,70,{air:-65})],
-      fx:(F,f)=>{if(f===1)F.mvAir=!F.gr;if(f===2&&!F.mvAir){F.vy=-6.5;F.gr=false}if(f===10&&F.mvAir){F.vy=9;F.vx=4*F.face}}},
+   // 내려찍기: 한 다리를 접고 위로 솟구쳤다가, 뻗은 발로 앞쪽 대각선 아래로 내리꽂음 (공중 상대는 아래로 꽂힘)
+   // 착지하면 바로 끝나고 충격파 + 후딜. 공중에서는 착지 전까지 1번만.
+   4:{name:'내려찍기',len:46,tip:'ff',up:1,
+      kf:[K(0),K(3,{lean:-10,fl1:20,fl2:-20,bl1:-10,bl2:-20,fa1:-20,fa2:30,ba1:30,ba2:80}),K(6,{lean:-20,fl1:150,fl2:110,bl1:-20,bl2:-60,fa1:170,fa2:175,ba1:-60,ba2:-30,head:-15}),K(10,{lean:-25,fl1:170,fl2:150,bl1:-30,bl2:-70,fa1:160,fa2:170,ba1:-80,ba2:-40,head:-20}),K(13,{lean:25,fl1:55,fl2:50,bl1:-60,bl2:-100,fa1:-60,fa2:-40,ba1:110,ba2:140,head:10}),K(34,{lean:25,fl1:55,fl2:50,bl1:-60,bl2:-100,fa1:-60,fa2:-40,ba1:110,ba2:140,head:10}),K(36,{lean:30,fl1:70,fl2:-40,bl1:-50,bl2:-60,fa1:40,fa2:80,ba1:-40,ba2:-20}),K(46)],
+      hits:[HB(12,34,8,-30,36,32,11,6,10,-55)],
+      fx:(F,f,G)=>{
+        if(f===1)F.mvAir=!F.gr;
+        if(f===2){F.vy=-8;F.vx=1.5*F.face;F.gr=false}
+        if(f>2&&f<11)F.vx=1.5*F.face;
+        if(f>=11&&f<=34){
+          if(F.gr){F.mf=35;F.vx*=0.2;G.events.push({e:'shake',p:4});G.events.push({e:'land',x:F.x+F.face*14,y:F.y,p:2})}
+          else{F.vy=8.5;F.vx=5*F.face}
+        }}},
    sp:{name:'회오리 연속 발차기',len:84,tip:'ff',inv:[0,12],wind:1,
       kf:[K(0),K(8,{lean:-20,fl1:100,fl2:40,fa1:60,fa2:120}),K(10,Object.assign({},H_SPIN,{rot:0})),K(48,Object.assign({},H_SPIN,{rot:1440})),K(51,{lean:-30,fl1:40,fl2:0,bl1:-20,bl2:-20,rot:1440}),K(53,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(60,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(84,{rot:1440})],
       whiff:{at:18,lag:45},hits:[HB(10,48,-22,-44,48,40,2,3.2,0,72,{g:1,re:6,lock:[18,-6]}),HB(52,57,-4,-48,38,32,11,9,12,40,{g:2})],
