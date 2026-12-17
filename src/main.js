@@ -52,7 +52,7 @@ $('name').addEventListener('change',()=>localStorage.setItem('pxName',$('name').
 const previews=[];
 function makeCard(ch,onPick){
  const C=CHARS[ch],d=document.createElement('div');d.className='card';d.dataset.ch=ch;
- const pc=document.createElement('canvas');pc.width=96;pc.height=80;
+ const pc=document.createElement('canvas');pc.width=168;pc.height=136;
  const bars=['hp','atk','def','spd'].map((k,i)=>'<div class="bar"><span>'+['체력','공격','방어','속도'][i]+'</span><i>'+'<b></b>'.repeat(C.bars[k])+'<u></u>'.repeat(5-C.bars[k])+'</i></div>').join('');
  const mv=[1,2,3,4].map(i=>'<li><kbd>'+['공격','↓+공격','→+공격','↑+공격'][i-1]+'</kbd>'+C.moves[i].name+'</li>').join('')+'<li class="sp"><kbd>필살</kbd>'+C.moves.sp.name+'</li>';
  d.innerHTML='<div class="pv"></div><div class="nm" style="color:'+C.col.main+'">'+C.name+' <small>'+C.from+'</small></div><div class="mvn"></div><div class="ds">'+C.desc+'</div>'+bars+'<div class="tot">스탯 총합 '+STAT_TOTAL+'</div><ul>'+mv+'</ul>';
@@ -66,7 +66,7 @@ function tickPreviews(){
  for(let i=previews.length-1;i>=0;i--)if(!previews[i].cv.isConnected)previews.splice(i,1);
  for(const p of previews){
   if(!p.cv.isConnected)continue;
-  const g=p.cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,96,80);
+  const g=p.cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,168,136);
   p.t++;
   if(p.si===undefined){p.si=0;p.f=0}
   const cur=PV_SEQ[p.si],C=CHARS[p.ch];
@@ -75,10 +75,10 @@ function tickPreviews(){
   const F={ch:p.ch,x:34,y:72,face:1,st:cur==='idle'?'idle':'move',mv:cur==='idle'?null:cur,mf:p.f,an:p.t,gr:true,vx:0,vy:0};
   g.save();g.scale(1,1);
   // 2배 확대해서 그림
-  const off=tickPreviews.off||(tickPreviews.off=document.createElement('canvas'));off.width=48;off.height=40;
-  const og=off.getContext('2d');og.clearRect(0,0,48,40);F.x=16;F.y=37;
+  const off=tickPreviews.off||(tickPreviews.off=document.createElement('canvas'));off.width=84;off.height=68;
+  const og=off.getContext('2d');og.clearRect(0,0,84,68);F.x=30;F.y=64;
   drawFighter(og,F,{});
-  g.drawImage(off,0,0,96,80);g.restore();
+  g.drawImage(off,0,0,168,136);g.restore();
   p.label.textContent=cur==='idle'?'':(cur==='sp'?'★ ':cur+'. ')+C.moves[cur].name;
  }
 }

@@ -28,8 +28,8 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 .card{width:210px;background:#24163a;border:3px solid #160f1e;margin:6px;padding:8px;cursor:pointer;box-shadow:0 5px 0 #0a0510;transition:transform .1s}
 .card:hover{transform:translateY(-3px)}
 .card.picked{border-color:#ffd23c;box-shadow:0 0 0 2px #ffd23c,0 5px 0 #0a0510}
-.card .pv{background:linear-gradient(#5a2f72,#e07a5f);height:84px;display:flex;justify-content:center;border:2px solid #160f1e}
-.card canvas{image-rendering:pixelated;width:96px;height:80px}
+.card .pv{background:linear-gradient(#5a2f72,#e07a5f);height:140px;display:flex;justify-content:center;align-items:center;border:2px solid #160f1e}
+.card canvas{image-rendering:pixelated;width:168px;height:136px}
 .card .nm{font-family:Galmuri14,Galmuri11,monospace;font-size:18px;margin-top:6px}.card .nm small{font-size:11px;color:#bba8d0}
 .card .mvn{height:14px;font-size:11px;color:#ffd23c}
 .card .ds{font-size:11px;color:#cbb8e0;line-height:1.5;min-height:50px;margin:4px 0}
@@ -1134,7 +1134,7 @@ $('name').addEventListener('change',()=>localStorage.setItem('pxName',$('name').
 const previews=[];
 function makeCard(ch,onPick){
  const C=CHARS[ch],d=document.createElement('div');d.className='card';d.dataset.ch=ch;
- const pc=document.createElement('canvas');pc.width=96;pc.height=80;
+ const pc=document.createElement('canvas');pc.width=168;pc.height=136;
  const bars=['hp','atk','def','spd'].map((k,i)=>'<div class="bar"><span>'+['체력','공격','방어','속도'][i]+'</span><i>'+'<b></b>'.repeat(C.bars[k])+'<u></u>'.repeat(5-C.bars[k])+'</i></div>').join('');
  const mv=[1,2,3,4].map(i=>'<li><kbd>'+['공격','↓+공격','→+공격','↑+공격'][i-1]+'</kbd>'+C.moves[i].name+'</li>').join('')+'<li class="sp"><kbd>필살</kbd>'+C.moves.sp.name+'</li>';
  d.innerHTML='<div class="pv"></div><div class="nm" style="color:'+C.col.main+'">'+C.name+' <small>'+C.from+'</small></div><div class="mvn"></div><div class="ds">'+C.desc+'</div>'+bars+'<div class="tot">스탯 총합 '+STAT_TOTAL+'</div><ul>'+mv+'</ul>';
@@ -1148,7 +1148,7 @@ function tickPreviews(){
  for(let i=previews.length-1;i>=0;i--)if(!previews[i].cv.isConnected)previews.splice(i,1);
  for(const p of previews){
   if(!p.cv.isConnected)continue;
-  const g=p.cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,96,80);
+  const g=p.cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,168,136);
   p.t++;
   if(p.si===undefined){p.si=0;p.f=0}
   const cur=PV_SEQ[p.si],C=CHARS[p.ch];
@@ -1157,10 +1157,10 @@ function tickPreviews(){
   const F={ch:p.ch,x:34,y:72,face:1,st:cur==='idle'?'idle':'move',mv:cur==='idle'?null:cur,mf:p.f,an:p.t,gr:true,vx:0,vy:0};
   g.save();g.scale(1,1);
   // 2배 확대해서 그림
-  const off=tickPreviews.off||(tickPreviews.off=document.createElement('canvas'));off.width=48;off.height=40;
-  const og=off.getContext('2d');og.clearRect(0,0,48,40);F.x=16;F.y=37;
+  const off=tickPreviews.off||(tickPreviews.off=document.createElement('canvas'));off.width=84;off.height=68;
+  const og=off.getContext('2d');og.clearRect(0,0,84,68);F.x=30;F.y=64;
   drawFighter(og,F,{});
-  g.drawImage(off,0,0,96,80);g.restore();
+  g.drawImage(off,0,0,168,136);g.restore();
   p.label.textContent=cur==='idle'?'':(cur==='sp'?'★ ':cur+'. ')+C.moves[cur].name;
  }
 }
