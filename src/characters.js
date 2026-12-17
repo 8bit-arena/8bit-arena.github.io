@@ -18,9 +18,9 @@ const H_SPIN={lean:-10,fl1:92,fl2:92,bl1:-10,bl2:-10,fa1:60,fa2:90,ba1:-60,ba2:-
 
 const CHARS={
  benito:{
-  name:'베니토',from:'이탈리아',desc:'피자 가게 주인. 진지하게 싸우는 법을 모르는 병맛 아저씨. 느리지만 한 방이 무겁다.',
+  name:'베니토',from:'이탈리아',desc:'피자 가게 주인. 진지하게 싸우는 법을 모르는 병맛 아저씨. 느리지만 맷집이 단단하고 한 방이 무겁다.',
   jump:9.2,jumps:2,hurt:{w:24,h:38},
-  bars:{hp:5,atk:4,def:3,spd:2},
+  bars:{hp:8,atk:7,def:10,spd:3},
   body:{thigh:7,shin:7,torso:13,uarm:7,farm:7,headR:6,limbW:5,legW:5,torsoW:13},
   col:{skin:'#f2c28f',top:'#f4f1ea',topAcc:'#d23c3c',armU:'#f4f1ea',armL:'#f2c28f',legU:'#2f6b3a',legL:'#2f6b3a',hand:'#f2c28f',foot:'#5a3420',hair:'#2a1a10',main:'#d23c3c'},
   moves:{
@@ -44,7 +44,7 @@ const CHARS={
  andrew:{
   name:'안드류',from:'미국',desc:'텍사스 출신 길거리 격투가. 하늘로 솟구치는 승룡권이 주특기. 균형 잡힌 기본형.',
   jump:10,jumps:2,hurt:{w:18,h:40},
-  bars:{hp:4,atk:3,def:3,spd:4},
+  bars:{hp:7,atk:7,def:6,spd:8},
   body:{thigh:9,shin:9,torso:14,uarm:8,farm:8,headR:5,limbW:4,legW:5,torsoW:10},
   col:{skin:'#e0a878',top:'#2f5fd0',topAcc:'#ffffff',armU:'#e0a878',armL:'#e0a878',legU:'#34507a',legL:'#34507a',hand:'#f4f4f4',foot:'#f4f4f4',hair:'#6b3d1e',main:'#2f5fd0'},
   moves:{
@@ -54,12 +54,14 @@ const CHARS={
    // 텍사스 수플렉스: 바로 앞 상대를 붙잡아 머리 위로 들어 올린 뒤 등 뒤로 메다꽂음. 놓치면 빈틈
    2:{name:'텍사스 수플렉스',len:44,tip:'fh',
       kf:[K(0),K(4,{lean:22,fa1:85,fa2:90,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(9,{lean:22,fa1:85,fa2:90,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(15,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:25,fl2:-5,bl1:-20,bl2:-25}),K(22,{lean:-60,head:-30,fa1:215,fa2:220,ba1:210,ba2:220,fl1:35,fl2:-40,bl1:-5,bl2:-50}),K(30,{lean:-60,head:-30,fa1:215,fa2:220,ba1:210,ba2:220,fl1:35,fl2:-40,bl1:-5,bl2:-50}),K(44)],
-      whiff:{at:9,lag:18},
-      hits:[HB(5,8,4,-40,28,34,3,0,0,0,{lock:[18,-4]})],
+      whiff:{at:10,lag:18},
+      hits:[HB(4,9,4,-40,46,34,3,0,0,0,{lock:[18,-4]})],
       fx:(F,f,G)=>{
-        if(f===3&&F.gr)F.vx=5*F.face;
-        if(f<9||f>22)return;
+        if(f===3&&F.gr)F.vx=9*F.face;
+        if(f>22)return;
         const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        F.vx*=0.6; // 잡으면 돌진을 멈춤
+        if(f<9)return;
         if(f<22){const t=(f-8)/14;T.lock.dx=18*Math.cos(Math.PI*t);T.lock.dy=-4-40*Math.sin(Math.PI*t)}
         else{T.lock=null;T.x=F.x-F.face*16;T.y=Math.min(T.y,F.y);
           applyHit(G,F,T,{dmg:12,kb:6.5,kbg:11,ang:42},-F.face,T.x,F.y-10);
@@ -81,7 +83,7 @@ const CHARS={
  harin:{
   name:'하린',from:'한국',desc:'태권도 국가대표 출신. 가볍고 빠른 발차기 연타로 상대를 몰아붙인다. 3단 점프 가능.',
   jump:10.5,jumps:3,hurt:{w:16,h:40},
-  bars:{hp:2,atk:4,def:3,spd:5},
+  bars:{hp:5,atk:8,def:5,spd:10},
   body:{thigh:9,shin:10,torso:13,uarm:7,farm:7,headR:5,limbW:4,legW:4,torsoW:8},
   col:{skin:'#f0c8a0',top:'#f6f6f0',topAcc:'#1a1a1a',armU:'#f6f6f0',armL:'#f6f6f0',legU:'#f6f6f0',legL:'#f6f6f0',hand:'#f0c8a0',foot:'#f0c8a0',hair:'#1a1420',main:'#e8508a'},
   moves:{
@@ -125,13 +127,13 @@ const CHARS={
   }}
 };
 const CHAR_IDS=['andrew','harin','benito'];
-// 스탯은 포인트(1~5칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
-const STAT_TOTAL=14;
+// 스탯은 포인트(1~10칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
+const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
  const sum=b.hp+b.atk+b.def+b.spd;if(sum!==STAT_TOTAL)throw new Error(id+' 스탯 합 '+sum);
- C.hp=70+15*b.hp;        // 85 ~ 145
- C.atk=0.7+0.1*b.atk;    // 0.8 ~ 1.2
- C.def=0.7+0.1*b.def;    // 0.8 ~ 1.2
- C.spd=1.6+0.5*b.spd;    // 2.1 ~ 4.1
- C.wt=0.8+0.08*b.hp;     // 무거울수록 덜 날아감 (체력과 같이 감)
+ C.hp=Math.round(70+7.5*b.hp); // 1칸 77 ~ 10칸 145
+ C.atk=0.7+0.05*b.atk;   // 0.75 ~ 1.2
+ C.def=0.7+0.05*b.def;   // 0.75 ~ 1.2
+ C.spd=1.6+0.25*b.spd;   // 1.85 ~ 4.1
+ C.wt=0.8+0.04*b.hp;     // 무거울수록 덜 날아감 (체력과 같이 감)
 }
