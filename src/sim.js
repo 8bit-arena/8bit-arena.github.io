@@ -51,8 +51,10 @@ function applyHit(G,A,T,hb,dirX,hx,hy){
   dmg*=0.5;G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'})}}
  T.dmg+=dmg;
  const pct=T.dmg/CT.hp*100;
- let kb=(hb.kb+hb.kbg*pct/100)/CT.wt;
- if(pct>=100)kb*=1.25;
+ // 체력이 줄수록 넉백이 가파르게 커짐 (체력이 적을 때 마무리가 잘 되게)
+ const r100=Math.min(pct,130)/100;
+ let kb=(hb.kb+hb.kbg*r100*(1+0.7*r100))/CT.wt;
+ if(pct>=100)kb*=1.3;
  let ang=hb.ang;
  if(hb.air!==undefined&&A.mvAir)ang=hb.air;
  if(ang<0&&T.gr)ang=Math.abs(ang)*0.6;

@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.8';
+const VERSION='0.8.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -203,10 +203,11 @@ $('resAgain').onclick=()=>{
  else openLocal(mode==='cpu'?'cpu':'local');
 };
 function backToLobby(){NET.votes={};for(const p of NET.players)p.ready=false;openLobby();NET.broadcastLobby();NET.send({t:'lobbyBack'})}
-$('resMenu').onclick=()=>{leaveOnline();show('menu')};
-$('quit').onclick=()=>{if(confirmQuit()){running=false;leaveOnline();show('menu')}};
+let netGen=0;function userLeave(){netGen++;leaveOnline();show('menu')} // 사람이 직접 나간 경우: 예약된 재접속도 모두 취소
+$('resMenu').onclick=()=>userLeave();
+$('quit').onclick=()=>{if(confirmQuit()){running=false;userLeave()}};
 function confirmQuit(){return true}
-addEventListener('keydown',e=>{if(e.code==='Escape'&&running){running=false;leaveOnline();show('menu')}});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&running){running=false;userLeave()}});
 
 // ---------- 온라인 (PeerJS, 방장 브라우저가 서버 역할) ----------
 const STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
@@ -221,9 +222,11 @@ const NET={peer:null,conns:{},host:null,players:[],nextId:1,inp:{},lastSent:-1,
  broadcastLobby(){const pl=this.players;for(const id in this.conns){const c=this.conns[id];if(c.open)c.send({t:'lobby',players:pl,you:+id,stage:stageSel})}renderLobby()}
 };
 function leaveOnline(){
- try{NET.peer&&NET.peer.destroy()}catch(_){}
- NET.peer=null;NET.conns={};NET.host=null;NET.players=[];NET.inp={};NET.code=null;
+ // 먼저 상태를 지우고 나서 연결을 끊는다 (끊김 이벤트가 '방장이 나감'으로 오해해 다시 들어가는 것 방지)
+ const old=NET.peer;
+ NET.peer=null;NET.conns={};NET.host=null;NET.players=[];NET.inp={};NET.code=null;NET.fixed=null;
  if(mode==='host'||mode==='client')mode='menu';
+ try{old&&old.destroy()}catch(_){}
 }
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.random()*a.length|0];return s}
 function needPeer(){if(typeof Peer==='undefined'){toast('온라인 모듈(PeerJS)을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',4000);return false}return true}
@@ -251,11 +254,12 @@ $('bHost').onclick=async()=>{
 };
 // 고정방: 같은 이름이면 같은 방. 먼저 온 사람이 방장, 나중 사람은 자동 입장 (종족전쟁 방식)
 const fixedId=n=>{n=n.trim().toLowerCase();let a=0x811c9dc5,b=0x9e3779b9;for(const ch of n){const c=ch.codePointAt(0);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b^c,2246822519)>>>0}return ROOM_PREFIX+'r-'+a.toString(36)+b.toString(36)};
-function fixedRoom(name,tries){
+function fixedRoom(name,tries,gen){
+ if(gen===undefined)gen=netGen;else if(gen!==netGen)return; // 그 사이 직접 나갔으면 다시 들어가지 않음
  const id=fixedId(name);
  toast("고정방 '"+name+"'에 들어가는 중...");
  hostRoom(id,name,()=>{ // 이미 방장이 있으면 손님으로
-  joinRoom(id,name,()=>{if(tries<4)setTimeout(()=>fixedRoom(name,tries+1),400+Math.random()*600);else{toast('고정방에 들어가지 못했어요. 잠시 후 다시 해주세요.',4000);show('menu')}});
+  joinRoom(id,name,()=>{if(tries<4)setTimeout(()=>fixedRoom(name,tries+1,gen),400+Math.random()*600);else{toast('고정방에 들어가지 못했어요. 잠시 후 다시 해주세요.',4000);show('menu')}});
  });
 }
 $('bRoom').onclick=async()=>{
@@ -307,7 +311,7 @@ function joinRoom(peerId,label,onMissing){
   conn.on('data',clientData);
   conn.on('close',()=>{if(mode==='client'&&NET.peer===myPeer){
    running=false;const fx=NET.fixed;leaveOnline();
-   if(fx){toast('방장이 나갔어요. 고정방에 다시 들어가는 중...',3000);setTimeout(()=>fixedRoom(fx,0),300+Math.random()*900)}
+   if(fx){toast('방장이 나갔어요. 고정방에 다시 들어가는 중...',3000);const g=netGen;setTimeout(()=>fixedRoom(fx,0,g),300+Math.random()*900)}
    else{toast('방장과 연결이 끊겼어요',4000);show('menu')}
   }});
  });
@@ -377,7 +381,7 @@ function hostCheckReady(){
   startGame(NET.players.map(p=>({...p})),0,pickStage());
  },1500);
 }
-$('lobbyBack').onclick=()=>{leaveOnline();show('menu')};
+$('lobbyBack').onclick=()=>userLeave();
 $('copyCode').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(NET.code||'');toast('코드를 복사했어요')};
 $('help').onclick=()=>$('helpBox').classList.toggle('on');
 $('mute').onclick=()=>{MUTE=!MUTE;$('mute').textContent=MUTE?'🔇 소리 꺼짐':'🔊 소리 켜짐'};
