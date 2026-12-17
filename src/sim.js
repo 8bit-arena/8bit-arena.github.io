@@ -75,7 +75,7 @@ function startMove(G,F,id){
 function landCheck(F,prevY){
  if(F.vy<0)return false;
  const m=STAGE.main;
- if(F.x>=m.x0-4&&F.x<=m.x1+4&&prevY<=m.y+0.01&&F.y>=m.y){F.y=m.y;return true}
+ if(F.x>=m.x0-6&&F.x<=m.x1+6&&prevY<=m.y+0.01&&F.y>=m.y){F.y=m.y;return true}
  if(F.drop>0)return false;
  for(const p of STAGE.plats)if(F.x>=p.x0&&F.x<=p.x1&&prevY<=p.y+0.01&&F.y>=p.y){F.y=p.y;return true}
  return false;
@@ -94,15 +94,16 @@ function physics(G,F,grav,drag){
  F.vy=Math.min(F.vy+grav,F.st==='hit'?14:(F.ff?FASTFALL:MAXFALL));
  if(drag){F.vx*=drag;if(F.vy<0)F.vy*=0.985}
  F.x+=F.vx;F.y+=F.vy;
- // 본 무대 옆면/아랫면
+ const was=F.gr;
+ const landed=landCheck(F,prevY);
+ // 본 무대 옆면/아랫면 (위에서 내려온 경우는 착지로 처리, 이미 무대 높이 아래에 있던 경우만 밀어냄)
  const m=STAGE.main,hw=C.hurt.w/2;
- if(F.y>m.y+2&&F.y-C.hurt.h<m.b&&F.x+hw>m.x0&&F.x-hw<m.x1){
+ if(!landed&&prevY>m.y+1&&F.y>m.y+2&&F.y-C.hurt.h<m.b&&F.x+hw>m.x0&&F.x-hw<m.x1){
   if(prevY-C.hurt.h>=m.b-2&&F.vy<0){F.y=m.b+C.hurt.h;F.vy=0}
   else if(F.x<(m.x0+m.x1)/2){F.x=m.x0-hw;if(F.st==='hit')F.vx=-Math.abs(F.vx)*0.5;else F.vx=Math.min(F.vx,0)}
   else{F.x=m.x1+hw;if(F.st==='hit')F.vx=Math.abs(F.vx)*0.5;else F.vx=Math.max(F.vx,0)}
  }
- const was=F.gr;
- if(landCheck(F,prevY)){
+ if(landed){
   if(F.st==='hit'&&F.vy>5){F.vy=-F.vy*0.45;F.vx*=0.7;F.gr=false;G.events.push({e:'land',x:F.x,y:F.y,p:2})}
   else{
    if(!was&&F.vy>3)G.events.push({e:'land',x:F.x,y:F.y,p:1});

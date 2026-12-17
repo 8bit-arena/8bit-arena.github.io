@@ -19,8 +19,8 @@ const H_SPIN={lean:-10,fl1:92,fl2:92,bl1:-10,bl2:-10,fa1:60,fa2:90,ba1:-60,ba2:-
 const CHARS={
  benito:{
   name:'베니토',from:'이탈리아',desc:'피자 가게 주인. 진지하게 싸우는 법을 모르는 병맛 아저씨. 느리지만 한 방이 무겁다.',
-  hp:130,atk:1.15,def:1.15,spd:2.3,jump:9.2,jumps:2,wt:1.25,hurt:{w:24,h:38},
-  bars:{hp:5,atk:5,def:4,spd:2},
+  jump:9.2,jumps:2,hurt:{w:24,h:38},
+  bars:{hp:5,atk:4,def:3,spd:2},
   body:{thigh:7,shin:7,torso:13,uarm:7,farm:7,headR:6,limbW:5,legW:5,torsoW:13},
   col:{skin:'#f2c28f',top:'#f4f1ea',topAcc:'#d23c3c',armU:'#f4f1ea',armL:'#f2c28f',legU:'#2f6b3a',legL:'#2f6b3a',hand:'#f2c28f',foot:'#5a3420',hair:'#2a1a10',main:'#d23c3c'},
   moves:{
@@ -43,8 +43,8 @@ const CHARS={
   }},
  andrew:{
   name:'안드류',from:'미국',desc:'텍사스 출신 길거리 격투가. 하늘로 솟구치는 승룡권이 주특기. 균형 잡힌 기본형.',
-  hp:110,atk:1,def:1,spd:3.1,jump:10,jumps:2,wt:1,hurt:{w:18,h:40},
-  bars:{hp:3,atk:3,def:3,spd:3},
+  jump:10,jumps:2,hurt:{w:18,h:40},
+  bars:{hp:4,atk:3,def:3,spd:4},
   body:{thigh:9,shin:9,torso:14,uarm:8,farm:8,headR:5,limbW:4,legW:5,torsoW:10},
   col:{skin:'#e0a878',top:'#2f5fd0',topAcc:'#ffffff',armU:'#e0a878',armL:'#e0a878',legU:'#34507a',legL:'#34507a',hand:'#f4f4f4',foot:'#f4f4f4',hair:'#6b3d1e',main:'#2f5fd0'},
   moves:{
@@ -68,8 +68,8 @@ const CHARS={
   }},
  harin:{
   name:'하린',from:'한국',desc:'태권도 국가대표 출신. 가볍고 빠른 발차기 연타로 상대를 몰아붙인다. 3단 점프 가능.',
-  hp:90,atk:0.92,def:0.85,spd:3.9,jump:10.5,jumps:3,wt:0.85,hurt:{w:16,h:40},
-  bars:{hp:2,atk:3,def:2,spd:5},
+  jump:10.5,jumps:3,hurt:{w:16,h:40},
+  bars:{hp:2,atk:4,def:3,spd:5},
   body:{thigh:9,shin:10,torso:13,uarm:7,farm:7,headR:5,limbW:4,legW:4,torsoW:8},
   col:{skin:'#f0c8a0',top:'#f6f6f0',topAcc:'#1a1a1a',armU:'#f6f6f0',armL:'#f6f6f0',legU:'#f6f6f0',legL:'#f6f6f0',hand:'#f0c8a0',foot:'#f0c8a0',hair:'#1a1420',main:'#e8508a'},
   moves:{
@@ -93,3 +93,13 @@ const CHARS={
   }}
 };
 const CHAR_IDS=['benito','andrew','harin'];
+// 스탯은 포인트(1~5칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
+const STAT_TOTAL=14;
+for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
+ const sum=b.hp+b.atk+b.def+b.spd;if(sum!==STAT_TOTAL)throw new Error(id+' 스탯 합 '+sum);
+ C.hp=70+15*b.hp;        // 85 ~ 145
+ C.atk=0.7+0.1*b.atk;    // 0.8 ~ 1.2
+ C.def=0.7+0.1*b.def;    // 0.8 ~ 1.2
+ C.spd=1.6+0.5*b.spd;    // 2.1 ~ 4.1
+ C.wt=0.8+0.08*b.hp;     // 무거울수록 덜 날아감 (체력과 같이 감)
+}

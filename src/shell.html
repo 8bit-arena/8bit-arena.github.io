@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>픽셀 난투 - 온라인 플랫폼 대전</title>
+<title>8비트 아레나 - 온라인 플랫폼 대전</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <style>
 *{box-sizing:border-box}
@@ -35,6 +35,7 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 .card .ds{font-size:11px;color:#cbb8e0;line-height:1.5;min-height:50px;margin:4px 0}
 .bar{display:flex;align-items:center;font-size:11px;margin:2px 0}.bar span{width:34px;color:#bba8d0}
 .bar b,.bar u{display:inline-block;width:20px;height:7px;margin-right:2px;background:#ffd23c;border:1px solid #160f1e}.bar u{background:#3a2a4a}
+.card .tot{font-size:11px;color:#9a88b0;text-align:right}
 .card ul{list-style:none;padding:0;margin:6px 0 0;font-size:12px}.card li{margin:2px 0}.card li.sp{color:#ff8a5a}
 #game{background:#000;justify-content:center}
 #c{image-rendering:pixelated;display:block}
@@ -72,7 +73,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
 </head>
 <body>
 <div class="screen" id="menu">
- <h1>픽셀 난투</h1>
+ <h1>8비트 아레나</h1>
  <div class="sub">날려버려라! 2D 픽셀 플랫폼 대전 · 최대 4명 온라인</div>
  <div class="row"><input id="name" maxlength="10" placeholder="닉네임"></div>
  <div class="row"><button id="bCpu">🤖 혼자 연습 (컴퓨터 상대)</button><button id="bLocal" class="pc">🎮 한 키보드 2인 대전</button></div>
@@ -126,7 +127,8 @@ body.touch #quit{top:4px;right:auto;left:4px}
 
 <div class="screen" id="result">
  <h1 id="resT"></h1><ul id="resL"></ul>
- <div class="row"><button id="resAgain">다시 하기</button><span id="resWait" style="color:#bba8d0">방장이 다시 시작하기를 기다리는 중...</span><button class="gray" id="resMenu">메뉴로</button></div>
+ <div id="resVote" style="color:#ffd23c;margin-bottom:6px"></div>
+ <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resLobby">대기실로 (캐릭터 바꾸기)</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
 <div class="ver">v__VERSION__</div>

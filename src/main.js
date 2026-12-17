@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.2.1';
+const VERSION='0.3';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -55,7 +55,7 @@ function makeCard(ch,onPick){
  const pc=document.createElement('canvas');pc.width=96;pc.height=80;
  const bars=['hp','atk','def','spd'].map((k,i)=>'<div class="bar"><span>'+['체력','공격','방어','속도'][i]+'</span><i>'+'<b></b>'.repeat(C.bars[k])+'<u></u>'.repeat(5-C.bars[k])+'</i></div>').join('');
  const mv=[1,2,3,4].map(i=>'<li><kbd>'+['공격','↓+공격','→+공격','↑+공격'][i-1]+'</kbd>'+C.moves[i].name+'</li>').join('')+'<li class="sp"><kbd>필살</kbd>'+C.moves.sp.name+'</li>';
- d.innerHTML='<div class="pv"></div><div class="nm" style="color:'+C.col.main+'">'+C.name+' <small>'+C.from+'</small></div><div class="mvn"></div><div class="ds">'+C.desc+'</div>'+bars+'<ul>'+mv+'</ul>';
+ d.innerHTML='<div class="pv"></div><div class="nm" style="color:'+C.col.main+'">'+C.name+' <small>'+C.from+'</small></div><div class="mvn"></div><div class="ds">'+C.desc+'</div>'+bars+'<div class="tot">스탯 총합 '+STAT_TOTAL+'</div><ul>'+mv+'</ul>';
  d.querySelector('.pv').appendChild(pc);
  d.onclick=()=>{sfx('ui');onPick(ch)};
  previews.push({cv:pc,ch,t:Math.random()*60|0,label:d.querySelector('.mvn')});
@@ -130,6 +130,7 @@ function simTick(){
     inputs[0]=readInput('p1',myMask());
     inputs[1]=mode==='cpu'?cpuInput(G.fighters[1]):readInput('p2',maskFor('p2'));
    }
+   tappedCodes.clear();
    G.events=[];
    step(G,inputs);
    const v=viewOf(G);
@@ -138,7 +139,7 @@ function simTick(){
    if(mode==='host')NET.send(Object.assign({t:'s'},snapshot(G)));
    if(G.phase==='over'){gameOver();break}
   }else if(mode==='client'){
-   const I=readInput('me',myMask());
+   const I=readInput('me',myMask());tappedCodes.clear();
    netTick++;
    if(I.pressed||I.held!==NET.lastSent||netTick%15===0){NET.toHost({t:'in',m:I.held,p:I.pressed});NET.lastSent=I.held}
    if(view)updateFX(view);
@@ -163,6 +164,7 @@ try{
 function gameOver(){
  running=false;
  const v=G?viewOf(G):view;
+ NET.votes={};
  showResult(v);
  if(mode==='host')NET.send({t:'over'});
 }
@@ -171,14 +173,26 @@ function showResult(v){
  const w=v.f.find(f=>f.id===v.w)||ws[0];
  $('resT').textContent=(w?w.name:'?')+' 승리!';
  $('resL').innerHTML=ws.map(f=>'<li><b style="color:'+SLOT_COL[f.slot]+'">'+(f.slot+1)+'P</b> '+f.name+' ('+CHARS[f.ch].name+') : 라운드 '+(v.rw[f.id]||0)+'승</li>').join('');
- $('resAgain').style.display=mode==='client'?'none':'';
- $('resWait').style.display=mode==='client'?'':'none';
+ $('resAgain').disabled=false;$('resAgain').textContent='다시 하기';
+ $('resLobby').style.display=mode==='host'?'':'none';
+ $('resVote').textContent=(mode==='host'||mode==='client')?'모두 다시 하기를 누르면 바로 시작해요':'';
  show('result');
 }
+// 온라인 다시하기 투표: 방에 있는 사람이 모두 누르면 같은 캐릭터로 바로 새 게임
+function voteStatus(){const ids=NET.players.map(p=>p.id);const n=ids.filter(id=>NET.votes&&NET.votes[id]).length;return {n,m:ids.length}}
+function hostCheckVotes(){
+ const {n,m}=voteStatus();
+ NET.send({t:'votes',n,m});showVotes(n,m);
+ if(m>=2&&n>=m){NET.votes={};NET.send({t:'start'});startGame(NET.players.map(p=>({...p})),0)}
+ else if(m<2){$('resVote').textContent='다른 사람이 모두 나갔어요. 대기실로 가서 다시 모아주세요.'}
+}
+function showVotes(n,m){$('resVote').textContent='다시 하기 동의 '+n+' / '+m+' 명'+(n<m?' · 모두 누르면 바로 시작해요':'')}
 $('resAgain').onclick=()=>{
- if(mode==='host'){openLobby();NET.broadcastLobby();NET.send({t:'lobbyBack'})}
+ if(mode==='host'){NET.votes=NET.votes||{};NET.votes[0]=true;$('resAgain').disabled=true;$('resAgain').textContent='동의함 ✔';hostCheckVotes()}
+ else if(mode==='client'){NET.toHost({t:'again'});$('resAgain').disabled=true;$('resAgain').textContent='동의함 ✔'}
  else openLocal(mode==='cpu'?'cpu':'local');
 };
+$('resLobby').onclick=()=>{if(mode==='host'){NET.votes={};openLobby();NET.broadcastLobby();NET.send({t:'lobbyBack'})}};
 $('resMenu').onclick=()=>{leaveOnline();show('menu')};
 $('quit').onclick=()=>{if(confirmQuit()){running=false;leaveOnline();show('menu')}};
 function confirmQuit(){return true}
@@ -211,7 +225,8 @@ $('bHost').onclick=async()=>{
  NET.players=[{id:0,name:myName(),ch:'andrew',slot:0}];NET.nextId=1;
  toast('방을 만드는 중...');
  const peer=NET.peer=new Peer(ROOM_PREFIX+code,peerOpts());
- peer.on('open',()=>{NET.code=code;openLobby();toast('방이 만들어졌어요! 코드를 친구에게 알려주세요.')});
+ peer.on('open',()=>{if(NET.code===code)return;NET.code=code;openLobby();toast('방이 만들어졌어요! 코드를 친구에게 알려주세요.')});
+ peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(_){}},500)});
  peer.on('connection',conn=>{
   conn.on('data',d=>hostData(conn,d));
   conn.on('close',()=>hostDrop(conn));
@@ -231,6 +246,8 @@ function hostData(conn,d){
   NET.broadcastLobby();toast(d.name+' 님이 들어왔어요');sfx('ui');
  }else if(d.t==='pick'&&conn.pid!==undefined){
   const p=NET.players.find(p=>p.id===conn.pid);if(p&&CHARS[d.ch]&&!running){p.ch=d.ch;NET.broadcastLobby()}
+ }else if(d.t==='again'&&conn.pid!==undefined){
+  if(!running){NET.votes=NET.votes||{};NET.votes[conn.pid]=true;hostCheckVotes()}
  }else if(d.t==='in'&&conn.pid!==undefined){
   const I=NET.inp[conn.pid];if(I){I.held=d.m|0;I.pend|=d.p|0}
  }
@@ -242,7 +259,7 @@ function hostDrop(conn){
  NET.players=NET.players.filter(p=>p.id!==id);
  if(running&&G){const F=G.fighters.find(f=>f.id===id);if(F){F.gone=true;F.st='dead';F.dead=1e9}}
  if(p)toast(p.name+' 님이 나갔어요');
- if(!running)NET.broadcastLobby();
+ if(!running){NET.broadcastLobby();if(NET.votes&&$('result').classList.contains('on'))hostCheckVotes()}
 }
 $('bJoin').onclick=async()=>{
  const code=$('code').value.trim().toUpperCase();
@@ -263,7 +280,7 @@ $('bJoin').onclick=async()=>{
  peer.on('error',e=>{if(e.type==='peer-unavailable')toast('그런 방이 없어요. 코드를 확인해 주세요.',4000);else toast('연결 오류: '+e.type,4000);if(!running){leaveOnline();show('menu')}});
 };
 function clientData(d){
- if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(!running)openLobby();else renderLobby()}
+ if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
  else if(d.t==='err'){toast(d.m,5000);leaveOnline();show('menu')}
  else if(d.t==='start'){fxReset();view=null;running=true;show('game');ac();goFull()}
  else if(d.t==='s'){
@@ -271,6 +288,7 @@ function clientData(d){
   if(d.ev)for(const ev of d.ev)onEvent(ev,view);
  }
  else if(d.t==='over'){running=false;if(view)showResult(view)}
+ else if(d.t==='votes'){showVotes(d.n,d.m)}
  else if(d.t==='lobbyBack'){running=false;openLobby()}
 }
 function openLobby(){

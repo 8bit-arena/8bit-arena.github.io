@@ -17,10 +17,10 @@ function keyName(c){
  const M={Space:'Space',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Mouse0:'마우스 왼쪽',Mouse1:'마우스 휠',Mouse2:'마우스 오른쪽',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",ShiftLeft:'왼쪽 Shift',ShiftRight:'오른쪽 Shift',ControlLeft:'왼쪽 Ctrl',ControlRight:'오른쪽 Ctrl',AltLeft:'Alt',Enter:'Enter',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Tab:'Tab'};
  if(M[c])return M[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return '숫자패드 '+c.slice(6);return c;
 }
-const pressedCodes=new Set();
+const pressedCodes=new Set(),tappedCodes=new Set(); // tapped: 한 프레임보다 짧게 눌린 키도 놓치지 않게
 function maskFor(pl,noArrows){
  let m=0;const K=KEYS[pl];
- for(const [id,,bit] of ACTIONS)for(const c of K[id])if(c&&pressedCodes.has(c)&&!(noArrows&&c.startsWith('Arrow')))m|=bit;
+ for(const [id,,bit] of ACTIONS)for(const c of K[id])if(c&&(pressedCodes.has(c)||tappedCodes.has(c))&&!(noArrows&&c.startsWith('Arrow')))m|=bit;
  return m;
 }
 let rebinding=null;
@@ -28,13 +28,13 @@ addEventListener('keydown',e=>{
  if(rebinding){e.preventDefault();finishRebind(e.code==='Escape'?null:e.code==='Backspace'||e.code==='Delete'?'':e.code);return}
  if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
  if(running&&(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Slash'||e.code==='Quote'))e.preventDefault();
- pressedCodes.add(e.code);
+ pressedCodes.add(e.code);if(!e.repeat)tappedCodes.add(e.code);
 });
 addEventListener('keyup',e=>pressedCodes.delete(e.code));
 addEventListener('blur',()=>pressedCodes.clear());
 addEventListener('mousedown',e=>{
  if(rebinding){if(e.target.closest&&e.target.closest('.kslot'))return;e.preventDefault();finishRebind('Mouse'+e.button);return}
- if(running&&e.target===cv)pressedCodes.add('Mouse'+e.button);
+ if(running&&e.target===cv){pressedCodes.add('Mouse'+e.button);tappedCodes.add('Mouse'+e.button)}
 });
 addEventListener('mouseup',e=>pressedCodes.delete('Mouse'+e.button));
 addEventListener('contextmenu',e=>{if(running||rebinding)e.preventDefault()});

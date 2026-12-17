@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>픽셀 난투 - 온라인 플랫폼 대전</title>
+<title>8비트 아레나 - 온라인 플랫폼 대전</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <style>
 *{box-sizing:border-box}
@@ -35,6 +35,7 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 .card .ds{font-size:11px;color:#cbb8e0;line-height:1.5;min-height:50px;margin:4px 0}
 .bar{display:flex;align-items:center;font-size:11px;margin:2px 0}.bar span{width:34px;color:#bba8d0}
 .bar b,.bar u{display:inline-block;width:20px;height:7px;margin-right:2px;background:#ffd23c;border:1px solid #160f1e}.bar u{background:#3a2a4a}
+.card .tot{font-size:11px;color:#9a88b0;text-align:right}
 .card ul{list-style:none;padding:0;margin:6px 0 0;font-size:12px}.card li{margin:2px 0}.card li.sp{color:#ff8a5a}
 #game{background:#000;justify-content:center}
 #c{image-rendering:pixelated;display:block}
@@ -72,7 +73,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
 </head>
 <body>
 <div class="screen" id="menu">
- <h1>픽셀 난투</h1>
+ <h1>8비트 아레나</h1>
  <div class="sub">날려버려라! 2D 픽셀 플랫폼 대전 · 최대 4명 온라인</div>
  <div class="row"><input id="name" maxlength="10" placeholder="닉네임"></div>
  <div class="row"><button id="bCpu">🤖 혼자 연습 (컴퓨터 상대)</button><button id="bLocal" class="pc">🎮 한 키보드 2인 대전</button></div>
@@ -126,10 +127,11 @@ body.touch #quit{top:4px;right:auto;left:4px}
 
 <div class="screen" id="result">
  <h1 id="resT"></h1><ul id="resL"></ul>
- <div class="row"><button id="resAgain">다시 하기</button><span id="resWait" style="color:#bba8d0">방장이 다시 시작하기를 기다리는 중...</span><button class="gray" id="resMenu">메뉴로</button></div>
+ <div id="resVote" style="color:#ffd23c;margin-bottom:6px"></div>
+ <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resLobby">대기실로 (캐릭터 바꾸기)</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.2.1</div>
+<div class="ver">v0.3</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -154,8 +156,8 @@ const H_SPIN={lean:-10,fl1:92,fl2:92,bl1:-10,bl2:-10,fa1:60,fa2:90,ba1:-60,ba2:-
 const CHARS={
  benito:{
   name:'베니토',from:'이탈리아',desc:'피자 가게 주인. 진지하게 싸우는 법을 모르는 병맛 아저씨. 느리지만 한 방이 무겁다.',
-  hp:130,atk:1.15,def:1.15,spd:2.3,jump:9.2,jumps:2,wt:1.25,hurt:{w:24,h:38},
-  bars:{hp:5,atk:5,def:4,spd:2},
+  jump:9.2,jumps:2,hurt:{w:24,h:38},
+  bars:{hp:5,atk:4,def:3,spd:2},
   body:{thigh:7,shin:7,torso:13,uarm:7,farm:7,headR:6,limbW:5,legW:5,torsoW:13},
   col:{skin:'#f2c28f',top:'#f4f1ea',topAcc:'#d23c3c',armU:'#f4f1ea',armL:'#f2c28f',legU:'#2f6b3a',legL:'#2f6b3a',hand:'#f2c28f',foot:'#5a3420',hair:'#2a1a10',main:'#d23c3c'},
   moves:{
@@ -178,8 +180,8 @@ const CHARS={
   }},
  andrew:{
   name:'안드류',from:'미국',desc:'텍사스 출신 길거리 격투가. 하늘로 솟구치는 승룡권이 주특기. 균형 잡힌 기본형.',
-  hp:110,atk:1,def:1,spd:3.1,jump:10,jumps:2,wt:1,hurt:{w:18,h:40},
-  bars:{hp:3,atk:3,def:3,spd:3},
+  jump:10,jumps:2,hurt:{w:18,h:40},
+  bars:{hp:4,atk:3,def:3,spd:4},
   body:{thigh:9,shin:9,torso:14,uarm:8,farm:8,headR:5,limbW:4,legW:5,torsoW:10},
   col:{skin:'#e0a878',top:'#2f5fd0',topAcc:'#ffffff',armU:'#e0a878',armL:'#e0a878',legU:'#34507a',legL:'#34507a',hand:'#f4f4f4',foot:'#f4f4f4',hair:'#6b3d1e',main:'#2f5fd0'},
   moves:{
@@ -203,8 +205,8 @@ const CHARS={
   }},
  harin:{
   name:'하린',from:'한국',desc:'태권도 국가대표 출신. 가볍고 빠른 발차기 연타로 상대를 몰아붙인다. 3단 점프 가능.',
-  hp:90,atk:0.92,def:0.85,spd:3.9,jump:10.5,jumps:3,wt:0.85,hurt:{w:16,h:40},
-  bars:{hp:2,atk:3,def:2,spd:5},
+  jump:10.5,jumps:3,hurt:{w:16,h:40},
+  bars:{hp:2,atk:4,def:3,spd:5},
   body:{thigh:9,shin:10,torso:13,uarm:7,farm:7,headR:5,limbW:4,legW:4,torsoW:8},
   col:{skin:'#f0c8a0',top:'#f6f6f0',topAcc:'#1a1a1a',armU:'#f6f6f0',armL:'#f6f6f0',legU:'#f6f6f0',legL:'#f6f6f0',hand:'#f0c8a0',foot:'#f0c8a0',hair:'#1a1420',main:'#e8508a'},
   moves:{
@@ -228,6 +230,16 @@ const CHARS={
   }}
 };
 const CHAR_IDS=['benito','andrew','harin'];
+// 스탯은 포인트(1~5칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
+const STAT_TOTAL=14;
+for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
+ const sum=b.hp+b.atk+b.def+b.spd;if(sum!==STAT_TOTAL)throw new Error(id+' 스탯 합 '+sum);
+ C.hp=70+15*b.hp;        // 85 ~ 145
+ C.atk=0.7+0.1*b.atk;    // 0.8 ~ 1.2
+ C.def=0.7+0.1*b.def;    // 0.8 ~ 1.2
+ C.spd=1.6+0.5*b.spd;    // 2.1 ~ 4.1
+ C.wt=0.8+0.08*b.hp;     // 무거울수록 덜 날아감 (체력과 같이 감)
+}
 
 // ---- sim.js ----
 // ===== 게임 시뮬레이션 (방장/로컬에서만 돌아감) =====
@@ -307,7 +319,7 @@ function startMove(G,F,id){
 function landCheck(F,prevY){
  if(F.vy<0)return false;
  const m=STAGE.main;
- if(F.x>=m.x0-4&&F.x<=m.x1+4&&prevY<=m.y+0.01&&F.y>=m.y){F.y=m.y;return true}
+ if(F.x>=m.x0-6&&F.x<=m.x1+6&&prevY<=m.y+0.01&&F.y>=m.y){F.y=m.y;return true}
  if(F.drop>0)return false;
  for(const p of STAGE.plats)if(F.x>=p.x0&&F.x<=p.x1&&prevY<=p.y+0.01&&F.y>=p.y){F.y=p.y;return true}
  return false;
@@ -326,15 +338,16 @@ function physics(G,F,grav,drag){
  F.vy=Math.min(F.vy+grav,F.st==='hit'?14:(F.ff?FASTFALL:MAXFALL));
  if(drag){F.vx*=drag;if(F.vy<0)F.vy*=0.985}
  F.x+=F.vx;F.y+=F.vy;
- // 본 무대 옆면/아랫면
+ const was=F.gr;
+ const landed=landCheck(F,prevY);
+ // 본 무대 옆면/아랫면 (위에서 내려온 경우는 착지로 처리, 이미 무대 높이 아래에 있던 경우만 밀어냄)
  const m=STAGE.main,hw=C.hurt.w/2;
- if(F.y>m.y+2&&F.y-C.hurt.h<m.b&&F.x+hw>m.x0&&F.x-hw<m.x1){
+ if(!landed&&prevY>m.y+1&&F.y>m.y+2&&F.y-C.hurt.h<m.b&&F.x+hw>m.x0&&F.x-hw<m.x1){
   if(prevY-C.hurt.h>=m.b-2&&F.vy<0){F.y=m.b+C.hurt.h;F.vy=0}
   else if(F.x<(m.x0+m.x1)/2){F.x=m.x0-hw;if(F.st==='hit')F.vx=-Math.abs(F.vx)*0.5;else F.vx=Math.min(F.vx,0)}
   else{F.x=m.x1+hw;if(F.st==='hit')F.vx=Math.abs(F.vx)*0.5;else F.vx=Math.max(F.vx,0)}
  }
- const was=F.gr;
- if(landCheck(F,prevY)){
+ if(landed){
   if(F.st==='hit'&&F.vy>5){F.vy=-F.vy*0.45;F.vx*=0.7;F.gr=false;G.events.push({e:'land',x:F.x,y:F.y,p:2})}
   else{
    if(!was&&F.vy>3)G.events.push({e:'land',x:F.x,y:F.y,p:1});
@@ -886,10 +899,10 @@ function keyName(c){
  const M={Space:'Space',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Mouse0:'마우스 왼쪽',Mouse1:'마우스 휠',Mouse2:'마우스 오른쪽',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",ShiftLeft:'왼쪽 Shift',ShiftRight:'오른쪽 Shift',ControlLeft:'왼쪽 Ctrl',ControlRight:'오른쪽 Ctrl',AltLeft:'Alt',Enter:'Enter',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Tab:'Tab'};
  if(M[c])return M[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return '숫자패드 '+c.slice(6);return c;
 }
-const pressedCodes=new Set();
+const pressedCodes=new Set(),tappedCodes=new Set(); // tapped: 한 프레임보다 짧게 눌린 키도 놓치지 않게
 function maskFor(pl,noArrows){
  let m=0;const K=KEYS[pl];
- for(const [id,,bit] of ACTIONS)for(const c of K[id])if(c&&pressedCodes.has(c)&&!(noArrows&&c.startsWith('Arrow')))m|=bit;
+ for(const [id,,bit] of ACTIONS)for(const c of K[id])if(c&&(pressedCodes.has(c)||tappedCodes.has(c))&&!(noArrows&&c.startsWith('Arrow')))m|=bit;
  return m;
 }
 let rebinding=null;
@@ -897,13 +910,13 @@ addEventListener('keydown',e=>{
  if(rebinding){e.preventDefault();finishRebind(e.code==='Escape'?null:e.code==='Backspace'||e.code==='Delete'?'':e.code);return}
  if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
  if(running&&(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Slash'||e.code==='Quote'))e.preventDefault();
- pressedCodes.add(e.code);
+ pressedCodes.add(e.code);if(!e.repeat)tappedCodes.add(e.code);
 });
 addEventListener('keyup',e=>pressedCodes.delete(e.code));
 addEventListener('blur',()=>pressedCodes.clear());
 addEventListener('mousedown',e=>{
  if(rebinding){if(e.target.closest&&e.target.closest('.kslot'))return;e.preventDefault();finishRebind('Mouse'+e.button);return}
- if(running&&e.target===cv)pressedCodes.add('Mouse'+e.button);
+ if(running&&e.target===cv){pressedCodes.add('Mouse'+e.button);tappedCodes.add('Mouse'+e.button)}
 });
 addEventListener('mouseup',e=>pressedCodes.delete('Mouse'+e.button));
 addEventListener('contextmenu',e=>{if(running||rebinding)e.preventDefault()});
@@ -970,7 +983,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.2.1';
+const VERSION='0.3';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -1026,7 +1039,7 @@ function makeCard(ch,onPick){
  const pc=document.createElement('canvas');pc.width=96;pc.height=80;
  const bars=['hp','atk','def','spd'].map((k,i)=>'<div class="bar"><span>'+['체력','공격','방어','속도'][i]+'</span><i>'+'<b></b>'.repeat(C.bars[k])+'<u></u>'.repeat(5-C.bars[k])+'</i></div>').join('');
  const mv=[1,2,3,4].map(i=>'<li><kbd>'+['공격','↓+공격','→+공격','↑+공격'][i-1]+'</kbd>'+C.moves[i].name+'</li>').join('')+'<li class="sp"><kbd>필살</kbd>'+C.moves.sp.name+'</li>';
- d.innerHTML='<div class="pv"></div><div class="nm" style="color:'+C.col.main+'">'+C.name+' <small>'+C.from+'</small></div><div class="mvn"></div><div class="ds">'+C.desc+'</div>'+bars+'<ul>'+mv+'</ul>';
+ d.innerHTML='<div class="pv"></div><div class="nm" style="color:'+C.col.main+'">'+C.name+' <small>'+C.from+'</small></div><div class="mvn"></div><div class="ds">'+C.desc+'</div>'+bars+'<div class="tot">스탯 총합 '+STAT_TOTAL+'</div><ul>'+mv+'</ul>';
  d.querySelector('.pv').appendChild(pc);
  d.onclick=()=>{sfx('ui');onPick(ch)};
  previews.push({cv:pc,ch,t:Math.random()*60|0,label:d.querySelector('.mvn')});
@@ -1101,6 +1114,7 @@ function simTick(){
     inputs[0]=readInput('p1',myMask());
     inputs[1]=mode==='cpu'?cpuInput(G.fighters[1]):readInput('p2',maskFor('p2'));
    }
+   tappedCodes.clear();
    G.events=[];
    step(G,inputs);
    const v=viewOf(G);
@@ -1109,7 +1123,7 @@ function simTick(){
    if(mode==='host')NET.send(Object.assign({t:'s'},snapshot(G)));
    if(G.phase==='over'){gameOver();break}
   }else if(mode==='client'){
-   const I=readInput('me',myMask());
+   const I=readInput('me',myMask());tappedCodes.clear();
    netTick++;
    if(I.pressed||I.held!==NET.lastSent||netTick%15===0){NET.toHost({t:'in',m:I.held,p:I.pressed});NET.lastSent=I.held}
    if(view)updateFX(view);
@@ -1134,6 +1148,7 @@ try{
 function gameOver(){
  running=false;
  const v=G?viewOf(G):view;
+ NET.votes={};
  showResult(v);
  if(mode==='host')NET.send({t:'over'});
 }
@@ -1142,14 +1157,26 @@ function showResult(v){
  const w=v.f.find(f=>f.id===v.w)||ws[0];
  $('resT').textContent=(w?w.name:'?')+' 승리!';
  $('resL').innerHTML=ws.map(f=>'<li><b style="color:'+SLOT_COL[f.slot]+'">'+(f.slot+1)+'P</b> '+f.name+' ('+CHARS[f.ch].name+') : 라운드 '+(v.rw[f.id]||0)+'승</li>').join('');
- $('resAgain').style.display=mode==='client'?'none':'';
- $('resWait').style.display=mode==='client'?'':'none';
+ $('resAgain').disabled=false;$('resAgain').textContent='다시 하기';
+ $('resLobby').style.display=mode==='host'?'':'none';
+ $('resVote').textContent=(mode==='host'||mode==='client')?'모두 다시 하기를 누르면 바로 시작해요':'';
  show('result');
 }
+// 온라인 다시하기 투표: 방에 있는 사람이 모두 누르면 같은 캐릭터로 바로 새 게임
+function voteStatus(){const ids=NET.players.map(p=>p.id);const n=ids.filter(id=>NET.votes&&NET.votes[id]).length;return {n,m:ids.length}}
+function hostCheckVotes(){
+ const {n,m}=voteStatus();
+ NET.send({t:'votes',n,m});showVotes(n,m);
+ if(m>=2&&n>=m){NET.votes={};NET.send({t:'start'});startGame(NET.players.map(p=>({...p})),0)}
+ else if(m<2){$('resVote').textContent='다른 사람이 모두 나갔어요. 대기실로 가서 다시 모아주세요.'}
+}
+function showVotes(n,m){$('resVote').textContent='다시 하기 동의 '+n+' / '+m+' 명'+(n<m?' · 모두 누르면 바로 시작해요':'')}
 $('resAgain').onclick=()=>{
- if(mode==='host'){openLobby();NET.broadcastLobby();NET.send({t:'lobbyBack'})}
+ if(mode==='host'){NET.votes=NET.votes||{};NET.votes[0]=true;$('resAgain').disabled=true;$('resAgain').textContent='동의함 ✔';hostCheckVotes()}
+ else if(mode==='client'){NET.toHost({t:'again'});$('resAgain').disabled=true;$('resAgain').textContent='동의함 ✔'}
  else openLocal(mode==='cpu'?'cpu':'local');
 };
+$('resLobby').onclick=()=>{if(mode==='host'){NET.votes={};openLobby();NET.broadcastLobby();NET.send({t:'lobbyBack'})}};
 $('resMenu').onclick=()=>{leaveOnline();show('menu')};
 $('quit').onclick=()=>{if(confirmQuit()){running=false;leaveOnline();show('menu')}};
 function confirmQuit(){return true}
@@ -1182,7 +1209,8 @@ $('bHost').onclick=async()=>{
  NET.players=[{id:0,name:myName(),ch:'andrew',slot:0}];NET.nextId=1;
  toast('방을 만드는 중...');
  const peer=NET.peer=new Peer(ROOM_PREFIX+code,peerOpts());
- peer.on('open',()=>{NET.code=code;openLobby();toast('방이 만들어졌어요! 코드를 친구에게 알려주세요.')});
+ peer.on('open',()=>{if(NET.code===code)return;NET.code=code;openLobby();toast('방이 만들어졌어요! 코드를 친구에게 알려주세요.')});
+ peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(_){}},500)});
  peer.on('connection',conn=>{
   conn.on('data',d=>hostData(conn,d));
   conn.on('close',()=>hostDrop(conn));
@@ -1202,6 +1230,8 @@ function hostData(conn,d){
   NET.broadcastLobby();toast(d.name+' 님이 들어왔어요');sfx('ui');
  }else if(d.t==='pick'&&conn.pid!==undefined){
   const p=NET.players.find(p=>p.id===conn.pid);if(p&&CHARS[d.ch]&&!running){p.ch=d.ch;NET.broadcastLobby()}
+ }else if(d.t==='again'&&conn.pid!==undefined){
+  if(!running){NET.votes=NET.votes||{};NET.votes[conn.pid]=true;hostCheckVotes()}
  }else if(d.t==='in'&&conn.pid!==undefined){
   const I=NET.inp[conn.pid];if(I){I.held=d.m|0;I.pend|=d.p|0}
  }
@@ -1213,7 +1243,7 @@ function hostDrop(conn){
  NET.players=NET.players.filter(p=>p.id!==id);
  if(running&&G){const F=G.fighters.find(f=>f.id===id);if(F){F.gone=true;F.st='dead';F.dead=1e9}}
  if(p)toast(p.name+' 님이 나갔어요');
- if(!running)NET.broadcastLobby();
+ if(!running){NET.broadcastLobby();if(NET.votes&&$('result').classList.contains('on'))hostCheckVotes()}
 }
 $('bJoin').onclick=async()=>{
  const code=$('code').value.trim().toUpperCase();
@@ -1234,7 +1264,7 @@ $('bJoin').onclick=async()=>{
  peer.on('error',e=>{if(e.type==='peer-unavailable')toast('그런 방이 없어요. 코드를 확인해 주세요.',4000);else toast('연결 오류: '+e.type,4000);if(!running){leaveOnline();show('menu')}});
 };
 function clientData(d){
- if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(!running)openLobby();else renderLobby()}
+ if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
  else if(d.t==='err'){toast(d.m,5000);leaveOnline();show('menu')}
  else if(d.t==='start'){fxReset();view=null;running=true;show('game');ac();goFull()}
  else if(d.t==='s'){
@@ -1242,6 +1272,7 @@ function clientData(d){
   if(d.ev)for(const ev of d.ev)onEvent(ev,view);
  }
  else if(d.t==='over'){running=false;if(view)showResult(view)}
+ else if(d.t==='votes'){showVotes(d.n,d.m)}
  else if(d.t==='lobbyBack'){running=false;openLobby()}
 }
 function openLobby(){
