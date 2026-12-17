@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.5.4';
+const VERSION='0.5.5';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -174,25 +174,24 @@ function showResult(v){
  $('resT').textContent=(w?w.name:'?')+' 승리!';
  $('resL').innerHTML=ws.map(f=>'<li><b style="color:'+SLOT_COL[f.slot]+'">'+(f.slot+1)+'P</b> '+f.name+' ('+CHARS[f.ch].name+') : 라운드 '+(v.rw[f.id]||0)+'승</li>').join('');
  $('resAgain').disabled=false;$('resAgain').textContent='다시 하기';
- $('resLobby').style.display=mode==='host'?'':'none';
- $('resVote').textContent=(mode==='host'||mode==='client')?'모두 다시 하기를 누르면 바로 시작해요':'';
+ $('resVote').textContent=(mode==='host'||mode==='client')?'모두 다시 하기를 누르면 대기실로 돌아가 캐릭터를 다시 골라요':'';
  show('result');
 }
-// 온라인 다시하기 투표: 방에 있는 사람이 모두 누르면 같은 캐릭터로 바로 새 게임
+// 온라인 다시하기 투표: 방에 있는 사람이 모두 누르면 다 같이 대기실로 (캐릭터 다시 고르고 준비하면 시작)
 function voteStatus(){const ids=NET.players.map(p=>p.id);const n=ids.filter(id=>NET.votes&&NET.votes[id]).length;return {n,m:ids.length}}
 function hostCheckVotes(){
  const {n,m}=voteStatus();
  NET.send({t:'votes',n,m});showVotes(n,m);
- if(m>=2&&n>=m){NET.votes={};NET.send({t:'start'});startGame(NET.players.map(p=>({...p})),0)}
- else if(m<2){$('resVote').textContent='다른 사람이 모두 나갔어요. 대기실로 가서 다시 모아주세요.'}
+ if(n>=m||(m<2&&NET.votes&&NET.votes[0]))backToLobby();
+ else if(m<2){$('resVote').textContent='다른 사람이 모두 나갔어요. 다시 하기를 누르면 대기실로 가요.'}
 }
-function showVotes(n,m){$('resVote').textContent='다시 하기 동의 '+n+' / '+m+' 명'+(n<m?' · 모두 누르면 바로 시작해요':'')}
+function showVotes(n,m){$('resVote').textContent='다시 하기 동의 '+n+' / '+m+' 명'+(n<m?' · 모두 누르면 대기실로 가요':'')}
 $('resAgain').onclick=()=>{
  if(mode==='host'){NET.votes=NET.votes||{};NET.votes[0]=true;$('resAgain').disabled=true;$('resAgain').textContent='동의함 ✔';hostCheckVotes()}
  else if(mode==='client'){NET.toHost({t:'again'});$('resAgain').disabled=true;$('resAgain').textContent='동의함 ✔'}
  else openLocal(mode==='cpu'?'cpu':'local');
 };
-$('resLobby').onclick=()=>{if(mode==='host'){NET.votes={};for(const p of NET.players)p.ready=false;openLobby();NET.broadcastLobby();NET.send({t:'lobbyBack'})}};
+function backToLobby(){NET.votes={};for(const p of NET.players)p.ready=false;openLobby();NET.broadcastLobby();NET.send({t:'lobbyBack'})}
 $('resMenu').onclick=()=>{leaveOnline();show('menu')};
 $('quit').onclick=()=>{if(confirmQuit()){running=false;leaveOnline();show('menu')}};
 function confirmQuit(){return true}
