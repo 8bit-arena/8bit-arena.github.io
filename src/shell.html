@@ -65,6 +65,9 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 .tbtn.at{width:86px;height:86px;right:70px;bottom:0;background:#ff6a4a}
 .tbtn.jp{width:70px;height:70px;right:0;bottom:70px;background:#4d8dff;color:#fff}
 .tbtn.em{width:46px;height:46px;right:12px;bottom:158px;background:#c070ff;color:#fff;font-size:13px}
+.tbtn.sk{width:64px;height:34px;right:166px;border-radius:9px;background:#9ae06a;font-size:10px;line-height:1.1;text-align:center;padding:0 2px}
+body.noskill .tbtn.sk{display:none}
+body:not(.touch) .mob{display:none}
 .tbtn.sp{width:64px;height:64px;right:96px;bottom:104px;background:#ffd23c}
 body:not(.touch) #touch{display:none}
 body.touch .pc{display:none}
@@ -84,7 +87,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button class="alt" id="bHost">🌐 온라인 방 만들기</button></div>
  <div class="row"><input id="code" maxlength="6" placeholder="방 코드" style="width:120px;text-transform:uppercase"><button class="alt" id="bJoin">방 참가</button></div>
  <div class="row"><input id="room" maxlength="16" placeholder="고정방 이름 (예: 우리반)" style="width:170px"><button class="alt" id="bRoom">🏠 고정방 입장</button></div>
- <div class="row"><button class="gray" id="help">❓ 조작법 / 규칙</button><button class="gray" id="bKeys">⌨ 키 설정</button><button class="gray" id="mute">🔊 소리 켜짐</button></div>
+ <div class="row"><button class="gray" id="help">❓ 조작법 / 규칙</button><button class="gray" id="bKeys">⌨ 키 설정</button><button class="gray mob" id="bSkill">🎯 기술 버튼 켜짐</button><button class="gray" id="mute">🔊 소리 켜짐</button></div>
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
   화면 밖으로 날아가면 <b>-1점</b>, 날려보낸 사람은 <b>+1점</b>. 라운드(90초)가 끝났을 때 점수가 가장 높은 사람이 라운드 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
@@ -129,7 +132,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
 
 <div class="screen" id="game"><canvas id="c" width="800" height="450"></canvas><button class="gray" id="quit">나가기 (Esc)</button>
  <div id="touch"><div id="joyZone"><div id="joyBase"><div id="knob"></div></div><span class="hint">여기를 눌러 끌기</span></div>
-  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div><div class="tbtn em" data-bit="EM">춤</div></div></div>
+  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div><div class="tbtn em" data-bit="EM">춤</div><div class="tbtn sk" data-bit="A4" style="bottom:126px">4</div><div class="tbtn sk" data-bit="A3" style="bottom:86px">3</div><div class="tbtn sk" data-bit="A2" style="bottom:46px">2</div><div class="tbtn sk" data-bit="A1" style="bottom:6px">1</div></div></div>
  <div id="rotate">📱 화면을 가로로 돌려주세요</div>
 </div>
 

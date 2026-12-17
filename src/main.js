@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.8.2';
+const VERSION='0.8.3';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -120,7 +120,7 @@ function goFull(){
  try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
 }
 function startGame(players,me,stage){
- G=newGame(players,stage);meId=me;fxReset();running=true;show('game');ac();goFull();
+ G=newGame(players,stage);meId=me;fxReset();{const p=players.find(q=>q.id===me);if(p)setSkillLabels(p.ch)}running=true;show('game');ac();goFull();
  for(const k in edge)delete edge[k];
 }
 let acc=0,last=performance.now(),netTick=0;
@@ -330,7 +330,7 @@ $('bJoin').onclick=async()=>{
 function clientData(d){
  if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(d.stage!==undefined){stageSel=d.stage;drawStageRows()}if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
  else if(d.t==='err'){toast(d.m,5000);leaveOnline();show('menu')}
- else if(d.t==='start'){fxReset();view=null;running=true;show('game');ac();goFull()}
+ else if(d.t==='start'){{const p=NET.players.find(q=>q.id===meId);if(p)setSkillLabels(p.ch)}fxReset();view=null;running=true;show('game');ac();goFull()}
  else if(d.t==='s'){
   view=d;if(d.sg!==undefined&&STAGES[d.sg]!==STAGE)setStage(d.sg);
   if(d.ev)for(const ev of d.ev)onEvent(ev,view);

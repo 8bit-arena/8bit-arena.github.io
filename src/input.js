@@ -77,10 +77,16 @@ function touchMask(){
  let m=0;const j=touch.joy;
  if(j){const dx=j.x-j.ox,dy=j.y-j.oy;if(dx<-16)m|=IN.L;if(dx>16)m|=IN.R;if(dy<-26)m|=IN.U;if(dy>26)m|=IN.D}
  for(const k in touch.btn)if(touch.btn[k])m|=touch.btn[k];
+ m|=touch.tap||0;touch.tap=0; // 아주 짧게 누른 버튼도 놓치지 않게
  return m;
 }
+// 모바일 기술 단축 버튼 (메뉴에서 켜기/끄기)
+let skillBtns=localStorage.getItem('pxSkillBtn')!=='0';
+function applySkillBtns(){document.body.classList.toggle('noskill',!skillBtns);const b=$('bSkill');if(b)b.textContent='🎯 기술 버튼 '+(skillBtns?'켜짐':'꺼짐')}
+function setSkillLabels(ch){const C=CHARS[ch];if(!C)return;for(const b of document.querySelectorAll('.tbtn.sk')){const id=+b.dataset.bit.slice(1);b.textContent=id+'. '+C.moves[id].name}}
 function setupTouch(){
  const T=$('touch');if(!isTouch){T.style.display='none';return}
+ applySkillBtns();$('bSkill').onclick=()=>{skillBtns=!skillBtns;localStorage.setItem('pxSkillBtn',skillBtns?'1':'0');applySkillBtns();sfx('ui')};
  const knob=$('knob'),base=$('joyBase');
  const zone=$('joyZone');
  const upd=()=>{const j=touch.joy;if(!j){base.style.display='none';return}
@@ -93,7 +99,7 @@ function setupTouch(){
  zone.addEventListener('touchend',end);zone.addEventListener('touchcancel',end);
  for(const b of document.querySelectorAll('.tbtn')){
   const bit=IN[b.dataset.bit];
-  b.addEventListener('touchstart',e=>{e.preventDefault();touch.btn[b.dataset.bit]=bit;b.classList.add('on');ac()},{passive:false});
+  b.addEventListener('touchstart',e=>{e.preventDefault();touch.btn[b.dataset.bit]=bit;touch.tap=(touch.tap||0)|bit;b.classList.add('on');ac()},{passive:false});
   const off=e=>{e.preventDefault();touch.btn[b.dataset.bit]=0;b.classList.remove('on')};
   b.addEventListener('touchend',off,{passive:false});b.addEventListener('touchcancel',off,{passive:false});
  }
