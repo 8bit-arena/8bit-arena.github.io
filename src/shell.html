@@ -64,6 +64,7 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 .tbtn.on{transform:translateY(3px);box-shadow:0 1px 0 #160f1e;opacity:1}
 .tbtn.at{width:86px;height:86px;right:70px;bottom:0;background:#ff6a4a}
 .tbtn.jp{width:70px;height:70px;right:0;bottom:70px;background:#4d8dff;color:#fff}
+.tbtn.em{width:46px;height:46px;right:12px;bottom:158px;background:#c070ff;color:#fff;font-size:13px}
 .tbtn.sp{width:64px;height:64px;right:96px;bottom:104px;background:#ffd23c}
 body:not(.touch) #touch{display:none}
 body.touch .pc{display:none}
@@ -91,8 +92,8 @@ body.touch #quit{top:4px;right:auto;left:4px}
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
   &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>
   <b>PC (기본값)</b> 이동 <kbd>A</kbd><kbd>D</kbd> 또는 방향키 · 점프 <kbd>Space</kbd> · 기술 방향 <kbd>W</kbd>(위) <kbd>S</kbd>(아래, 길게 누르면 발판에서 내려감)<br>
-  &nbsp;공격 <kbd>J</kbd> 또는 <b>마우스 왼쪽</b> · 필살기 <kbd>K</kbd> 또는 <b>마우스 오른쪽</b> · 기술 바로 쓰기 <kbd>1</kbd>~<kbd>4</kbd> · 모든 키는 ⌨ 키 설정에서 바꿀 수 있어요<br>
-  <b>2P (한 키보드 대전)</b> 방향키 이동/기술 방향 · 점프 숫자패드<kbd>0</kbd> 또는 오른쪽 <kbd>Shift</kbd> · 공격 숫자패드<kbd>1</kbd> 또는 <kbd>.</kbd> · 필살기 숫자패드<kbd>2</kbd> 또는 <kbd>/</kbd><br>
+  &nbsp;공격 <kbd>J</kbd> 또는 <b>마우스 왼쪽</b> · 필살기 <kbd>K</kbd> 또는 <b>마우스 오른쪽</b> · 기술 바로 쓰기 <kbd>1</kbd>~<kbd>4</kbd> · 세레머니(춤) <kbd>E</kbd> · 모든 키는 ⌨ 키 설정에서 바꿀 수 있어요<br>
+  <b>2P (한 키보드 대전)</b> 방향키 이동/기술 방향 · 점프 숫자패드<kbd>0</kbd> 또는 오른쪽 <kbd>Shift</kbd> · 공격 숫자패드<kbd>1</kbd> 또는 <kbd>.</kbd> · 필살기 숫자패드<kbd>2</kbd> 또는 <kbd>/</kbd> · 춤 숫자패드<kbd>3</kbd> 또는 <kbd>,</kbd><br>
   <b>모바일</b> 화면을 가로로 돌리고, 왼쪽을 눌러 끌면 조이스틱(이동과 기술 방향만, 점프 안 함), 점프는 파란 점프 버튼으로 따로<br>
   <b>고정방</b> 같은 이름을 넣은 사람끼리 바로 만나요. 먼저 들어온 사람이 방장이 되고, 방장이 나가면 남은 사람끼리 자동으로 다시 모여요.<br>
   <b>온라인 팁</b> 같은 와이파이끼리는 잘 연결돼요. 데이터(LTE/5G)끼리는 통신사에 따라 연결이 안 될 수 있어요.<br>
@@ -128,7 +129,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
 
 <div class="screen" id="game"><canvas id="c" width="800" height="450"></canvas><button class="gray" id="quit">나가기 (Esc)</button>
  <div id="touch"><div id="joyZone"><div id="joyBase"><div id="knob"></div></div><span class="hint">여기를 눌러 끌기</span></div>
-  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div></div></div>
+  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div><div class="tbtn em" data-bit="EM">춤</div></div></div>
  <div id="rotate">📱 화면을 가로로 돌려주세요</div>
 </div>
 

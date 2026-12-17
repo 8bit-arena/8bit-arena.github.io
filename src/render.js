@@ -30,10 +30,38 @@ function movePose(M,f){
  }
  return kf[kf.length-1][1];
 }
+// 세레머니 춤 (나라별)
+function emotePose(ch,a){
+ const S=Math.sin,b=a*0.15,s=S(b),c=Math.cos(b),q=S(a*0.3);
+ if(ch==='andrew'){ // 텍사스: 한 손으로 올가미를 머리 위에서 돌리며 골반 흔들기
+  return P({lean:4+s*6,head:-6,fa1:165+S(a*0.35)*20,fa2:175+Math.cos(a*0.35)*40,ba1:40,ba2:150,fl1:20+s*12,fl2:-10,bl1:-20+s*12,bl2:-15});
+ }
+ if(ch==='harin'){ // K-팝: 좌우로 스텝하며 손가락 하트, 박자마다 포인트 안무
+  const beat=Math.floor(a/20)%4;
+  if(beat===3)return P({lean:-5,head:-10,fa1:150,fa2:200,ba1:150,ba2:160,fl1:25,fl2:-5,bl1:-15,bl2:-30});
+  return P({lean:s*8,head:s*10,fa1:100+q*30,fa2:160,ba1:80-q*30,ba2:160,fl1:15+Math.max(0,s)*40,fl2:-10-Math.max(0,s)*40,bl1:-15+Math.min(0,s)*40,bl2:-10+Math.min(0,s)*40});
+ }
+ if(ch==='benito'){ // 타란텔라: 두 손 번쩍 들고 번갈아 발 차기 + 셰프 키스
+  const beat=Math.floor(a/24)%3;
+  if(beat===2)return P({lean:10,head:-8,fa1:150,fa2:60,ba1:20,ba2:100,fl1:16,fl2:-4,bl1:-16,bl2:-10});
+  return P({lean:-4,fa1:160+q*15,fa2:170,ba1:150-q*15,ba2:165,fl1:20+Math.max(0,q)*70,fl2:-5,bl1:-20+Math.min(0,q)*-70*0,bl2:-10+Math.min(0,q)*-30});
+ }
+ if(ch==='sergei'){ // 코사크 춤: 팔짱 끼고 쪼그려 앉아 다리를 번갈아 앞으로 뻗기
+  const k=q>0;
+  return P({lean:5,head:0,fa1:70,fa2:-80,ba1:70,ba2:-70,fl1:k?80:120,fl2:k?82:-50,bl1:k?120:80,bl2:k?-50:82});
+ }
+ if(ch==='kimura'){ // 봉오도리: 두 손을 머리 위에서 번갈아 흔들며 옆걸음, 박자마다 박수
+  const beat=Math.floor(a/30)%2;
+  if(beat&&a%30<8)return P({lean:8,fa1:95,fa2:110,ba1:95,ba2:70,fl1:16,fl2:-4,bl1:-16,bl2:-10});
+  return P({lean:s*6,head:s*-8,fa1:140+s*30,fa2:170+s*30,ba1:140-s*30,ba2:170-s*30,fl1:16+s*15,fl2:-6,bl1:-16+s*15,bl2:-10});
+ }
+ return P({fa1:160+s*20,fa2:170,ba1:160-s*20,ba2:170});
+}
 function poseOf(F,t){
  const C=CHARS[F.ch];
  if(F.st==='move'&&C.moves[F.mv])return movePose(C.moves[F.mv],F.mf);
  const a=F.an;
+ if(F.st==='emote')return emotePose(F.ch,a);
  if(F.st==='lag'){ // 헛친 뒤 숨 고르는 자세
   const b=Math.sin(a*0.2)*3;
   return P({lean:30+b,head:18,fa1:8,fa2:12,ba1:-6,ba2:4,fl1:28,fl2:-22,bl1:-22,bl2:-32});
@@ -149,6 +177,7 @@ function drawFighter(ctx,F,opt){
  limb(W.sh,W.fe,W.fh,b.limbW,b.limbW,col('armU'),col('armL'));hand(W.fh,0);
  // 소품
  drawProp(ctx,F,W,dir,flash);
+ if(F.st==='emote'&&F.ch==='andrew'){const a=(F.an||0)*0.35,cx=W.fh.x,cy=W.fh.y-6;ctx.strokeStyle=OL;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*3,cy,14,4,0,0,7);ctx.stroke();ctx.strokeStyle='#d8a050';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*3,cy,14,4,0,0,7);ctx.stroke()}
  return W;
 }
 function drawProp(ctx,F,W,dir,flash){
@@ -296,6 +325,7 @@ function updateFX(view){
  if(FX.spFlash&&--FX.spFlash.t<=0)FX.spFlash=null;
  // 불꽃/바람 파티클
  for(const F of view.f){
+  if(F.st==='emote'&&!F.gone&&(F.an||0)%36===1)FX.texts.push({x:F.x+(Math.random()-0.5)*24,y:F.y-50,s:Math.random()<0.5?'♪':'♫',c:CHARS[F.ch].col.main,life:40,vy:-0.6,sz:12});
   if(F.st!=='move'||F.gone)continue;const M=CHARS[F.ch].moves[F.mv];if(!M)continue;
   if(M.fire&&F.mf>=3&&F.mf<60&&Math.random()<0.9)FX.parts.push({x:F.x+(Math.random()-0.5)*10+F.face*4,y:F.y-30-Math.random()*20,vx:(Math.random()-0.5)*0.8,vy:1+Math.random(),life:16,ml:16,c:['#ffe066','#ff9030','#ff4020'][Math.random()*3|0],s:3,g:0});
   if(M.petal&&F.mf>=12&&F.mf<=72&&Math.random()<0.8)FX.parts.push({x:F.x+(Math.random()-0.5)*90,y:F.y-70+Math.random()*30,vx:(Math.random()-0.5)*1.2,vy:0.6+Math.random()*0.8,life:40,ml:40,c:['#ffb0d0','#ff8ab8','#fff0f6'][Math.random()*3|0],s:2,g:0});
@@ -323,6 +353,10 @@ function render(ctx,view,meId){
  // 투사체
  for(const P of view.p){
   if(P.k==='pizza'){const a=P.spin;disc(ctx,P.x,P.y,7,OL);disc(ctx,P.x,P.y,6,'#f0b040');disc(ctx,P.x,P.y,4,'#e05a2a');for(let i=0;i<3;i++)rect(ctx,P.x+Math.cos(a+i*2.1)*2.5-1,P.y+Math.sin(a+i*2.1)*2.5-1,2,2,'#a01818')}
+  else if(P.k==='slash'){const d=P.vx>=0?1:-1;
+   for(let i=-12;i<=12;i+=2){const t=i/12,x=P.x+d*(6-t*t*12);rect(ctx,x-1-(d>0?2:0),P.y+i-1,5,3,OL)}
+   for(let i=-11;i<=11;i+=2){const t=i/11,x=P.x+d*(6-t*t*12);rect(ctx,x-(d>0?2:0),P.y+i,3,2,Math.abs(t)<0.5?'#ffffff':'#d8b8ff')}
+   if(Math.random()<0.6)FX.parts.push({x:P.x-d*4,y:P.y+(Math.random()-0.5)*20,vx:-d*0.8,vy:0,life:10,ml:10,c:'#b890ff',s:2})}
   else if(P.k==='meatball'){drawMeatball(ctx,P.x,P.y,P.r,P.spin);if(Math.random()<0.5)FX.parts.push({x:P.x-Math.sign(P.vx)*P.r,y:P.y+P.r-2,vx:-Math.sign(P.vx)*1,vy:-0.5,life:14,ml:14,c:'#c83020',s:2})}
  }
  // 캐릭터

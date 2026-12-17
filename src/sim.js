@@ -12,7 +12,7 @@ const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
 const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2;
 // 입력 비트
-const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024};
+const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024,EM:2048};
 
 function newGame(players,stage){
  setStage(stage|0);
@@ -45,16 +45,10 @@ function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb
 
 function applyHit(G,A,T,hb,dirX,hx,hy){
  const CA=CHAR(A),CT=CHAR(T);
- const dmg=hb.dmg*CA.atk/CT.def;
- // 받아치기 자세(기무라): 자세 중에 맞으면 피해 없이 반격
- if(T.st==='move'&&!T.lock){const TM=CT.moves[T.mv];if(TM&&TM.counter&&T.mf>=TM.counter[0]&&T.mf<=TM.counter[1]){
-  T.face=A.x>=T.x?1:-1;startMove(G,T,'ctr');T.inv=Math.max(T.inv,2);
-  G.hitstop=Math.max(G.hitstop,14);G.events.push({e:'txt',x:T.x,y:T.y-56,s:'간파!',c:'#d8c8ff'});G.events.push({e:'shake',p:3});return}}
- // 슈퍼아머(세르게이 돌진 등): 데미지만 받고 밀리거나 끊기지 않음
+ let dmg=hb.dmg*CA.atk/CT.def;
+ // 버팀(세르게이 돌진 등): 맞으면 끊기지만 피해가 절반
  if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
-  T.dmg+=dmg;T.lastBy=A.id;T.lastT=G.frame;A.gauge=Math.min(100,A.gauge+dmg*1.3);T.gauge=Math.min(100,T.gauge+dmg*0.6);
-  G.hitstop=Math.max(G.hitstop,4);G.events.push({e:'hit',x:hx,y:hy,p:2,d:dirX,dm:Math.round(dmg)});
-  G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'});return}}
+  dmg*=0.5;G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'})}}
  T.dmg+=dmg;
  const pct=T.dmg/CT.hp*100;
  let kb=(hb.kb+hb.kbg*pct/100)/CT.wt;
@@ -193,6 +187,9 @@ function stepFighter(G,F,inp){
   // 연타 필살기: 첫 타가 빗나가면 후속타 없이 후딜레이
   if(M.whiff&&F.mf===M.whiff.at&&!Object.keys(F.hitMap).length){F.st='lag';F.lag=M.whiff.lag;F.an=0;F.inv=0;G.events.push({e:'txt',x:F.x,y:F.y-50,s:'헛침!',c:'#9ab0c8'})}
   else if(F.mf>=M.len){F.st=F.gr?'idle':'air';F.mv=null}
+ }else if(F.st==='emote'){ // 세레머니 춤: 다른 키를 누르면 바로 멈춤
+  physics(G,F,GRAV,0);F.vx*=0.7;
+  if(--F.emT<=0||!F.gr||(act&&(h&~IN.EM)))F.st=F.gr?'idle':'air';
  }else if(F.st==='lag'){
   F.lag--;
   physics(G,F,GRAV,0);
@@ -222,6 +219,8 @@ function stepFighter(G,F,inp){
    }
    else for(const [bit,id] of [[IN.A1,1],[IN.A2,2],[IN.A3,3],[IN.A4,4]])if(p&bit){if(dir)F.face=dir;startMove(G,F,id);break}
   }else F.vx*=0.7;
+  if((p&IN.EM)&&F.gr&&F.st!=='move'){F.st='emote';F.an=0;F.emT=180;F.vx=0;G.events.push({e:'txt',x:F.x,y:F.y-58,s:C.cheer||'♪',c:C.col.main})}
+  if(F.st==='emote'){physics(G,F,GRAV,0);koCheck(G,F);return}
   if(F.st!=='move'){
    if(F.wl){F.vy=Math.min(F.vy,0.7);F.ff=0}
    physics(G,F,GRAV,0);
@@ -241,7 +240,7 @@ function stepProjs(G){
   // 피자는 본 무대(바닥/옆벽)에 닿으면 터짐 - 땅을 통과하지 않음
   if(P.k==='pizza'){const m=STAGE.main;if(P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:1});continue}}
   const A=G.fighters.find(f=>f.id===P.own);
-  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if(P.k==='pizza'&&Object.keys(P.hitMap).length)P.life=0}
+  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash')&&Object.keys(P.hitMap).length)P.life=0}
   if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
  }
  G.projs=G.projs.filter(P=>P.life>0);

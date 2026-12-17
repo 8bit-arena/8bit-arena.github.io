@@ -64,6 +64,7 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 .tbtn.on{transform:translateY(3px);box-shadow:0 1px 0 #160f1e;opacity:1}
 .tbtn.at{width:86px;height:86px;right:70px;bottom:0;background:#ff6a4a}
 .tbtn.jp{width:70px;height:70px;right:0;bottom:70px;background:#4d8dff;color:#fff}
+.tbtn.em{width:46px;height:46px;right:12px;bottom:158px;background:#c070ff;color:#fff;font-size:13px}
 .tbtn.sp{width:64px;height:64px;right:96px;bottom:104px;background:#ffd23c}
 body:not(.touch) #touch{display:none}
 body.touch .pc{display:none}
@@ -91,8 +92,8 @@ body.touch #quit{top:4px;right:auto;left:4px}
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
   &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>
   <b>PC (기본값)</b> 이동 <kbd>A</kbd><kbd>D</kbd> 또는 방향키 · 점프 <kbd>Space</kbd> · 기술 방향 <kbd>W</kbd>(위) <kbd>S</kbd>(아래, 길게 누르면 발판에서 내려감)<br>
-  &nbsp;공격 <kbd>J</kbd> 또는 <b>마우스 왼쪽</b> · 필살기 <kbd>K</kbd> 또는 <b>마우스 오른쪽</b> · 기술 바로 쓰기 <kbd>1</kbd>~<kbd>4</kbd> · 모든 키는 ⌨ 키 설정에서 바꿀 수 있어요<br>
-  <b>2P (한 키보드 대전)</b> 방향키 이동/기술 방향 · 점프 숫자패드<kbd>0</kbd> 또는 오른쪽 <kbd>Shift</kbd> · 공격 숫자패드<kbd>1</kbd> 또는 <kbd>.</kbd> · 필살기 숫자패드<kbd>2</kbd> 또는 <kbd>/</kbd><br>
+  &nbsp;공격 <kbd>J</kbd> 또는 <b>마우스 왼쪽</b> · 필살기 <kbd>K</kbd> 또는 <b>마우스 오른쪽</b> · 기술 바로 쓰기 <kbd>1</kbd>~<kbd>4</kbd> · 세레머니(춤) <kbd>E</kbd> · 모든 키는 ⌨ 키 설정에서 바꿀 수 있어요<br>
+  <b>2P (한 키보드 대전)</b> 방향키 이동/기술 방향 · 점프 숫자패드<kbd>0</kbd> 또는 오른쪽 <kbd>Shift</kbd> · 공격 숫자패드<kbd>1</kbd> 또는 <kbd>.</kbd> · 필살기 숫자패드<kbd>2</kbd> 또는 <kbd>/</kbd> · 춤 숫자패드<kbd>3</kbd> 또는 <kbd>,</kbd><br>
   <b>모바일</b> 화면을 가로로 돌리고, 왼쪽을 눌러 끌면 조이스틱(이동과 기술 방향만, 점프 안 함), 점프는 파란 점프 버튼으로 따로<br>
   <b>고정방</b> 같은 이름을 넣은 사람끼리 바로 만나요. 먼저 들어온 사람이 방장이 되고, 방장이 나가면 남은 사람끼리 자동으로 다시 모여요.<br>
   <b>온라인 팁</b> 같은 와이파이끼리는 잘 연결돼요. 데이터(LTE/5G)끼리는 통신사에 따라 연결이 안 될 수 있어요.<br>
@@ -128,7 +129,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
 
 <div class="screen" id="game"><canvas id="c" width="800" height="450"></canvas><button class="gray" id="quit">나가기 (Esc)</button>
  <div id="touch"><div id="joyZone"><div id="joyBase"><div id="knob"></div></div><span class="hint">여기를 눌러 끌기</span></div>
-  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div></div></div>
+  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div><div class="tbtn em" data-bit="EM">춤</div></div></div>
  <div id="rotate">📱 화면을 가로로 돌려주세요</div>
 </div>
 
@@ -138,7 +139,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.7</div>
+<div class="ver">v0.8</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -161,7 +162,7 @@ const B_BUTT={flip:1,butt:1,lean:50,fl1:25,fl2:0,bl1:-30,bl2:-10,fa1:150,fa2:165
 const H_SPIN={lean:-10,fl1:92,fl2:92,bl1:-10,bl2:-10,fa1:60,fa2:90,ba1:-60,ba2:-90};
 
 const CHARS={
- benito:{
+ benito:{cheer:'맘마미아~!',
   name:'베니토',from:'이탈리아',desc:'피자 가게 주인. 진지하게 싸우는 법을 모르는 병맛 아저씨. 느리지만 맷집이 단단하고 한 방이 무겁다.',
   jump:9.2,jumps:2,hurt:{w:24,h:38},
   bars:{hp:8,atk:7,def:10,spd:3},
@@ -185,7 +186,7 @@ const CHARS={
       kf:[K(0),K(18,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:170}),K(22,{lean:20,fa1:90,fa2:85,ba1:85,ba2:80}),K(30,{lean:20,fa1:90,fa2:85,ba1:85,ba2:80}),K(50)],
       hits:[],fx:(F,f,G)=>{if(f===22)spawnProj(G,F,{k:'meatball',dx:20,dy:-40,vx:4.5,vy:-2,gr:0.4,life:220,r:18,dmg:20,kb:9,kbg:12,ang:45,roll:1})}}
   }},
- andrew:{
+ andrew:{cheer:'Yeehaw!',
   name:'안드류',from:'미국',desc:'텍사스 출신 길거리 격투가. 하늘로 솟구치는 승룡권이 주특기. 균형 잡힌 기본형.',
   jump:10,jumps:2,hurt:{w:18,h:40},
   bars:{hp:7,atk:7,def:6,spd:8},
@@ -224,7 +225,7 @@ const CHARS={
       whiff:{at:14,lag:62},hits:[HB(8,13,-6,-58,36,56,6,7.5,0,86,{g:1,lock:[18,-6]}),HB(26,31,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(46,53,-6,-62,38,60,18,9.5,13,70,{g:3})],
       fx:(F,f)=>{if(f===8||f===26){F.vy=-8;F.vx=3.5*F.face;F.gr=false}if(f===46){F.vy=-10;F.vx=4.5*F.face;F.gr=false}if(f<60)F.vy-=0.12}}
   }},
- harin:{
+ harin:{cheer:'하트 뿅♡',
   name:'하린',from:'한국',desc:'태권도 국가대표 출신. 가볍고 빠른 발차기 연타로 상대를 몰아붙인다. 3단 점프 가능.',
   jump:10.5,jumps:3,hurt:{w:16,h:40},
   bars:{hp:5,atk:8,def:5,spd:10},
@@ -269,7 +270,7 @@ const CHARS={
       whiff:{at:18,lag:62},hits:[HB(10,48,-22,-44,48,40,2,3.2,0,72,{g:1,re:6,lock:[18,-6]}),HB(52,57,-4,-48,38,32,11,9,12,40,{g:2})],
       fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}}}
   }},
- sergei:{
+ sergei:{cheer:'하라쇼!',
   name:'세르게이',from:'러시아',desc:'시베리아 벌목꾼 출신 상남자. 웬만한 공격은 몸으로 받아내며 밀고 들어간다. 느리지만 한 방이 가장 세다.',
   jump:9,jumps:2,hurt:{w:26,h:44},
   bars:{hp:10,atk:10,def:5,spd:3},
@@ -321,7 +322,7 @@ const CHARS={
           }else F.vy=14;
         }}}
   }},
- kimura:{
+ kimura:{cheer:'요오~!',
   name:'기무라',from:'일본',desc:'떠돌이 사무라이. 칼이 길어서 멀리서 먼저 벤다. 빠르고 날카롭지만 몸이 약하다.',
   jump:10,jumps:2,hurt:{w:18,h:41},
   bars:{hp:5,atk:9,def:5,spd:9},
@@ -332,16 +333,11 @@ const CHARS={
    1:{name:'발도 베기',len:24,tip:'blade',prop:'katana',
       kf:[K(0),K(3,{lean:20,fa1:-30,fa2:20,ba1:-20,ba2:40,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(5,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(10,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(24)],
       hits:[HB(4,7,6,-40,62,16,6,3.5,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=2*F.face}},
-   // 간파 받아치기: 칼자루에 손을 얹고 자세를 잡음. 자세 중에 공격받으면 피해 없이 '간파!' 후 상대에게 번개처럼 반격 베기
-   // 아무것도 안 오면 자세가 풀리며 빈틈이 생김
-   2:{name:'간파 받아치기',len:44,tip:'fh',counter:[3,24],
-      kf:[K(0),K(3,{lean:22,head:5,fa1:20,fa2:150,ba1:10,ba2:120,fl1:55,fl2:-35,bl1:-40,bl2:-70}),K(24,{lean:22,head:5,fa1:20,fa2:150,ba1:10,ba2:120,fl1:55,fl2:-35,bl1:-40,bl2:-70}),K(30,{lean:5,fa1:20,fa2:120}),K(44)],
-      hits:[],fx:(F,f,G)=>{if(f===3)G.events.push({e:'txt',x:F.x,y:F.y-52,s:'…',c:'#d8c8ff'})}},
-   // 받아치기 반격 (선택창엔 안 나옴): 간파 성공 시 자동으로 나감
-   ctr:{name:'반격 베기',len:36,tip:'blade',prop:'katana',inv:[0,16],
-      kf:[K(0,{lean:30,fa1:-20,fa2:10,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(3,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(14,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(20,{lean:20,fa1:40,fa2:-30,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-40}),K(36)],
-      hits:[HB(2,11,-22,-46,58,40,13,7.5,11,38)],
-      fx:(F,f,G)=>{if(f===2){F.vx=11*F.face;G.events.push({e:'djump',x:F.x,y:F.y})}if(f>11)F.vx*=0.7;if(f<=11&&!F.gr)F.vy=Math.min(F.vy,0)}},
+   // 검기 날리기: 칼을 위에서 아래로 크게 내려 베어 초승달 모양 검기를 앞으로 날림 (한 명 맞히면 사라짐)
+   2:{name:'검기 날리기',len:34,tip:'blade',prop:'katana',
+      kf:[K(0),K(6,{lean:-10,fa1:170,fa2:175,ba1:150,ba2:170,fl1:30,fl2:-10,bl1:-25,bl2:-30}),K(9,{lean:30,fa1:70,fa2:60,ba1:60,ba2:50,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(16,{lean:30,fa1:70,fa2:60,ba1:60,ba2:50,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(34)],
+      hits:[HB(7,9,8,-50,40,46,5,4,6,50)],
+      fx:(F,f,G)=>{if(f===9)spawnProj(G,F,{k:'slash',dx:34,dy:-24,vx:7.5,vy:0,gr:0,life:34,r:12,dmg:7,kb:4.5,kbg:7,ang:45})}},
    // 섬광 일섬: 눈 깜짝할 새 상대를 지나쳐 뒤로 빠지며 벰. 지나가는 동안 무적
    3:{name:'섬광 일섬',len:42,tip:'blade',prop:'katana',inv:[6,14],
       kf:[K(0),K(5,{lean:30,fa1:-20,fa2:10,ba1:-10,ba2:30,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(7,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(16,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(22,{lean:20,fa1:40,fa2:-30,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-40}),K(42)],
@@ -389,7 +385,7 @@ const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
 const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2;
 // 입력 비트
-const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024};
+const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024,EM:2048};
 
 function newGame(players,stage){
  setStage(stage|0);
@@ -422,16 +418,10 @@ function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb
 
 function applyHit(G,A,T,hb,dirX,hx,hy){
  const CA=CHAR(A),CT=CHAR(T);
- const dmg=hb.dmg*CA.atk/CT.def;
- // 받아치기 자세(기무라): 자세 중에 맞으면 피해 없이 반격
- if(T.st==='move'&&!T.lock){const TM=CT.moves[T.mv];if(TM&&TM.counter&&T.mf>=TM.counter[0]&&T.mf<=TM.counter[1]){
-  T.face=A.x>=T.x?1:-1;startMove(G,T,'ctr');T.inv=Math.max(T.inv,2);
-  G.hitstop=Math.max(G.hitstop,14);G.events.push({e:'txt',x:T.x,y:T.y-56,s:'간파!',c:'#d8c8ff'});G.events.push({e:'shake',p:3});return}}
- // 슈퍼아머(세르게이 돌진 등): 데미지만 받고 밀리거나 끊기지 않음
+ let dmg=hb.dmg*CA.atk/CT.def;
+ // 버팀(세르게이 돌진 등): 맞으면 끊기지만 피해가 절반
  if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
-  T.dmg+=dmg;T.lastBy=A.id;T.lastT=G.frame;A.gauge=Math.min(100,A.gauge+dmg*1.3);T.gauge=Math.min(100,T.gauge+dmg*0.6);
-  G.hitstop=Math.max(G.hitstop,4);G.events.push({e:'hit',x:hx,y:hy,p:2,d:dirX,dm:Math.round(dmg)});
-  G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'});return}}
+  dmg*=0.5;G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'})}}
  T.dmg+=dmg;
  const pct=T.dmg/CT.hp*100;
  let kb=(hb.kb+hb.kbg*pct/100)/CT.wt;
@@ -570,6 +560,9 @@ function stepFighter(G,F,inp){
   // 연타 필살기: 첫 타가 빗나가면 후속타 없이 후딜레이
   if(M.whiff&&F.mf===M.whiff.at&&!Object.keys(F.hitMap).length){F.st='lag';F.lag=M.whiff.lag;F.an=0;F.inv=0;G.events.push({e:'txt',x:F.x,y:F.y-50,s:'헛침!',c:'#9ab0c8'})}
   else if(F.mf>=M.len){F.st=F.gr?'idle':'air';F.mv=null}
+ }else if(F.st==='emote'){ // 세레머니 춤: 다른 키를 누르면 바로 멈춤
+  physics(G,F,GRAV,0);F.vx*=0.7;
+  if(--F.emT<=0||!F.gr||(act&&(h&~IN.EM)))F.st=F.gr?'idle':'air';
  }else if(F.st==='lag'){
   F.lag--;
   physics(G,F,GRAV,0);
@@ -599,6 +592,8 @@ function stepFighter(G,F,inp){
    }
    else for(const [bit,id] of [[IN.A1,1],[IN.A2,2],[IN.A3,3],[IN.A4,4]])if(p&bit){if(dir)F.face=dir;startMove(G,F,id);break}
   }else F.vx*=0.7;
+  if((p&IN.EM)&&F.gr&&F.st!=='move'){F.st='emote';F.an=0;F.emT=180;F.vx=0;G.events.push({e:'txt',x:F.x,y:F.y-58,s:C.cheer||'♪',c:C.col.main})}
+  if(F.st==='emote'){physics(G,F,GRAV,0);koCheck(G,F);return}
   if(F.st!=='move'){
    if(F.wl){F.vy=Math.min(F.vy,0.7);F.ff=0}
    physics(G,F,GRAV,0);
@@ -618,7 +613,7 @@ function stepProjs(G){
   // 피자는 본 무대(바닥/옆벽)에 닿으면 터짐 - 땅을 통과하지 않음
   if(P.k==='pizza'){const m=STAGE.main;if(P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:1});continue}}
   const A=G.fighters.find(f=>f.id===P.own);
-  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if(P.k==='pizza'&&Object.keys(P.hitMap).length)P.life=0}
+  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash')&&Object.keys(P.hitMap).length)P.life=0}
   if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
  }
  G.projs=G.projs.filter(P=>P.life>0);
@@ -733,10 +728,38 @@ function movePose(M,f){
  }
  return kf[kf.length-1][1];
 }
+// 세레머니 춤 (나라별)
+function emotePose(ch,a){
+ const S=Math.sin,b=a*0.15,s=S(b),c=Math.cos(b),q=S(a*0.3);
+ if(ch==='andrew'){ // 텍사스: 한 손으로 올가미를 머리 위에서 돌리며 골반 흔들기
+  return P({lean:4+s*6,head:-6,fa1:165+S(a*0.35)*20,fa2:175+Math.cos(a*0.35)*40,ba1:40,ba2:150,fl1:20+s*12,fl2:-10,bl1:-20+s*12,bl2:-15});
+ }
+ if(ch==='harin'){ // K-팝: 좌우로 스텝하며 손가락 하트, 박자마다 포인트 안무
+  const beat=Math.floor(a/20)%4;
+  if(beat===3)return P({lean:-5,head:-10,fa1:150,fa2:200,ba1:150,ba2:160,fl1:25,fl2:-5,bl1:-15,bl2:-30});
+  return P({lean:s*8,head:s*10,fa1:100+q*30,fa2:160,ba1:80-q*30,ba2:160,fl1:15+Math.max(0,s)*40,fl2:-10-Math.max(0,s)*40,bl1:-15+Math.min(0,s)*40,bl2:-10+Math.min(0,s)*40});
+ }
+ if(ch==='benito'){ // 타란텔라: 두 손 번쩍 들고 번갈아 발 차기 + 셰프 키스
+  const beat=Math.floor(a/24)%3;
+  if(beat===2)return P({lean:10,head:-8,fa1:150,fa2:60,ba1:20,ba2:100,fl1:16,fl2:-4,bl1:-16,bl2:-10});
+  return P({lean:-4,fa1:160+q*15,fa2:170,ba1:150-q*15,ba2:165,fl1:20+Math.max(0,q)*70,fl2:-5,bl1:-20+Math.min(0,q)*-70*0,bl2:-10+Math.min(0,q)*-30});
+ }
+ if(ch==='sergei'){ // 코사크 춤: 팔짱 끼고 쪼그려 앉아 다리를 번갈아 앞으로 뻗기
+  const k=q>0;
+  return P({lean:5,head:0,fa1:70,fa2:-80,ba1:70,ba2:-70,fl1:k?80:120,fl2:k?82:-50,bl1:k?120:80,bl2:k?-50:82});
+ }
+ if(ch==='kimura'){ // 봉오도리: 두 손을 머리 위에서 번갈아 흔들며 옆걸음, 박자마다 박수
+  const beat=Math.floor(a/30)%2;
+  if(beat&&a%30<8)return P({lean:8,fa1:95,fa2:110,ba1:95,ba2:70,fl1:16,fl2:-4,bl1:-16,bl2:-10});
+  return P({lean:s*6,head:s*-8,fa1:140+s*30,fa2:170+s*30,ba1:140-s*30,ba2:170-s*30,fl1:16+s*15,fl2:-6,bl1:-16+s*15,bl2:-10});
+ }
+ return P({fa1:160+s*20,fa2:170,ba1:160-s*20,ba2:170});
+}
 function poseOf(F,t){
  const C=CHARS[F.ch];
  if(F.st==='move'&&C.moves[F.mv])return movePose(C.moves[F.mv],F.mf);
  const a=F.an;
+ if(F.st==='emote')return emotePose(F.ch,a);
  if(F.st==='lag'){ // 헛친 뒤 숨 고르는 자세
   const b=Math.sin(a*0.2)*3;
   return P({lean:30+b,head:18,fa1:8,fa2:12,ba1:-6,ba2:4,fl1:28,fl2:-22,bl1:-22,bl2:-32});
@@ -852,6 +875,7 @@ function drawFighter(ctx,F,opt){
  limb(W.sh,W.fe,W.fh,b.limbW,b.limbW,col('armU'),col('armL'));hand(W.fh,0);
  // 소품
  drawProp(ctx,F,W,dir,flash);
+ if(F.st==='emote'&&F.ch==='andrew'){const a=(F.an||0)*0.35,cx=W.fh.x,cy=W.fh.y-6;ctx.strokeStyle=OL;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*3,cy,14,4,0,0,7);ctx.stroke();ctx.strokeStyle='#d8a050';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*3,cy,14,4,0,0,7);ctx.stroke()}
  return W;
 }
 function drawProp(ctx,F,W,dir,flash){
@@ -999,6 +1023,7 @@ function updateFX(view){
  if(FX.spFlash&&--FX.spFlash.t<=0)FX.spFlash=null;
  // 불꽃/바람 파티클
  for(const F of view.f){
+  if(F.st==='emote'&&!F.gone&&(F.an||0)%36===1)FX.texts.push({x:F.x+(Math.random()-0.5)*24,y:F.y-50,s:Math.random()<0.5?'♪':'♫',c:CHARS[F.ch].col.main,life:40,vy:-0.6,sz:12});
   if(F.st!=='move'||F.gone)continue;const M=CHARS[F.ch].moves[F.mv];if(!M)continue;
   if(M.fire&&F.mf>=3&&F.mf<60&&Math.random()<0.9)FX.parts.push({x:F.x+(Math.random()-0.5)*10+F.face*4,y:F.y-30-Math.random()*20,vx:(Math.random()-0.5)*0.8,vy:1+Math.random(),life:16,ml:16,c:['#ffe066','#ff9030','#ff4020'][Math.random()*3|0],s:3,g:0});
   if(M.petal&&F.mf>=12&&F.mf<=72&&Math.random()<0.8)FX.parts.push({x:F.x+(Math.random()-0.5)*90,y:F.y-70+Math.random()*30,vx:(Math.random()-0.5)*1.2,vy:0.6+Math.random()*0.8,life:40,ml:40,c:['#ffb0d0','#ff8ab8','#fff0f6'][Math.random()*3|0],s:2,g:0});
@@ -1026,6 +1051,10 @@ function render(ctx,view,meId){
  // 투사체
  for(const P of view.p){
   if(P.k==='pizza'){const a=P.spin;disc(ctx,P.x,P.y,7,OL);disc(ctx,P.x,P.y,6,'#f0b040');disc(ctx,P.x,P.y,4,'#e05a2a');for(let i=0;i<3;i++)rect(ctx,P.x+Math.cos(a+i*2.1)*2.5-1,P.y+Math.sin(a+i*2.1)*2.5-1,2,2,'#a01818')}
+  else if(P.k==='slash'){const d=P.vx>=0?1:-1;
+   for(let i=-12;i<=12;i+=2){const t=i/12,x=P.x+d*(6-t*t*12);rect(ctx,x-1-(d>0?2:0),P.y+i-1,5,3,OL)}
+   for(let i=-11;i<=11;i+=2){const t=i/11,x=P.x+d*(6-t*t*12);rect(ctx,x-(d>0?2:0),P.y+i,3,2,Math.abs(t)<0.5?'#ffffff':'#d8b8ff')}
+   if(Math.random()<0.6)FX.parts.push({x:P.x-d*4,y:P.y+(Math.random()-0.5)*20,vx:-d*0.8,vy:0,life:10,ml:10,c:'#b890ff',s:2})}
   else if(P.k==='meatball'){drawMeatball(ctx,P.x,P.y,P.r,P.spin);if(Math.random()<0.5)FX.parts.push({x:P.x-Math.sign(P.vx)*P.r,y:P.y+P.r-2,vx:-Math.sign(P.vx)*1,vy:-0.5,life:14,ml:14,c:'#c83020',s:2})}
  }
  // 캐릭터
@@ -1180,11 +1209,11 @@ function drawHUD(ctx,view,meId){
 const ACTIONS=[
  ['left','왼쪽 이동',IN.L],['right','오른쪽 이동',IN.R],['up','위 (위 공격 방향)',IN.U],['down','아래 (아래 공격, 길게: 발판 내려가기)',IN.D],
  ['jump','점프 (W/↑와 따로)',IN.J],['attack','공격 (방향 + 공격 = 기술 4개)',IN.AT],['special','필살기',IN.SP],
- ['s1','기술 1 바로 쓰기',IN.A1],['s2','기술 2 바로 쓰기',IN.A2],['s3','기술 3 바로 쓰기',IN.A3],['s4','기술 4 바로 쓰기',IN.A4]
+ ['s1','기술 1 바로 쓰기',IN.A1],['s2','기술 2 바로 쓰기',IN.A2],['s3','기술 3 바로 쓰기',IN.A3],['s4','기술 4 바로 쓰기',IN.A4],['emote','세레머니 (춤)',IN.EM]
 ];
 const DEFAULT_KEYS={
- p1:{left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['Space',''],attack:['KeyJ','Mouse0'],special:['KeyK','Mouse2'],s1:['Digit1',''],s2:['Digit2',''],s3:['Digit3',''],s4:['Digit4','']},
- p2:{left:['ArrowLeft',''],right:['ArrowRight',''],up:['ArrowUp',''],down:['ArrowDown',''],jump:['Numpad0','ShiftRight'],attack:['Numpad1','Period'],special:['Numpad2','Slash'],s1:['',''],s2:['',''],s3:['',''],s4:['','']}
+ p1:{left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['Space',''],attack:['KeyJ','Mouse0'],special:['KeyK','Mouse2'],s1:['Digit1',''],s2:['Digit2',''],s3:['Digit3',''],s4:['Digit4',''],emote:['KeyE','']},
+ p2:{left:['ArrowLeft',''],right:['ArrowRight',''],up:['ArrowUp',''],down:['ArrowDown',''],jump:['Numpad0','ShiftRight'],attack:['Numpad1','Period'],special:['Numpad2','Slash'],s1:['',''],s2:['',''],s3:['',''],s4:['',''],emote:['Numpad3','Comma']}
 };
 // 2인 대전일 때 1P는 방향키를 쓰지 않는다(2P와 겹침)
 let KEYS=JSON.parse(JSON.stringify(DEFAULT_KEYS));
@@ -1279,7 +1308,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.7';
+const VERSION='0.8';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client

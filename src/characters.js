@@ -17,7 +17,7 @@ const B_BUTT={flip:1,butt:1,lean:50,fl1:25,fl2:0,bl1:-30,bl2:-10,fa1:150,fa2:165
 const H_SPIN={lean:-10,fl1:92,fl2:92,bl1:-10,bl2:-10,fa1:60,fa2:90,ba1:-60,ba2:-90};
 
 const CHARS={
- benito:{
+ benito:{cheer:'맘마미아~!',
   name:'베니토',from:'이탈리아',desc:'피자 가게 주인. 진지하게 싸우는 법을 모르는 병맛 아저씨. 느리지만 맷집이 단단하고 한 방이 무겁다.',
   jump:9.2,jumps:2,hurt:{w:24,h:38},
   bars:{hp:8,atk:7,def:10,spd:3},
@@ -41,7 +41,7 @@ const CHARS={
       kf:[K(0),K(18,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:170}),K(22,{lean:20,fa1:90,fa2:85,ba1:85,ba2:80}),K(30,{lean:20,fa1:90,fa2:85,ba1:85,ba2:80}),K(50)],
       hits:[],fx:(F,f,G)=>{if(f===22)spawnProj(G,F,{k:'meatball',dx:20,dy:-40,vx:4.5,vy:-2,gr:0.4,life:220,r:18,dmg:20,kb:9,kbg:12,ang:45,roll:1})}}
   }},
- andrew:{
+ andrew:{cheer:'Yeehaw!',
   name:'안드류',from:'미국',desc:'텍사스 출신 길거리 격투가. 하늘로 솟구치는 승룡권이 주특기. 균형 잡힌 기본형.',
   jump:10,jumps:2,hurt:{w:18,h:40},
   bars:{hp:7,atk:7,def:6,spd:8},
@@ -80,7 +80,7 @@ const CHARS={
       whiff:{at:14,lag:62},hits:[HB(8,13,-6,-58,36,56,6,7.5,0,86,{g:1,lock:[18,-6]}),HB(26,31,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(46,53,-6,-62,38,60,18,9.5,13,70,{g:3})],
       fx:(F,f)=>{if(f===8||f===26){F.vy=-8;F.vx=3.5*F.face;F.gr=false}if(f===46){F.vy=-10;F.vx=4.5*F.face;F.gr=false}if(f<60)F.vy-=0.12}}
   }},
- harin:{
+ harin:{cheer:'하트 뿅♡',
   name:'하린',from:'한국',desc:'태권도 국가대표 출신. 가볍고 빠른 발차기 연타로 상대를 몰아붙인다. 3단 점프 가능.',
   jump:10.5,jumps:3,hurt:{w:16,h:40},
   bars:{hp:5,atk:8,def:5,spd:10},
@@ -125,7 +125,7 @@ const CHARS={
       whiff:{at:18,lag:62},hits:[HB(10,48,-22,-44,48,40,2,3.2,0,72,{g:1,re:6,lock:[18,-6]}),HB(52,57,-4,-48,38,32,11,9,12,40,{g:2})],
       fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}}}
   }},
- sergei:{
+ sergei:{cheer:'하라쇼!',
   name:'세르게이',from:'러시아',desc:'시베리아 벌목꾼 출신 상남자. 웬만한 공격은 몸으로 받아내며 밀고 들어간다. 느리지만 한 방이 가장 세다.',
   jump:9,jumps:2,hurt:{w:26,h:44},
   bars:{hp:10,atk:10,def:5,spd:3},
@@ -177,7 +177,7 @@ const CHARS={
           }else F.vy=14;
         }}}
   }},
- kimura:{
+ kimura:{cheer:'요오~!',
   name:'기무라',from:'일본',desc:'떠돌이 사무라이. 칼이 길어서 멀리서 먼저 벤다. 빠르고 날카롭지만 몸이 약하다.',
   jump:10,jumps:2,hurt:{w:18,h:41},
   bars:{hp:5,atk:9,def:5,spd:9},
@@ -188,16 +188,11 @@ const CHARS={
    1:{name:'발도 베기',len:24,tip:'blade',prop:'katana',
       kf:[K(0),K(3,{lean:20,fa1:-30,fa2:20,ba1:-20,ba2:40,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(5,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(10,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(24)],
       hits:[HB(4,7,6,-40,62,16,6,3.5,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=2*F.face}},
-   // 간파 받아치기: 칼자루에 손을 얹고 자세를 잡음. 자세 중에 공격받으면 피해 없이 '간파!' 후 상대에게 번개처럼 반격 베기
-   // 아무것도 안 오면 자세가 풀리며 빈틈이 생김
-   2:{name:'간파 받아치기',len:44,tip:'fh',counter:[3,24],
-      kf:[K(0),K(3,{lean:22,head:5,fa1:20,fa2:150,ba1:10,ba2:120,fl1:55,fl2:-35,bl1:-40,bl2:-70}),K(24,{lean:22,head:5,fa1:20,fa2:150,ba1:10,ba2:120,fl1:55,fl2:-35,bl1:-40,bl2:-70}),K(30,{lean:5,fa1:20,fa2:120}),K(44)],
-      hits:[],fx:(F,f,G)=>{if(f===3)G.events.push({e:'txt',x:F.x,y:F.y-52,s:'…',c:'#d8c8ff'})}},
-   // 받아치기 반격 (선택창엔 안 나옴): 간파 성공 시 자동으로 나감
-   ctr:{name:'반격 베기',len:36,tip:'blade',prop:'katana',inv:[0,16],
-      kf:[K(0,{lean:30,fa1:-20,fa2:10,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(3,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(14,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(20,{lean:20,fa1:40,fa2:-30,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-40}),K(36)],
-      hits:[HB(2,11,-22,-46,58,40,13,7.5,11,38)],
-      fx:(F,f,G)=>{if(f===2){F.vx=11*F.face;G.events.push({e:'djump',x:F.x,y:F.y})}if(f>11)F.vx*=0.7;if(f<=11&&!F.gr)F.vy=Math.min(F.vy,0)}},
+   // 검기 날리기: 칼을 위에서 아래로 크게 내려 베어 초승달 모양 검기를 앞으로 날림 (한 명 맞히면 사라짐)
+   2:{name:'검기 날리기',len:34,tip:'blade',prop:'katana',
+      kf:[K(0),K(6,{lean:-10,fa1:170,fa2:175,ba1:150,ba2:170,fl1:30,fl2:-10,bl1:-25,bl2:-30}),K(9,{lean:30,fa1:70,fa2:60,ba1:60,ba2:50,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(16,{lean:30,fa1:70,fa2:60,ba1:60,ba2:50,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(34)],
+      hits:[HB(7,9,8,-50,40,46,5,4,6,50)],
+      fx:(F,f,G)=>{if(f===9)spawnProj(G,F,{k:'slash',dx:34,dy:-24,vx:7.5,vy:0,gr:0,life:34,r:12,dmg:7,kb:4.5,kbg:7,ang:45})}},
    // 섬광 일섬: 눈 깜짝할 새 상대를 지나쳐 뒤로 빠지며 벰. 지나가는 동안 무적
    3:{name:'섬광 일섬',len:42,tip:'blade',prop:'katana',inv:[6,14],
       kf:[K(0),K(5,{lean:30,fa1:-20,fa2:10,ba1:-10,ba2:30,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(7,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(16,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(22,{lean:20,fa1:40,fa2:-30,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-40}),K(42)],
