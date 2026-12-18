@@ -134,6 +134,7 @@ function drawFighter(ctx,F,opt){
  const limb=(a,m,e,wU,wL,cu,cl)=>{seg(ctx,a.x,a.y,m.x,m.y,wU+2,OL);seg(ctx,m.x,m.y,e.x,e.y,wL+2,OL);seg(ctx,a.x,a.y,m.x,m.y,wU,cu);seg(ctx,m.x,m.y,e.x,e.y,wL,cl)};
  const foot=(k,f,a2,back)=>{const a=(a2+90)*D2R,fx=f.x+Math.sin(a)*4*dir,fy=f.y+Math.cos(a)*4;seg(ctx,f.x,f.y,fx,fy,5,OL);seg(ctx,f.x,f.y,fx,fy,3,back?dk('foot'):col('foot'))};
  const hand=(h,back)=>{disc(ctx,h.x,h.y,3,OL);disc(ctx,h.x,h.y,2,back?dk('hand'):col('hand'))};
+ if(F.st==='move'&&C.moves[F.mv]&&C.moves[F.mv].prop==='wings')drawWings(ctx,F,W,dir,flash);
  // 뒷팔, 뒷다리
  limb(W.sh,W.be,W.bh,b.limbW,b.limbW,dk('armU'),dk('armL'));hand(W.bh,1);
  limb(W.hip,W.bk,W.bf,b.legW,b.legW,dk('legU'),dk('legL'));foot('b',W.bf,p.bl2,1);
@@ -206,7 +207,7 @@ function drawFighter(ctx,F,opt){
  }else if(F.ch==='rodrigo'){ // 짧은 스포츠머리 + 굵은 눈썹 + 콧수염
   px(-6,-hr-1,12,3,c.hair);px(-6,-hr+1,3,4,c.hair);px(0,-3,6,2,c.hair);px(2,-1,2,2,'#111');px(1,2,7,2,c.hair);px(6,0,2,2,'#c07a50');px(-3,1,2,3,'#a86a40');
  }else if(F.ch==='george'){ // 실크해트 + 콧수염 + 외알 안경
-  px(-6,-hr-1,13,2,OL);px(-4,-hr-10,9,10,OL);px(-3,-hr-9,7,8,'#16161c');px(-3,-hr-3,7,2,'#7a1a1a');px(-5,-hr,11,1,'#16161c');
+  if(!HAT_OUT.has(F.id)){px(-6,-hr-1,13,2,OL);px(-4,-hr-10,9,10,OL);px(-3,-hr-9,7,8,'#16161c');px(-3,-hr-3,7,2,'#7a1a1a');px(-5,-hr,11,1,'#16161c');}
   px(-6,-hr+1,3,4,c.hair);px(1,-3,4,1,c.hair);px(2,-1,2,2,'#111');px(1,2,7,2,c.hair);px(7,1,1,2,c.hair);
   if(!flash){ctx.strokeStyle='#e8c860';ctx.lineWidth=1;ctx.beginPath();ctx.arc(hx+dir*3,hy,2.5,0,7);ctx.stroke();rect(ctx,dir>0?hx+3:hx-4,hy+2,1,5,'#e8c860')}
  }else if(F.ch==='cleo'){ // 단발 흑발 + 황금 머리띠와 코브라 장식 + 진한 눈화장
@@ -265,10 +266,29 @@ function drawProp(ctx,F,W,dir,flash){
   if(hit&&f>=30&&f<78){const x=F.x+dir*24;for(let i=0;i<6;i++){const yy=F.y-40+i*7+((f>>2)%2);seg(ctx,x-10,yy,x+10,yy+3,4,OL);seg(ctx,x-10,yy,x+10,yy+3,2,'#f0e8d0')}}}
  if(M.prop==='meatball'&&f<22){const hx=(W.fh.x+W.bh.x)/2,hy=Math.min(W.fh.y,W.bh.y)-12;drawMeatball(ctx,hx-dir*2,hy-4,14,f*0.1)}
 }
+// 이시스의 황금 날개 (몸 뒤에 그림)
+function drawWings(ctx,F,W,dir,flash){
+ const f=F.mf;if(f<3||f>40)return;const down=(f>=6&&f<=10)||(f>=15&&f<=20),o=W.sh;
+ ctx.globalAlpha=f>30?Math.max(0.2,(40-f)/10):1;
+ for(const s of [-1,1])for(let i=4;i>=0;i--){const a=-Math.PI/2+s*(down?1.3+0.28*i:0.22+0.26*i),L=15+i*4;
+  const ex=o.x+dir*Math.cos(a)*L,ey=o.y+Math.sin(a)*L;seg(ctx,o.x,o.y,ex,ey,6,OL);seg(ctx,o.x,o.y,ex,ey,4,flash?'#fff':(i%2?'#ffd040':'#e8b830'));disc(ctx,ex,ey,2,'#2a8ab8')}
+ ctx.globalAlpha=1;
+}
 function drawCanopy(ctx,x,y,ux,uy,r,flash){
  const a=Math.atan2(uy,ux);ctx.fillStyle=OL;ctx.beginPath();ctx.arc(x,y,r+1,a-Math.PI/2,a+Math.PI/2);ctx.closePath();ctx.fill();
  ctx.fillStyle=flash?'#fff':'#1e2438';ctx.beginPath();ctx.arc(x,y,r,a-Math.PI/2,a+Math.PI/2);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#3a4468';ctx.lineWidth=1;for(const k of [-0.9,0,0.9]){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a+k)*r,y+Math.sin(a+k)*r);ctx.stroke()}
+}
+// 스카라브(쇠똥구리)를 옆에서 본 모습: 둥근 황금 등껍질 + 청록 날개 무늬 + 머리 뿔 + 움직이는 다리 여섯 개
+function drawScarab(ctx,x,y,d,spin){
+ const st=Math.floor(spin*3)%2;
+ for(let i=0;i<3;i++){const lx=x+(i-1)*6*d,o=(i+st)%2?2:-2;seg(ctx,lx,y+1,lx+o,y+7,3,OL);seg(ctx,lx,y+1,lx+o,y+7,1,'#5a3a10')}
+ ctx.fillStyle=OL;ctx.beginPath();ctx.ellipse(x,y-1,11,8,0,Math.PI,0);ctx.lineTo(x+11,y+2);ctx.lineTo(x-11,y+2);ctx.fill();
+ ctx.fillStyle='#e8b830';ctx.beginPath();ctx.ellipse(x,y-1,10,7,0,Math.PI,0);ctx.lineTo(x+10,y+1);ctx.lineTo(x-10,y+1);ctx.fill();
+ ctx.fillStyle='#2a8ab8';ctx.beginPath();ctx.ellipse(x-d*2,y-2,6,4.5,0,Math.PI,0);ctx.fill();
+ rect(ctx,x-d*2-(d>0?0:0),y-6,1,7,OL);rect(ctx,x-6,y-6,3,2,'#fff6c0');
+ disc(ctx,x+d*12,y-1,5,OL);disc(ctx,x+d*12,y-1,4,'#8a6a1a');rect(ctx,x+d*13-(d<0?1:0),y-3,2,2,'#ffe040');
+ seg(ctx,x+d*15,y-3,x+d*19,y-8,3,OL);seg(ctx,x+d*15,y-3,x+d*19,y-8,1,'#e8b830');
 }
 const i3=()=>Math.floor(Math.random()*3);
 function bladeOf(W){const ax=W.fh.x-W.fe.x,ay=W.fh.y-W.fe.y,l=Math.hypot(ax,ay)||1,ux=ax/l,uy=ay/l;return {x:W.fh.x+ux*30,y:W.fh.y+uy*30,ux,uy}}
@@ -413,7 +433,9 @@ function isActive(F){if(F.st!=='move')return false;const M=CHARS[F.ch].moves[F.m
  if(M.hits.some(h=>F.mf>=h.f0-1&&F.mf<=h.f1))return true;return M.tip&&F.mf>=(M.kf[1]?M.kf[1][0]:0)&&F.mf<=(M.kf[3]?M.kf[3][0]:0)}
 
 // --- 전체 그리기 ---
+let HAT_OUT=new Set();
 function render(ctx,view,meId){
+ HAT_OUT=new Set(view.p.filter(P=>P.k==='hat').map(P=>P.own));
  if(!BG||BG.stage!==STAGE)makeBG();
  ctx.imageSmoothingEnabled=false;
  ctx.save();
@@ -428,8 +450,10 @@ function render(ctx,view,meId){
    for(let i=-12;i<=12;i+=2){const t=i/12,x=P.x+d*(6-t*t*12);rect(ctx,x-1-(d>0?2:0),P.y+i-1,5,3,OL)}
    for(let i=-11;i<=11;i+=2){const t=i/11,x=P.x+d*(6-t*t*12);rect(ctx,x-(d>0?2:0),P.y+i,3,2,Math.abs(t)<0.5?'#ffffff':'#d8b8ff')}
    if(Math.random()<0.6)FX.parts.push({x:P.x-d*4,y:P.y+(Math.random()-0.5)*20,vx:-d*0.8,vy:0,life:10,ml:10,c:'#b890ff',s:2})}
-  else if(P.k==='scarab'){const d=P.vx>=0?1:-1,w=Math.sin(P.spin*3)>0?1:0;disc(ctx,P.x,P.y,7,OL);disc(ctx,P.x,P.y,6,'#e8b830');disc(ctx,P.x-d,P.y-1,4,'#2a8ab8');rect(ctx,P.x-1,P.y-6,1,11,OL);disc(ctx,P.x+d*6,P.y,3,OL);disc(ctx,P.x+d*6,P.y,2,'#2a6a8a');
-   for(const k of [-4,0,4])rect(ctx,P.x+k-(w?1:0),P.y+5,1,2,OL);if(Math.random()<0.3)FX.parts.push({x:P.x-d*6,y:P.y+5,vx:-d*0.5,vy:-0.4,life:12,ml:12,c:'#e0c080',s:2})}
+  else if(P.k==='scarab'){drawScarab(ctx,P.x,P.y,P.vx>=0?1:-1,P.spin)}
+  else if(P.k==='hat'){const sq=Math.cos(P.spin*2.5);const w=Math.max(2,Math.abs(sq)*9);
+   rect(ctx,P.x-11,P.y+3,22,4,OL);rect(ctx,P.x-10,P.y+4,20,2,'#16161c');rect(ctx,P.x-w/2-1,P.y-9,w+2,13,OL);rect(ctx,P.x-w/2,P.y-8,w,11,'#16161c');rect(ctx,P.x-w/2,P.y,w,2,'#7a1a1a');
+   if(Math.random()<0.4)FX.parts.push({x:P.x,y:P.y,vx:-P.vx*0.2,vy:0,life:8,ml:8,c:'#a8b0c8',s:2})}
   else if(P.k==='meatball'){drawMeatball(ctx,P.x,P.y,P.r,P.spin);if(Math.random()<0.5)FX.parts.push({x:P.x-Math.sign(P.vx)*P.r,y:P.y+P.r-2,vx:-Math.sign(P.vx)*1,vy:-0.5,life:14,ml:14,c:'#c83020',s:2})}
  }
  // 캐릭터

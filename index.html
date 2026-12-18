@@ -147,7 +147,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.0</div>
+<div class="ver">v1.0.1</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -482,11 +482,10 @@ const CHARS={
         if(f>=10&&f<20)T.lock.dx=Math.max(18,54-(f-9)*3.6);
         if(f===22){T.lock=null;applyHit(G,F,T,{dmg:7,kb:5,kbg:7,ang:85},F.face,T.x,T.y-10);G.events.push({e:'txt',x:F.x,y:F.y-58,s:'이리 오시게!',c:'#3a6ad8'})}
       }},
-   // 펜싱 돌진: 우산 끝을 앞세우고 미끄러지듯 쭉 돌진하며 찌름
-   3:{name:'펜싱 돌진',len:40,tip:'blade',prop:'umbrella',
-      kf:[K(0),K(4,{lean:-5,fa1:60,fa2:40,ba1:-110,ba2:-160,fl1:40,fl2:-10,bl1:-30,bl2:-30}),K(6,{lean:30,fa1:94,fa2:90,ba1:-120,ba2:-165,fl1:80,fl2:-5,bl1:-50,bl2:-20}),K(18,{lean:30,fa1:94,fa2:90,ba1:-120,ba2:-165,fl1:80,fl2:-5,bl1:-50,bl2:-20}),K(26,{lean:10}),K(40)],
-      hits:[HB(6,16,10,-40,52,16,10,6.5,9,35)],
-      fx:(F,f)=>{if(f===5)F.vx=8*F.face;if(f>5&&f<=18)F.vx*=0.92}},
+   // 실크해트 부메랑: 쓰고 있던 실크해트를 휙 던지면 빙글빙글 날아갔다가 죠지에게 되돌아옴 (가고 올 때 둘 다 맞음)
+   3:{name:'실크해트 부메랑',len:34,tip:'fh',
+      kf:[K(0),K(5,{lean:-10,head:-5,fa1:150,fa2:200,ba1:-30,ba2:-10,fl1:30,fl2:-10,bl1:-25,bl2:-25}),K(9,{lean:20,fa1:96,fa2:80,ba1:-40,ba2:-20,fl1:50,fl2:-15,bl1:-35,bl2:-35}),K(16,{lean:20,fa1:96,fa2:80,ba1:-40,ba2:-20,fl1:50,fl2:-15,bl1:-35,bl2:-35}),K(34)],
+      hits:[],fx:(F,f,G)=>{if(f===9)spawnProj(G,F,{k:'hat',dx:14,dy:-40,vx:7,vy:0,gr:0,life:90,r:9,dmg:6,kb:4,kbg:6,ang:40,re:18,boom:1})}},
    // 우산 활강: 우산을 활짝 펴서 위로 솟구치며 우산으로 올려치고, 그 뒤엔 천천히 내려옴 (복귀기, 착지 전 1번)
    4:{name:'우산 활강',len:56,tip:'fh',prop:'umbrellaUp',up:1,
       kf:[K(0),K(3,{lean:10,fa1:120,fa2:150,ba1:-20,ba2:-10,fl1:40,fl2:-30,bl1:-20,bl2:-40}),K(6,{lean:-4,head:-10,fa1:172,fa2:178,ba1:-30,ba2:-20,fl1:30,fl2:-30,bl1:-10,bl2:-30}),K(56,{lean:-4,head:-10,fa1:172,fa2:178,ba1:-30,ba2:-20,fl1:30,fl2:-30,bl1:-10,bl2:-30})],
@@ -520,16 +519,16 @@ const CHARS={
    // 스카라브 소환: 황금 쇠똥구리를 바닥에 풀어 앞으로 기어가게 함. 맞으면 살짝 뜸 (한 명 맞히면 사라짐)
    2:{name:'스카라브 소환',len:34,
       kf:[K(0),K(6,{lean:45,head:10,fa1:120,fa2:160,ba1:30,ba2:60,fl1:80,fl2:-80,bl1:-20,bl2:-90}),K(10,{lean:50,head:10,fa1:30,fa2:20,ba1:30,ba2:60,fl1:80,fl2:-80,bl1:-20,bl2:-90}),K(18,{lean:50,head:10,fa1:30,fa2:20,ba1:30,ba2:60,fl1:80,fl2:-80,bl1:-20,bl2:-90}),K(34)],
-      hits:[],fx:(F,f,G)=>{if(f===10)spawnProj(G,F,{k:'scarab',dx:16,dy:-6,vx:3.6,vy:0,gr:0.5,life:90,r:6,dmg:7,kb:4,kbg:7,ang:72,roll:1})}},
+      hits:[],fx:(F,f,G)=>{if(f===10)spawnProj(G,F,{k:'scarab',dx:16,dy:-8,vx:3.6,vy:0,gr:0.5,life:90,r:8,dmg:7,kb:4,kbg:7,ang:72,roll:1})}},
    // 피라미드 솟기: 손을 들어 올리면 앞쪽 땅에서 피라미드가 솟아올라 상대를 위로 띄움
    3:{name:'피라미드 솟기',len:42,prop:'pyramid',
       kf:[K(0),K(6,{lean:-5,fa1:60,fa2:120,ba1:50,ba2:110,fl1:30,bl1:-30}),K(10,{lean:-12,head:-8,fa1:130,fa2:160,ba1:120,ba2:150,fl1:30,bl1:-30}),K(24,{lean:-12,head:-8,fa1:130,fa2:160,ba1:120,ba2:150,fl1:30,bl1:-30}),K(42)],
       hits:[HB(10,16,34,-40,44,40,10,6,9,84)],fx:(F,f,G)=>{if(f===10)G.events.push({e:'land',x:F.x+F.face*56,y:F.y,p:3})}},
-   // 태양신의 상승: 황금 태양빛에 휩싸여 솟구치며 여러 번 때림 (복귀기, 착지 전 1번)
-   4:{name:'태양신의 상승',len:44,tip:'head',up:1,sun:1,
-      kf:[K(0),K(3,{lean:20,fl1:60,fl2:-50,bl1:-30,bl2:-60,fa1:30,fa2:10,ba1:20,ba2:10}),K(6,{lean:-5,head:-15,fa1:150,fa2:200,ba1:150,ba2:200,fl1:10,fl2:-5,bl1:-10,bl2:-10}),K(24,{lean:-5,head:-15,fa1:150,fa2:200,ba1:150,ba2:200,fl1:10,fl2:-5,bl1:-10,bl2:-10}),K(44,{fl1:30,fl2:-20})],
-      hits:[HB(4,17,-20,-60,40,64,2,2,1,90,{re:5}),HB(18,22,-20,-72,40,40,6,6,9,88,{g:1})],
-      fx:(F,f)=>{if(f===4){F.vy=-10;F.vx=1.5*F.face;F.gr=false}}},
+   // 이시스의 날개: 황금 날개를 펼쳐 두 번 크게 날갯짓하며 솟구침. 날갯짓마다 머리 위를 넓게 후려침 (복귀기, 착지 전 1번)
+   4:{name:'이시스의 날개',len:48,tip:'head',up:1,prop:'wings',
+      kf:[K(0),K(3,{lean:15,fl1:50,fl2:-40,bl1:-20,bl2:-50,fa1:30,fa2:10,ba1:20,ba2:10}),K(6,{lean:-4,head:-12,fa1:150,fa2:170,ba1:140,ba2:160,fl1:10,fl2:-10,bl1:-15,bl2:-20}),K(10,{lean:4,head:-6,fa1:70,fa2:60,ba1:60,ba2:50,fl1:25,fl2:-20,bl1:-15,bl2:-30}),K(14,{lean:-4,head:-12,fa1:150,fa2:170,ba1:140,ba2:160,fl1:10,fl2:-10,bl1:-15,bl2:-20}),K(18,{lean:4,head:-12,fa1:170,fa2:178,ba1:165,ba2:178,fl1:25,fl2:-20,bl1:-15,bl2:-30}),K(24,{lean:4,head:-12,fa1:170,fa2:178,ba1:165,ba2:178,fl1:25,fl2:-20,bl1:-15,bl2:-30}),K(48,{fl1:30,fl2:-20})],
+      hits:[HB(5,9,-30,-66,60,26,5,4,4,88),HB(15,20,-34,-80,68,32,8,6.5,9,86,{g:1})],
+      fx:(F,f)=>{if(f===4){F.vy=-7;F.vx=1.2*F.face;F.gr=false}if(f===15){F.vy=-7.5;F.gr=false}}},
    // 미라의 저주: 붕대를 멀리 쏘아 상대를 휘감아 끌어오고, 미라로 만든 뒤 모래 폭풍으로 날려버림
    sp:{name:'미라의 저주',len:104,tip:'fh',prop:'bandage',inv:[0,14],sand:1,
       kf:[K(0),K(3,{lean:-8,fa1:40,fa2:80,ba1:-20,ba2:30}),K(6,{lean:15,fa1:92,fa2:90,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-30,bl2:-30}),K(16,{lean:15,fa1:92,fa2:90,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-30,bl2:-30}),K(30,{lean:-20,fa1:40,fa2:70,ba1:-40,ba2:-20,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(36,{lean:-5,head:-10,fa1:150,fa2:200,ba1:150,ba2:200}),K(72,{lean:-5,head:-10,fa1:170,fa2:200,ba1:170,ba2:200}),K(78,{lean:25,fa1:96,fa2:92,ba1:90,ba2:88,fl1:60,fl2:-20,bl1:-40,bl2:-40}),K(88,{lean:25,fa1:96,fa2:92,ba1:90,ba2:88,fl1:60,fl2:-20,bl1:-40,bl2:-40}),K(104)],
@@ -596,7 +595,7 @@ function placeFighters(G){
  G.projs=[];
 }
 function spawnProj(G,F,o){
- G.projs.push({id:++G.pid,k:o.k,own:F.id,x:F.x+o.dx*F.face,y:F.y+o.dy,vx:o.vx*F.face,vy:o.vy,gr:o.gr||0,life:o.life,r:o.r,dmg:o.dmg,kb:o.kb,kbg:o.kbg,ang:o.ang,roll:o.roll||0,hitMap:{},spin:0});
+ G.projs.push({id:++G.pid,k:o.k,own:F.id,x:F.x+o.dx*F.face,y:F.y+o.dy,vx:o.vx*F.face,vy:o.vy,gr:o.gr||0,life:o.life,r:o.r,dmg:o.dmg,kb:o.kb,kbg:o.kbg,ang:o.ang,roll:o.roll||0,re:o.re||0,boom:o.boom||0,age:0,hitMap:{},spin:0});
 }
 const CHAR=F=>CHARS[F.ch];
 const hurtRect=F=>{const h=CHAR(F).hurt;return {x:F.x-h.w/2,y:F.y-h.h,w:h.w,h:h.h}};
@@ -817,6 +816,9 @@ function stepProjs(G){
   // 피자는 본 무대(바닥/옆벽)에 닿으면 터짐 - 땅을 통과하지 않음
   if(P.k==='pizza'){const m=STAGE.main;if(P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:1});continue}}
   const A=G.fighters.find(f=>f.id===P.own);
+  if(P.boom&&A){ // 부메랑: 잠깐 날아간 뒤 주인에게 되돌아옴, 주인 손에 닿으면 사라짐
+   P.age++;if(P.age>14){const tx=A.x,ty=A.y-30;P.vx+=Math.sign(tx-P.x)*0.6;P.vx=Math.max(-7,Math.min(7,P.vx));P.vy=(ty-P.y)*0.1;
+    if(Math.abs(tx-P.x)<14&&Math.abs(ty-P.y)<26){P.life=0;continue}}else P.vx*=0.96}
   if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash'||P.k==='scarab')&&Object.keys(P.hitMap).length)P.life=0}
   if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
  }
@@ -1062,6 +1064,7 @@ function drawFighter(ctx,F,opt){
  const limb=(a,m,e,wU,wL,cu,cl)=>{seg(ctx,a.x,a.y,m.x,m.y,wU+2,OL);seg(ctx,m.x,m.y,e.x,e.y,wL+2,OL);seg(ctx,a.x,a.y,m.x,m.y,wU,cu);seg(ctx,m.x,m.y,e.x,e.y,wL,cl)};
  const foot=(k,f,a2,back)=>{const a=(a2+90)*D2R,fx=f.x+Math.sin(a)*4*dir,fy=f.y+Math.cos(a)*4;seg(ctx,f.x,f.y,fx,fy,5,OL);seg(ctx,f.x,f.y,fx,fy,3,back?dk('foot'):col('foot'))};
  const hand=(h,back)=>{disc(ctx,h.x,h.y,3,OL);disc(ctx,h.x,h.y,2,back?dk('hand'):col('hand'))};
+ if(F.st==='move'&&C.moves[F.mv]&&C.moves[F.mv].prop==='wings')drawWings(ctx,F,W,dir,flash);
  // 뒷팔, 뒷다리
  limb(W.sh,W.be,W.bh,b.limbW,b.limbW,dk('armU'),dk('armL'));hand(W.bh,1);
  limb(W.hip,W.bk,W.bf,b.legW,b.legW,dk('legU'),dk('legL'));foot('b',W.bf,p.bl2,1);
@@ -1134,7 +1137,7 @@ function drawFighter(ctx,F,opt){
  }else if(F.ch==='rodrigo'){ // 짧은 스포츠머리 + 굵은 눈썹 + 콧수염
   px(-6,-hr-1,12,3,c.hair);px(-6,-hr+1,3,4,c.hair);px(0,-3,6,2,c.hair);px(2,-1,2,2,'#111');px(1,2,7,2,c.hair);px(6,0,2,2,'#c07a50');px(-3,1,2,3,'#a86a40');
  }else if(F.ch==='george'){ // 실크해트 + 콧수염 + 외알 안경
-  px(-6,-hr-1,13,2,OL);px(-4,-hr-10,9,10,OL);px(-3,-hr-9,7,8,'#16161c');px(-3,-hr-3,7,2,'#7a1a1a');px(-5,-hr,11,1,'#16161c');
+  if(!HAT_OUT.has(F.id)){px(-6,-hr-1,13,2,OL);px(-4,-hr-10,9,10,OL);px(-3,-hr-9,7,8,'#16161c');px(-3,-hr-3,7,2,'#7a1a1a');px(-5,-hr,11,1,'#16161c');}
   px(-6,-hr+1,3,4,c.hair);px(1,-3,4,1,c.hair);px(2,-1,2,2,'#111');px(1,2,7,2,c.hair);px(7,1,1,2,c.hair);
   if(!flash){ctx.strokeStyle='#e8c860';ctx.lineWidth=1;ctx.beginPath();ctx.arc(hx+dir*3,hy,2.5,0,7);ctx.stroke();rect(ctx,dir>0?hx+3:hx-4,hy+2,1,5,'#e8c860')}
  }else if(F.ch==='cleo'){ // 단발 흑발 + 황금 머리띠와 코브라 장식 + 진한 눈화장
@@ -1193,10 +1196,29 @@ function drawProp(ctx,F,W,dir,flash){
   if(hit&&f>=30&&f<78){const x=F.x+dir*24;for(let i=0;i<6;i++){const yy=F.y-40+i*7+((f>>2)%2);seg(ctx,x-10,yy,x+10,yy+3,4,OL);seg(ctx,x-10,yy,x+10,yy+3,2,'#f0e8d0')}}}
  if(M.prop==='meatball'&&f<22){const hx=(W.fh.x+W.bh.x)/2,hy=Math.min(W.fh.y,W.bh.y)-12;drawMeatball(ctx,hx-dir*2,hy-4,14,f*0.1)}
 }
+// 이시스의 황금 날개 (몸 뒤에 그림)
+function drawWings(ctx,F,W,dir,flash){
+ const f=F.mf;if(f<3||f>40)return;const down=(f>=6&&f<=10)||(f>=15&&f<=20),o=W.sh;
+ ctx.globalAlpha=f>30?Math.max(0.2,(40-f)/10):1;
+ for(const s of [-1,1])for(let i=4;i>=0;i--){const a=-Math.PI/2+s*(down?1.3+0.28*i:0.22+0.26*i),L=15+i*4;
+  const ex=o.x+dir*Math.cos(a)*L,ey=o.y+Math.sin(a)*L;seg(ctx,o.x,o.y,ex,ey,6,OL);seg(ctx,o.x,o.y,ex,ey,4,flash?'#fff':(i%2?'#ffd040':'#e8b830'));disc(ctx,ex,ey,2,'#2a8ab8')}
+ ctx.globalAlpha=1;
+}
 function drawCanopy(ctx,x,y,ux,uy,r,flash){
  const a=Math.atan2(uy,ux);ctx.fillStyle=OL;ctx.beginPath();ctx.arc(x,y,r+1,a-Math.PI/2,a+Math.PI/2);ctx.closePath();ctx.fill();
  ctx.fillStyle=flash?'#fff':'#1e2438';ctx.beginPath();ctx.arc(x,y,r,a-Math.PI/2,a+Math.PI/2);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#3a4468';ctx.lineWidth=1;for(const k of [-0.9,0,0.9]){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a+k)*r,y+Math.sin(a+k)*r);ctx.stroke()}
+}
+// 스카라브(쇠똥구리)를 옆에서 본 모습: 둥근 황금 등껍질 + 청록 날개 무늬 + 머리 뿔 + 움직이는 다리 여섯 개
+function drawScarab(ctx,x,y,d,spin){
+ const st=Math.floor(spin*3)%2;
+ for(let i=0;i<3;i++){const lx=x+(i-1)*6*d,o=(i+st)%2?2:-2;seg(ctx,lx,y+1,lx+o,y+7,3,OL);seg(ctx,lx,y+1,lx+o,y+7,1,'#5a3a10')}
+ ctx.fillStyle=OL;ctx.beginPath();ctx.ellipse(x,y-1,11,8,0,Math.PI,0);ctx.lineTo(x+11,y+2);ctx.lineTo(x-11,y+2);ctx.fill();
+ ctx.fillStyle='#e8b830';ctx.beginPath();ctx.ellipse(x,y-1,10,7,0,Math.PI,0);ctx.lineTo(x+10,y+1);ctx.lineTo(x-10,y+1);ctx.fill();
+ ctx.fillStyle='#2a8ab8';ctx.beginPath();ctx.ellipse(x-d*2,y-2,6,4.5,0,Math.PI,0);ctx.fill();
+ rect(ctx,x-d*2-(d>0?0:0),y-6,1,7,OL);rect(ctx,x-6,y-6,3,2,'#fff6c0');
+ disc(ctx,x+d*12,y-1,5,OL);disc(ctx,x+d*12,y-1,4,'#8a6a1a');rect(ctx,x+d*13-(d<0?1:0),y-3,2,2,'#ffe040');
+ seg(ctx,x+d*15,y-3,x+d*19,y-8,3,OL);seg(ctx,x+d*15,y-3,x+d*19,y-8,1,'#e8b830');
 }
 const i3=()=>Math.floor(Math.random()*3);
 function bladeOf(W){const ax=W.fh.x-W.fe.x,ay=W.fh.y-W.fe.y,l=Math.hypot(ax,ay)||1,ux=ax/l,uy=ay/l;return {x:W.fh.x+ux*30,y:W.fh.y+uy*30,ux,uy}}
@@ -1341,7 +1363,9 @@ function isActive(F){if(F.st!=='move')return false;const M=CHARS[F.ch].moves[F.m
  if(M.hits.some(h=>F.mf>=h.f0-1&&F.mf<=h.f1))return true;return M.tip&&F.mf>=(M.kf[1]?M.kf[1][0]:0)&&F.mf<=(M.kf[3]?M.kf[3][0]:0)}
 
 // --- 전체 그리기 ---
+let HAT_OUT=new Set();
 function render(ctx,view,meId){
+ HAT_OUT=new Set(view.p.filter(P=>P.k==='hat').map(P=>P.own));
  if(!BG||BG.stage!==STAGE)makeBG();
  ctx.imageSmoothingEnabled=false;
  ctx.save();
@@ -1356,8 +1380,10 @@ function render(ctx,view,meId){
    for(let i=-12;i<=12;i+=2){const t=i/12,x=P.x+d*(6-t*t*12);rect(ctx,x-1-(d>0?2:0),P.y+i-1,5,3,OL)}
    for(let i=-11;i<=11;i+=2){const t=i/11,x=P.x+d*(6-t*t*12);rect(ctx,x-(d>0?2:0),P.y+i,3,2,Math.abs(t)<0.5?'#ffffff':'#d8b8ff')}
    if(Math.random()<0.6)FX.parts.push({x:P.x-d*4,y:P.y+(Math.random()-0.5)*20,vx:-d*0.8,vy:0,life:10,ml:10,c:'#b890ff',s:2})}
-  else if(P.k==='scarab'){const d=P.vx>=0?1:-1,w=Math.sin(P.spin*3)>0?1:0;disc(ctx,P.x,P.y,7,OL);disc(ctx,P.x,P.y,6,'#e8b830');disc(ctx,P.x-d,P.y-1,4,'#2a8ab8');rect(ctx,P.x-1,P.y-6,1,11,OL);disc(ctx,P.x+d*6,P.y,3,OL);disc(ctx,P.x+d*6,P.y,2,'#2a6a8a');
-   for(const k of [-4,0,4])rect(ctx,P.x+k-(w?1:0),P.y+5,1,2,OL);if(Math.random()<0.3)FX.parts.push({x:P.x-d*6,y:P.y+5,vx:-d*0.5,vy:-0.4,life:12,ml:12,c:'#e0c080',s:2})}
+  else if(P.k==='scarab'){drawScarab(ctx,P.x,P.y,P.vx>=0?1:-1,P.spin)}
+  else if(P.k==='hat'){const sq=Math.cos(P.spin*2.5);const w=Math.max(2,Math.abs(sq)*9);
+   rect(ctx,P.x-11,P.y+3,22,4,OL);rect(ctx,P.x-10,P.y+4,20,2,'#16161c');rect(ctx,P.x-w/2-1,P.y-9,w+2,13,OL);rect(ctx,P.x-w/2,P.y-8,w,11,'#16161c');rect(ctx,P.x-w/2,P.y,w,2,'#7a1a1a');
+   if(Math.random()<0.4)FX.parts.push({x:P.x,y:P.y,vx:-P.vx*0.2,vy:0,life:8,ml:8,c:'#a8b0c8',s:2})}
   else if(P.k==='meatball'){drawMeatball(ctx,P.x,P.y,P.r,P.spin);if(Math.random()<0.5)FX.parts.push({x:P.x-Math.sign(P.vx)*P.r,y:P.y+P.r-2,vx:-Math.sign(P.vx)*1,vy:-0.5,life:14,ml:14,c:'#c83020',s:2})}
  }
  // 캐릭터
@@ -1618,7 +1644,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.0';
+const VERSION='1.0.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
