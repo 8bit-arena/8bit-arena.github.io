@@ -43,7 +43,7 @@ const hurtRect=F=>{const h=CHAR(F).hurt;return {x:F.x-h.w/2,y:F.y-h.h,w:h.w,h:h.
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb.y,w:hb.w,h:hb.h}}
 
-function applyHit(G,A,T,hb,dirX,hx,hy){
+function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const CA=CHAR(A),CT=CHAR(T);
  let dmg=hb.dmg*CA.atk/CT.def;
  // 버팀(세르게이 돌진 등): 맞으면 끊기지만 피해가 절반
@@ -64,6 +64,8 @@ function applyHit(G,A,T,hb,dirX,hx,hy){
  T.st='hit';T.mv=null;T.mf=0;T.an=0;
  // 기절 시간: 체력이 줄수록 서서히 늘지만 최대 40프레임(0.67초)까지만
  T.stun=Math.max(8,Math.min(40,Math.round(6+kb*1.3+pct*0.12)));
+ // 이득 프레임: 직접 때린 기술이 맞으면 때린 쪽의 남은 후딜(맞히면 절반)보다 맞은 쪽이 더 오래 묶임
+ if(melee&&A.st==='move'&&!hb.lock){const M=CA.moves[A.mv];if(M&&!M.hits.some(h=>h.lock)){const la=M.hits.reduce((a,h)=>Math.max(a,h.f1),0),rem=Math.max(0,la-A.mf)+Math.max(0,M.len-Math.max(A.mf,la))*0.5;T.stun=Math.max(T.stun,Math.min(50,Math.ceil(rem)+8))}}
  T.jumps=Math.max(T.jumps,1);T.airUp=0; // 맞으면 공중 점프 1회와 복귀기를 돌려줌
  // 연타 필살기: 첫 타가 맞으면 상대를 붙잡아 마무리까지 확정
  if(hb.lock){T.lock={by:A.id,mv:A.mv,dx:hb.lock[0],dy:hb.lock[1]};T.vx=T.vy=0;T.stun=999;T.tum=0}
@@ -84,7 +86,7 @@ function checkHits(G,A,src,rect,hb,dirX,key){
   if(last!==undefined&&(!hb.re||G.frame-last<hb.re))continue;
   src.hitMap[k]=G.frame;
   const hx=(Math.max(rect.x,hr.x)+Math.min(rect.x+rect.w,hr.x+hr.w))/2,hy=(Math.max(rect.y,hr.y)+Math.min(rect.y+rect.h,hr.y+hr.h))/2;
-  applyHit(G,A,T,hb,dirX,hx,hy);
+  applyHit(G,A,T,hb,dirX,hx,hy,src===A);
  }
 }
 function startMove(G,F,id){
@@ -92,6 +94,7 @@ function startMove(G,F,id){
  if(M.up){const b=1<<id;if(F.airUp&b)return;if(!F.gr)F.airUp|=b} // 공중에서 착지 전 1번만
  if(id==='sp'){F.gauge=0;G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
  F.st='move';F.mv=id;F.mf=0;F.hitMap={};F.an=0;
+ if(id!=='sp')G.events.push({e:'atk',id:F.id});
 }
 function landCheck(F,prevY){
  if(F.vy<0)return false;
@@ -181,6 +184,9 @@ function stepFighter(G,F,inp){
  }else if(F.st==='move'){
   const M=C.moves[F.mv];F.mf++;
   if(M.inv&&F.mf>=M.inv[0]&&F.mf<=M.inv[1])F.inv=Math.max(F.inv,1);
+  // 기술이 맞았으면 마지막 공격 판정 뒤 후딜이 2배 빨리 끝남 (잡기/연타 고정 기술 제외)
+  if(M._la===undefined){M._la=M.hits.reduce((a,h)=>Math.max(a,h.f1),0);M._lk=M.hits.some(h=>h.lock)}
+  if(!M._lk&&M.hits.length&&F.mf>M._la+1&&F.mf<M.len-1&&Object.keys(F.hitMap).length)F.mf++;
   if(M.fx)M.fx(F,F.mf,G);
   if(!F.gr&&act)F.vx+=dir*0.15;
   physics(G,F,GRAV,0);

@@ -50,7 +50,7 @@ const CHARS={
   moves:{
    1:{name:'잽',len:14,tip:'fh',
       kf:[K(0),K(2,{fa1:60,fa2:80,lean:10}),K(3,{fa1:90,fa2:90,lean:18,ba1:5,ba2:150}),K(6,{fa1:90,fa2:90,lean:18,ba1:5,ba2:150}),K(14)],
-      hits:[HB(3,5,8,-38,34,12,5,3.8,3.5,30)],fx:(F,f)=>{if(f===2&&F.gr)F.vx=3.5*F.face}},
+      hits:[HB(3,6,8,-42,48,18,5,3.8,3.5,30)],fx:(F,f)=>{if(f===2&&F.gr)F.vx=4.5*F.face}},
    // 텍사스 수플렉스: 바로 앞 상대를 붙잡아 머리 위로 들어 올린 뒤 등 뒤로 메다꽂음. 놓치면 빈틈
    2:{name:'텍사스 수플렉스',len:44,tip:'fh',
       kf:[K(0),K(4,{lean:22,fa1:85,fa2:90,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(9,{lean:22,fa1:85,fa2:90,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(15,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:25,fl2:-5,bl1:-20,bl2:-25}),K(22,{lean:-60,head:-30,fa1:215,fa2:220,ba1:210,ba2:220,fl1:35,fl2:-40,bl1:-5,bl2:-50}),K(30,{lean:-60,head:-30,fa1:215,fa2:220,ba1:210,ba2:220,fl1:35,fl2:-40,bl1:-5,bl2:-50}),K(44)],
@@ -97,7 +97,7 @@ const CHARS={
    // 앞차기: 무릎을 들었다가 배 높이로 곧게 밀어 차며 반 발짝 전진 (낮고 짧고 빠름)
    1:{name:'앞차기',len:15,tip:'ff',
       kf:[K(0),K(2,{fl1:85,fl2:-25,lean:2,fa1:50,fa2:140,ba1:30,ba2:130}),K(4,{fl1:80,fl2:82,lean:-10,bl1:-25,bl2:-15,fa1:45,fa2:135,ba1:25,ba2:125}),K(7,{fl1:80,fl2:82,lean:-10,bl1:-25,bl2:-15,fa1:45,fa2:135,ba1:25,ba2:125}),K(10,{fl1:85,fl2:-20}),K(15)],
-      hits:[HB(4,6,6,-30,36,16,5,4,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=3.5*F.face}},
+      hits:[HB(4,7,6,-34,50,20,5,4,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=3.5*F.face}},
    // 나래차기: 살짝 떠올라 공중에 머문 채 양발을 번갈아 앞으로 3번 차고, 마지막 발로 날려 보냄 (착지 전 1번)
    2:{name:'나래차기',len:38,tip:'ff',up:1,
       kf:[K(0),K(3,{lean:-5,fl1:40,fl2:-60,bl1:-10,bl2:-40,fa1:40,fa2:100,ba1:-30,ba2:60}),
@@ -142,7 +142,7 @@ const CHARS={
    // 곰 훅: 어깨를 크게 뒤로 젖혔다가 옆으로 후려치는 묵직한 훅
    1:{name:'곰 훅',len:34,tip:'fh',
       kf:[K(0),K(8,{lean:-12,fa1:-70,fa2:-20,ba1:60,ba2:100,fl1:30,bl1:-30}),K(11,{lean:28,fa1:95,fa2:88,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-35,bl2:-30}),K(17,{lean:28,fa1:95,fa2:88,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-35,bl2:-30}),K(34)],
-      hits:[HB(11,14,6,-46,40,26,12,6.5,9,32)],fx:(F,f,G)=>{if(f===10&&F.gr)F.vx=2.5*F.face;if(f===11)G.events.push({e:'shake',p:2})}},
+      hits:[HB(11,14,6,-48,54,30,12,6.5,9,32)],fx:(F,f,G)=>{if(f===10&&F.gr)F.vx=2.5*F.face;if(f===11)G.events.push({e:'shake',p:2})}},
    // 대지 밟기: 한 발을 높이 들었다가 땅을 쾅 밟아 양옆 땅 위의 상대를 띄움 (공중 상대는 안 맞음)
    2:{name:'대지 밟기',len:42,tip:'ff',
       kf:[K(0),K(10,{lean:-12,fl1:115,fl2:20,bl1:-10,bl2:-5,fa1:150,fa2:170,ba1:140,ba2:160}),K(14,{lean:18,fl1:25,fl2:-5,bl1:-30,bl2:-40,fa1:60,fa2:30,ba1:40,ba2:20}),K(22,{lean:18,fl1:25,fl2:-5,bl1:-30,bl2:-40,fa1:60,fa2:30,ba1:40,ba2:20}),K(42)],
@@ -219,9 +219,83 @@ const CHARS={
       whiff:{at:14,lag:62},
       hits:[HB(6,12,0,-44,46,36,4,4,0,30,{g:1,lock:[24,-4]}),HB(14,60,-10,-56,60,60,1.5,3,0,70,{g:2,re:6,lock:[24,-4]}),HB(66,69,-10,-56,60,60,14,9,13,40,{g:3})],
       fx:(F,f,G)=>{if(f===6)F.vx=10*F.face;if(f>12&&f<66){F.vx=0;if(!F.gr)F.vy=-0.5}if(f===66)G.events.push({e:'txt',x:F.x,y:F.y-58,s:'칭!',c:'#ffb0d0'})}}
+  }},
+ rodrigo:{cheer:'바모스!',
+  name:'로드리고',from:'스페인',desc:'무패의 종합격투기 챔피언. 붙잡히면 끝이다. 잡고, 메치고, 내리꽂는 잡기의 달인.',
+  jump:9.2,jumps:2,hurt:{w:28,h:46},
+  bars:{hp:8,atk:8,def:7,spd:5},
+  body:{thigh:9,shin:8,torso:17,uarm:10,farm:9,headR:6,limbW:7,legW:7,torsoW:17},
+  col:{skin:'#d89a6a',top:'#d89a6a',topAcc:'#f0c030',armU:'#d89a6a',armL:'#d89a6a',legU:'#c81e28',legL:'#d89a6a',hand:'#1a1a1a',foot:'#c88a5a',hair:'#1a1010',main:'#e8a020'},
+  moves:{
+   // 클린치 니킥: 상대 목을 붙잡고 무릎 두 번, 그리고 밀쳐냄 (놓치면 짧은 빈틈)
+   1:{name:'클린치 니킥',len:40,tip:'fk',
+      kf:[K(0),K(4,{lean:15,fa1:95,fa2:130,ba1:85,ba2:125,fl1:20,bl1:-20}),K(10,{lean:20,fa1:100,fa2:150,ba1:90,ba2:145,fl1:110,fl2:-20,bl1:-20,bl2:-10}),K(14,{lean:20,fa1:100,fa2:150,ba1:90,ba2:145,fl1:20,fl2:-10,bl1:-20,bl2:-10}),K(18,{lean:20,fa1:100,fa2:150,ba1:90,ba2:145,fl1:115,fl2:-20,bl1:-20,bl2:-10}),K(24,{lean:5,fa1:95,fa2:95,ba1:90,ba2:90,fl1:40,fl2:-10,bl1:-30,bl2:-30}),K(40)],
+      whiff:{at:8,lag:14},
+      hits:[HB(4,7,4,-44,36,38,2,0,0,0,{lock:[16,-2]})],
+      fx:(F,f,G)=>{
+        if(f===3&&F.gr)F.vx=3*F.face;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if(f===10||f===18)applyHit(G,F,T,{dmg:4,kb:0,kbg:0,ang:0,lock:[16,-2]},F.face,T.x,T.y-22);
+        if(f===24){T.lock=null;applyHit(G,F,T,{dmg:5,kb:5.5,kbg:8,ang:28},F.face,T.x,T.y-24)}
+      }},
+   // 테이크다운 태클: 낮게 파고들어 다리를 붙잡고 그대로 밀고 가서 바닥에 메침 (상대가 튀어 오름)
+   2:{name:'테이크다운',len:50,tip:'sh',
+      kf:[K(0),K(4,{lean:60,head:20,fa1:70,fa2:40,ba1:60,ba2:30,fl1:70,fl2:-40,bl1:-60,bl2:-80}),K(14,{lean:60,head:20,fa1:70,fa2:40,ba1:60,ba2:30,fl1:70,fl2:-40,bl1:-60,bl2:-80}),K(24,{lean:55,head:15,fa1:120,fa2:100,ba1:110,ba2:100,fl1:60,fl2:-30,bl1:-60,bl2:-70}),K(28,{lean:70,head:20,fa1:20,fa2:10,ba1:10,ba2:0,fl1:80,fl2:-60,bl1:-50,bl2:-90}),K(36,{lean:70,head:20,fa1:20,fa2:10,ba1:10,ba2:0,fl1:80,fl2:-60,bl1:-50,bl2:-90}),K(50)],
+      whiff:{at:15,lag:20},
+      hits:[HB(5,14,2,-30,30,30,2,0,0,0,{lock:[20,-4]})],
+      fx:(F,f,G)=>{
+        if(f===4&&F.gr)F.vx=9*F.face;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);
+        if(!T){if(f>4&&f<15)F.vx*=0.95;return}
+        if(f<27){F.vx=2.5*F.face;T.lock.dy=-4-Math.max(0,f-18)*3}
+        if(f===27){T.lock=null;T.x=F.x+F.face*20;T.y=F.y;F.vx=0;
+          applyHit(G,F,T,{dmg:12,kb:6,kbg:9,ang:78},F.face,T.x,F.y-6);
+          G.events.push({e:'shake',p:7});G.events.push({e:'land',x:T.x,y:F.y,p:3})}
+      }},
+   // 자이언트 스윙: 상대를 붙잡아 빙글빙글 두 바퀴 돌린 뒤 앞으로 멀리 던져버림
+   3:{name:'자이언트 스윙',len:52,tip:'fh',
+      kf:[K(0),K(4,{lean:15,fa1:95,fa2:110,ba1:85,ba2:100,fl1:35,fl2:-10,bl1:-25,bl2:-30}),K(9,{lean:15,fa1:95,fa2:110,ba1:85,ba2:100,fl1:35,fl2:-10,bl1:-25,bl2:-30}),K(12,{lean:-25,fa1:100,fa2:100,ba1:95,ba2:95,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(32,{lean:-25,fa1:100,fa2:100,ba1:95,ba2:95,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(36,{lean:20,fa1:110,fa2:100,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-50}),K(52)],
+      whiff:{at:9,lag:20},
+      hits:[HB(5,8,4,-44,34,38,2,0,0,0,{lock:[20,-14]})],
+      fx:(F,f,G)=>{
+        if(f===3&&F.gr)F.vx=3*F.face;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if(f>=10&&f<34){const a=(f-10)/24*Math.PI*4;T.lock.dx=Math.cos(a)*24;T.lock.dy=-18-Math.sin(a)*4;if(f%6===0)G.events.push({e:'djump',x:F.x,y:F.y})}
+        if(f===34){T.lock=null;T.x=F.x+F.face*22;applyHit(G,F,T,{dmg:13,kb:9,kbg:13,ang:24},F.face,T.x,T.y-20);
+          G.events.push({e:'txt',x:F.x,y:F.y-62,s:'날아가라!',c:'#e8a020'})}
+      }},
+   // 플라잉 니: 도움닫기 없이 솟구치며 무릎으로 올려침 (복귀기, 착지 전 1번)
+   4:{name:'플라잉 니',len:40,tip:'fk',up:1,
+      kf:[K(0),K(3,{lean:25,fl1:60,fl2:-50,bl1:-30,bl2:-60,fa1:-40,fa2:-20,ba1:-30,ba2:-10}),K(6,{lean:-10,head:-10,fl1:140,fl2:-40,bl1:-20,bl2:-30,fa1:-60,fa2:-30,ba1:150,ba2:160}),K(16,{lean:-10,head:-10,fl1:140,fl2:-40,bl1:-20,bl2:-30,fa1:-60,fa2:-30,ba1:150,ba2:160}),K(40,{fl1:30,fl2:-20})],
+      hits:[HB(4,12,0,-54,34,40,11,7,10,75)],
+      fx:(F,f)=>{if(f===4){F.vy=-9.5;F.vx=2.8*F.face;F.gr=false}}},
+   // 타이틀 매치: 달려들어 붙잡으면 뒤로 한 번, 앞으로 한 번 메친 뒤 높이 뛰어올라 챔피언 파워밤으로 마무리
+   sp:{name:'타이틀 매치',len:110,tip:'fh',inv:[16,96],
+      kf:[K(0),K(4,{lean:40,head:10,fa1:90,fa2:100,ba1:80,ba2:95,fl1:60,fl2:-30,bl1:-50,bl2:-70}),K(14,{lean:40,head:10,fa1:90,fa2:100,ba1:80,ba2:95,fl1:60,fl2:-30,bl1:-50,bl2:-70}),K(20,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(30,{lean:-50,head:-20,fa1:220,fa2:220,ba1:215,ba2:220,fl1:40,fl2:-30,bl1:-10,bl2:-40}),K(36,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(44,{lean:40,fa1:80,fa2:40,ba1:70,ba2:30,fl1:60,fl2:-40,bl1:-40,bl2:-60}),K(50,{lean:-5,fa1:170,fa2:178,ba1:165,ba2:178,fl1:40,fl2:-50,bl1:-20,bl2:-60}),K(94,{lean:-5,fa1:170,fa2:178,ba1:165,ba2:178,fl1:40,fl2:-50,bl1:-20,bl2:-60}),K(98,{lean:50,head:15,fa1:60,fa2:10,ba1:50,ba2:10,fl1:80,fl2:-60,bl1:-40,bl2:-90}),K(110)],
+      whiff:{at:16,lag:62},
+      hits:[HB(4,14,4,-44,34,38,3,0,0,0,{g:1,lock:[18,-4]})],
+      fx:(F,f,G)=>{
+        if(f===4)F.vx=8*F.face;
+        if(f===1)F.gf=0;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);
+        if(!T){if(f>4&&f<16)F.vx*=0.92;return}
+        if(!F.gf){F.gf=f;F.mf=16;f=16}
+        F.vx*=0.6;
+        const L=T.lock;
+        if(f<30){const t=(f-16)/14;L.dx=18*Math.cos(Math.PI*t);L.dy=-4-46*Math.sin(Math.PI*t)}
+        if(f===30){applyHit(G,F,T,{dmg:7,kb:0,kbg:0,ang:0,lock:[-18,-2]},F.face,F.x-F.face*18,F.y-6);G.events.push({e:'shake',p:6});G.events.push({e:'land',x:F.x-F.face*18,y:F.y,p:2})}
+        if(f>30&&f<44){const t=(f-30)/14;T.lock.dx=-18*Math.cos(Math.PI*t);T.lock.dy=-4-46*Math.sin(Math.PI*t)}
+        if(f===44){applyHit(G,F,T,{dmg:7,kb:0,kbg:0,ang:0,lock:[18,-2]},F.face,F.x+F.face*18,F.y-6);G.events.push({e:'shake',p:6});G.events.push({e:'land',x:F.x+F.face*18,y:F.y,p:2})}
+        if(f>=46&&f<94){T.lock.dx=4;T.lock.dy=-58}
+        if(f===50){F.vy=-12;F.gr=false;G.events.push({e:'txt',x:F.x,y:F.y-70,s:'챔피언!',c:'#e8a020'})}
+        if(f>56&&f<94&&!F.gr)F.vy=Math.max(F.vy,4);
+        if((f>56&&F.gr)||f===93){T.lock=null;T.x=F.x+F.face*14;T.y=F.y;F.mf=Math.max(F.mf,95);
+          applyHit(G,F,T,{dmg:20,kb:10,kbg:14,ang:62},F.face,T.x,F.y-10);
+          G.events.push({e:'shake',p:12});G.events.push({e:'wave',x:F.x,y:F.y,r:90,c:'#ffd070'})}
+      }}
   }}
 };
-const CHAR_IDS=['andrew','harin','benito','sergei','kimura'];
+const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo'];
 // 스탯은 포인트(1~10칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
 const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;

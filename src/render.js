@@ -55,6 +55,11 @@ function emotePose(ch,a){
   if(beat&&a%30<8)return P({lean:8,fa1:95,fa2:110,ba1:95,ba2:70,fl1:16,fl2:-4,bl1:-16,bl2:-10});
   return P({lean:s*6,head:s*-8,fa1:140+s*30,fa2:170+s*30,ba1:140-s*30,ba2:170-s*30,fl1:16+s*15,fl2:-6,bl1:-16+s*15,bl2:-10});
  }
+ if(ch==='rodrigo'){ // 플라멩코: 두 팔을 머리 위로 둥글게, 뒤꿈치로 바닥을 번갈아 구르고 박자마다 박수
+  const beat=Math.floor(a/16)%4;
+  if(beat===3)return P({lean:-8,head:-10,fa1:120,fa2:200,ba1:120,ba2:200,fl1:30,fl2:-10,bl1:-20,bl2:-10});
+  return P({lean:-10+s*4,head:-12,fa1:165+s*10,fa2:230,ba1:150-s*10,ba2:220,fl1:q>0?45:10,fl2:q>0?-40:-5,bl1:q>0?-10:-35,bl2:q>0?-5:-45});
+ }
  return P({fa1:160+s*20,fa2:170,ba1:160-s*20,ba2:170});
 }
 function poseOf(F,t){
@@ -144,6 +149,12 @@ function drawFighter(ctx,F,opt){
   seg(ctx,W.neck.x-dir*2,W.neck.y+1,W.neck.x+dir*3,W.neck.y+7,2,flash?'#fff':'#c8c0a8');
   seg(ctx,bx-dir*16,by+9,bx+dir*10,by-4,4,OL);seg(ctx,bx-dir*16,by+9,bx+dir*10,by-4,2,flash?'#fff':'#3a1a2a');
   if(!(F.st==='move'&&CHARS[F.ch].moves[F.mv]&&CHARS[F.ch].moves[F.mv].prop==='katana')){seg(ctx,bx+dir*10,by-4,bx+dir*15,by-6,4,OL);seg(ctx,bx+dir*10,by-4,bx+dir*15,by-6,2,flash?'#fff':'#d8c070')}
+ }else if(F.ch==='rodrigo'){ // 맨몸 + 가슴 근육선 + 챔피언 벨트
+  const t1=0.62,x1=W.hip.x+(W.neck.x-W.hip.x)*t1,y1=W.hip.y+(W.neck.y-W.hip.y)*t1;
+  seg(ctx,x1-dir*6,y1,x1+dir*6,y1+1,1,flash?'#fff':'#a86a40');seg(ctx,x1+dir*0,y1-4,x1+dir*0,y1+2,1,flash?'#fff':'#a86a40');
+  const bx=W.hip.x+(W.neck.x-W.hip.x)*0.1,by=W.hip.y+(W.neck.y-W.hip.y)*0.1;
+  seg(ctx,bx-dir*9,by,bx+dir*9,by,6,OL);seg(ctx,bx-dir*8,by,bx+dir*8,by,4,flash?'#fff':'#d8a020');
+  disc(ctx,bx+dir*2,by,4,OL);disc(ctx,bx+dir*2,by,3,flash?'#fff':'#fff0a0');rect(ctx,bx+dir*2-1,by-1,2,2,flash?'#fff':'#c81e28');
  }else if(F.ch==='harin'){
   const bx=W.hip.x+(W.neck.x-W.hip.x)*0.22,by=W.hip.y+(W.neck.y-W.hip.y)*0.22;
   seg(ctx,bx-dir*4,by,bx+dir*4,by,2,flash?'#fff':'#111');seg(ctx,bx+dir*2,by,bx+dir*4,by+5,2,flash?'#fff':'#111');
@@ -169,6 +180,8 @@ function drawFighter(ctx,F,opt){
  }else if(F.ch==='kimura'){ // 상투 + 머리띠
   px(-5,-hr-1,10,3,c.hair);px(-6,-hr+1,4,6,c.hair);px(-3,-hr-4,4,3,c.hair);px(-8,-hr-3,4,2,c.hair);
   px(-6,-hr+1,12,2,'#e8e2d0');px(-9,-hr+2,4,1,'#e8e2d0');px(1,-2,4,1,'#151515');px(2,-1,2,2,'#111');px(3,3,2,1,'#a06a50');
+ }else if(F.ch==='rodrigo'){ // 짧은 스포츠머리 + 굵은 눈썹 + 콧수염
+  px(-6,-hr-1,12,3,c.hair);px(-6,-hr+1,3,4,c.hair);px(0,-3,6,2,c.hair);px(2,-1,2,2,'#111');px(1,2,7,2,c.hair);px(6,0,2,2,'#c07a50');px(-3,1,2,3,'#a86a40');
  }else if(F.ch==='harin'){
   px(-5,-hr-1,10,4,c.hair);px(-6,-hr+1,4,6,c.hair);px(2,-hr+1,4,2,c.hair);px(-7,-3,2,2,'#e8508a');px(2,-1,2,2,'#111');px(3,3,1,1,'#c0606a');
  }
@@ -310,6 +323,7 @@ function onEvent(ev,view){
   case 'shake':FX.shake=Math.max(FX.shake,ev.p);break;
   case 'sp':{const f=F(ev.id);FX.spFlash={id:ev.id,t:40,ch:f?f.ch:'andrew'};FX.flash=4;sfx('sp');break}
   case 'fight':sfx('fight');break;
+  case 'atk':sfx('attack');break;
   case 'roundEnd':sfx('ko');break;
   case 'wave':FX.parts.push({x:ev.x,y:ev.y,wave:1,r:ev.r,c:ev.c,life:24,ml:24});FX.flash=Math.max(FX.flash,2);burst(ev.x,ev.y-4,14,['#e8d8c8',ev.c,'#ffffff'],4,20,3,0.12);sfx('hit',10);break;
  }

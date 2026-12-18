@@ -1,6 +1,17 @@
 // ===== 효과음 (WebAudio로 즉석 합성) =====
 let AC=null,MUTE=false;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();loadSounds()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+// 녹음된 효과음 (sounds 폴더). 못 불러오면 합성음으로 대신함
+const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill'};
+function loadSounds(){if(!AC||loadSounds.done)return;loadSounds.done=1;
+ for(const k in SND_FILES)fetch('sounds/'+SND_FILES[k]+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SND[k]=buf}).catch(()=>{})}
+function playS(k,vol){const a=ac();if(!a)return true;if(MUTE)return true;if(!SND[k])return false;
+ const s=a.createBufferSource(),g=a.createGain();s.buffer=SND[k];g.gain.value=vol||1;s.connect(g);g.connect(a.destination);s.start();return true}
+// 로비/대기실 배경 음악 (반복)
+const BGM=typeof Audio!=='undefined'?new Audio('sounds/lobby_bgm.mp3'):null;if(BGM){BGM.loop=true;BGM.volume=0.4;BGM.preload='auto'}
+let bgmWant=false;
+function bgmUpdate(want){if(want!==undefined)bgmWant=want;if(!BGM)return;if(bgmWant&&!MUTE){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}else BGM.pause()}
+if(typeof window!=='undefined'){const kick=()=>bgmUpdate();addEventListener('pointerdown',kick);addEventListener('keydown',kick);addEventListener('touchstart',kick)}
 function tone(type,f0,f1,dur,vol,delay){
  const a=ac();if(!a||MUTE)return;const t=a.currentTime+(delay||0);
  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
@@ -17,11 +28,13 @@ function sfx(k,p){
  const now=performance.now();
  switch(k){
   case 'hit':if(now-lastHit<30)return;lastHit=now;noise(0.08+p*0.01,0.25+Math.min(0.3,p*0.02),1200+p*200);tone('square',180+p*10,50,0.08+p*0.008,0.12);break;
-  case 'ko':noise(0.5,0.4,2500);tone('sawtooth',400,40,0.6,0.15);break;
+  case 'ko':if(!playS('ko',0.9)){noise(0.5,0.4,2500);tone('sawtooth',400,40,0.6,0.15)}break;
   case 'jump':tone('square',260,520,0.08,0.05);break;
   case 'boing':tone('triangle',500,120,0.25,0.15);tone('square',90,60,0.2,0.08);break;
-  case 'sp':tone('sawtooth',200,900,0.35,0.1);tone('square',300,1200,0.35,0.06,0.05);break;
-  case 'fight':tone('square',523,523,0.1,0.08);tone('square',784,784,0.18,0.08,0.1);break;
+  case 'sp':if(playS('sp'))break;tone('sawtooth',200,900,0.35,0.1);tone('square',300,1200,0.35,0.06,0.05);break;
+  case 'fight':if(playS('fight'))break;tone('square',523,523,0.1,0.08);tone('square',784,784,0.18,0.08,0.1);break;
+  case 'attack':if(now-(sfx.la||0)<40)return;sfx.la=now;if(!playS('attack',0.6))noise(0.05,0.12,3000);break;
+  case 'ready':if(!playS('ready'))tone('square',523,1046,0.15,0.08);break;
   case 'ui':tone('square',660,880,0.05,0.05);break;
  }
 }

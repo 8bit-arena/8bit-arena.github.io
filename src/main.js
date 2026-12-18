@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.8.6';
+const VERSION='0.9';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -42,7 +42,7 @@ function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=Math.
 addEventListener('resize',fit);fit();
 
 // ---------- 화면 전환 ----------
-function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id)}
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);bgmUpdate(id!=='game')} // 게임 화면 말고는 로비 음악
 function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||2500)}
 const myName=()=>($('name').value.trim()||'플레이어').slice(0,10);
 $('name').value=localStorage.getItem('pxName')||'';
@@ -364,7 +364,7 @@ function renderLobby(){
 // 준비: 모두 준비하면 방장이 자동으로 시작
 $('lobbyStart').onclick=()=>{
  const me=NET.players.find(p=>p.id===meId);if(!me)return;
- const v=!me.ready;sfx('ui');
+ const v=!me.ready;sfx(v?'ready':'ui');
  if(mode==='host'){me.ready=v;NET.broadcastLobby();hostCheckReady()}
  else{me.ready=v;renderLobby();NET.toHost({t:'ready',v})}
 };
@@ -384,7 +384,7 @@ function hostCheckReady(){
 $('lobbyBack').onclick=()=>userLeave();
 $('copyCode').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(NET.code||'');toast('코드를 복사했어요')};
 $('help').onclick=()=>$('helpBox').classList.toggle('on');
-$('mute').onclick=()=>{MUTE=!MUTE;$('mute').textContent=MUTE?'🔇 소리 꺼짐':'🔊 소리 켜짐'};
+$('mute').onclick=()=>{MUTE=!MUTE;$('mute').textContent=MUTE?'🔇 소리 꺼짐':'🔊 소리 켜짐';bgmUpdate()};
 $('bKeys').onclick=openKeys;
 $('keysBack').onclick=()=>{rebinding=null;show('menu')};
 $('keysReset').onclick=()=>{KEYS[keyTab]=JSON.parse(JSON.stringify(DEFAULT_KEYS[keyTab]));saveKeys();renderKeys();toast('기본값으로 되돌렸어요')};

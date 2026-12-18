@@ -65,8 +65,9 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 .tbtn.at{width:86px;height:86px;right:70px;bottom:0;background:#ff6a4a}
 .tbtn.jp{width:70px;height:70px;right:0;bottom:70px;background:#4d8dff;color:#fff}
 .tbtn.em{width:46px;height:46px;right:12px;bottom:158px;background:#c070ff;color:#fff;font-size:13px}
-.tbtn.sk{width:64px;height:34px;right:166px;border-radius:9px;background:#9ae06a;font-size:10px;line-height:1.1;text-align:center;padding:0 2px}
+.tbtn.sk{width:60px;height:44px;border-radius:9px;background:#9ae06a;font-size:10px;line-height:1.1;text-align:center;padding:0 2px}
 body.noskill .tbtn.sk{display:none}
+body.touch:not(.noskill) .tbtn.at{display:none}
 body:not(.touch) .mob{display:none}
 .tbtn.sp{width:64px;height:64px;right:96px;bottom:104px;background:#ffd23c}
 body:not(.touch) #touch{display:none}
@@ -87,7 +88,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button class="alt" id="bHost">🌐 온라인 방 만들기</button></div>
  <div class="row"><input id="code" maxlength="6" placeholder="방 코드" style="width:120px;text-transform:uppercase"><button class="alt" id="bJoin">방 참가</button></div>
  <div class="row"><input id="room" maxlength="16" placeholder="고정방 이름 (예: 우리반)" style="width:170px"><button class="alt" id="bRoom">🏠 고정방 입장</button></div>
- <div class="row"><button class="gray" id="help">❓ 조작법 / 규칙</button><button class="gray" id="bKeys">⌨ 키 설정</button><button class="gray mob" id="bSkill">🎯 기술 버튼 켜짐</button><button class="gray" id="mute">🔊 소리 켜짐</button></div>
+ <div class="row"><button class="gray" id="help">❓ 조작법 / 규칙</button><button class="gray" id="bKeys">⌨ 키 설정</button><button class="gray mob" id="bSkill">🎮 모바일 조작: 단순</button><button class="gray" id="mute">🔊 소리 켜짐</button></div>
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
   화면 밖으로 날아가면 <b>-1점</b>, 날려보낸 사람은 <b>+1점</b>. 라운드(90초)가 끝났을 때 점수가 가장 높은 사람이 라운드 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
@@ -132,7 +133,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
 
 <div class="screen" id="game"><canvas id="c" width="800" height="450"></canvas><button class="gray" id="quit">나가기 (Esc)</button>
  <div id="touch"><div id="joyZone"><div id="joyBase"><div id="knob"></div></div><span class="hint">여기를 눌러 끌기</span></div>
-  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div><div class="tbtn em" data-bit="EM">춤</div><div class="tbtn sk" data-bit="A4" style="bottom:126px">4</div><div class="tbtn sk" data-bit="A3" style="bottom:86px">3</div><div class="tbtn sk" data-bit="A2" style="bottom:46px">2</div><div class="tbtn sk" data-bit="A1" style="bottom:6px">1</div></div></div>
+  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div><div class="tbtn em" data-bit="EM">춤</div><div class="tbtn sk" data-bit="A4" style="right:136px;bottom:52px">4</div><div class="tbtn sk" data-bit="A3" style="right:72px;bottom:52px">3</div><div class="tbtn sk" data-bit="A2" style="right:136px;bottom:4px">2</div><div class="tbtn sk" data-bit="A1" style="right:72px;bottom:4px">1</div></div></div>
  <div id="rotate">📱 화면을 가로로 돌려주세요</div>
 </div>
 
@@ -142,7 +143,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.8.6</div>
+<div class="ver">v0.9</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -198,7 +199,7 @@ const CHARS={
   moves:{
    1:{name:'잽',len:14,tip:'fh',
       kf:[K(0),K(2,{fa1:60,fa2:80,lean:10}),K(3,{fa1:90,fa2:90,lean:18,ba1:5,ba2:150}),K(6,{fa1:90,fa2:90,lean:18,ba1:5,ba2:150}),K(14)],
-      hits:[HB(3,5,8,-38,34,12,5,3.8,3.5,30)],fx:(F,f)=>{if(f===2&&F.gr)F.vx=3.5*F.face}},
+      hits:[HB(3,6,8,-42,48,18,5,3.8,3.5,30)],fx:(F,f)=>{if(f===2&&F.gr)F.vx=4.5*F.face}},
    // 텍사스 수플렉스: 바로 앞 상대를 붙잡아 머리 위로 들어 올린 뒤 등 뒤로 메다꽂음. 놓치면 빈틈
    2:{name:'텍사스 수플렉스',len:44,tip:'fh',
       kf:[K(0),K(4,{lean:22,fa1:85,fa2:90,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(9,{lean:22,fa1:85,fa2:90,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(15,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:25,fl2:-5,bl1:-20,bl2:-25}),K(22,{lean:-60,head:-30,fa1:215,fa2:220,ba1:210,ba2:220,fl1:35,fl2:-40,bl1:-5,bl2:-50}),K(30,{lean:-60,head:-30,fa1:215,fa2:220,ba1:210,ba2:220,fl1:35,fl2:-40,bl1:-5,bl2:-50}),K(44)],
@@ -245,7 +246,7 @@ const CHARS={
    // 앞차기: 무릎을 들었다가 배 높이로 곧게 밀어 차며 반 발짝 전진 (낮고 짧고 빠름)
    1:{name:'앞차기',len:15,tip:'ff',
       kf:[K(0),K(2,{fl1:85,fl2:-25,lean:2,fa1:50,fa2:140,ba1:30,ba2:130}),K(4,{fl1:80,fl2:82,lean:-10,bl1:-25,bl2:-15,fa1:45,fa2:135,ba1:25,ba2:125}),K(7,{fl1:80,fl2:82,lean:-10,bl1:-25,bl2:-15,fa1:45,fa2:135,ba1:25,ba2:125}),K(10,{fl1:85,fl2:-20}),K(15)],
-      hits:[HB(4,6,6,-30,36,16,5,4,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=3.5*F.face}},
+      hits:[HB(4,7,6,-34,50,20,5,4,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=3.5*F.face}},
    // 나래차기: 살짝 떠올라 공중에 머문 채 양발을 번갈아 앞으로 3번 차고, 마지막 발로 날려 보냄 (착지 전 1번)
    2:{name:'나래차기',len:38,tip:'ff',up:1,
       kf:[K(0),K(3,{lean:-5,fl1:40,fl2:-60,bl1:-10,bl2:-40,fa1:40,fa2:100,ba1:-30,ba2:60}),
@@ -290,7 +291,7 @@ const CHARS={
    // 곰 훅: 어깨를 크게 뒤로 젖혔다가 옆으로 후려치는 묵직한 훅
    1:{name:'곰 훅',len:34,tip:'fh',
       kf:[K(0),K(8,{lean:-12,fa1:-70,fa2:-20,ba1:60,ba2:100,fl1:30,bl1:-30}),K(11,{lean:28,fa1:95,fa2:88,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-35,bl2:-30}),K(17,{lean:28,fa1:95,fa2:88,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-35,bl2:-30}),K(34)],
-      hits:[HB(11,14,6,-46,40,26,12,6.5,9,32)],fx:(F,f,G)=>{if(f===10&&F.gr)F.vx=2.5*F.face;if(f===11)G.events.push({e:'shake',p:2})}},
+      hits:[HB(11,14,6,-48,54,30,12,6.5,9,32)],fx:(F,f,G)=>{if(f===10&&F.gr)F.vx=2.5*F.face;if(f===11)G.events.push({e:'shake',p:2})}},
    // 대지 밟기: 한 발을 높이 들었다가 땅을 쾅 밟아 양옆 땅 위의 상대를 띄움 (공중 상대는 안 맞음)
    2:{name:'대지 밟기',len:42,tip:'ff',
       kf:[K(0),K(10,{lean:-12,fl1:115,fl2:20,bl1:-10,bl2:-5,fa1:150,fa2:170,ba1:140,ba2:160}),K(14,{lean:18,fl1:25,fl2:-5,bl1:-30,bl2:-40,fa1:60,fa2:30,ba1:40,ba2:20}),K(22,{lean:18,fl1:25,fl2:-5,bl1:-30,bl2:-40,fa1:60,fa2:30,ba1:40,ba2:20}),K(42)],
@@ -367,9 +368,83 @@ const CHARS={
       whiff:{at:14,lag:62},
       hits:[HB(6,12,0,-44,46,36,4,4,0,30,{g:1,lock:[24,-4]}),HB(14,60,-10,-56,60,60,1.5,3,0,70,{g:2,re:6,lock:[24,-4]}),HB(66,69,-10,-56,60,60,14,9,13,40,{g:3})],
       fx:(F,f,G)=>{if(f===6)F.vx=10*F.face;if(f>12&&f<66){F.vx=0;if(!F.gr)F.vy=-0.5}if(f===66)G.events.push({e:'txt',x:F.x,y:F.y-58,s:'칭!',c:'#ffb0d0'})}}
+  }},
+ rodrigo:{cheer:'바모스!',
+  name:'로드리고',from:'스페인',desc:'무패의 종합격투기 챔피언. 붙잡히면 끝이다. 잡고, 메치고, 내리꽂는 잡기의 달인.',
+  jump:9.2,jumps:2,hurt:{w:28,h:46},
+  bars:{hp:8,atk:8,def:7,spd:5},
+  body:{thigh:9,shin:8,torso:17,uarm:10,farm:9,headR:6,limbW:7,legW:7,torsoW:17},
+  col:{skin:'#d89a6a',top:'#d89a6a',topAcc:'#f0c030',armU:'#d89a6a',armL:'#d89a6a',legU:'#c81e28',legL:'#d89a6a',hand:'#1a1a1a',foot:'#c88a5a',hair:'#1a1010',main:'#e8a020'},
+  moves:{
+   // 클린치 니킥: 상대 목을 붙잡고 무릎 두 번, 그리고 밀쳐냄 (놓치면 짧은 빈틈)
+   1:{name:'클린치 니킥',len:40,tip:'fk',
+      kf:[K(0),K(4,{lean:15,fa1:95,fa2:130,ba1:85,ba2:125,fl1:20,bl1:-20}),K(10,{lean:20,fa1:100,fa2:150,ba1:90,ba2:145,fl1:110,fl2:-20,bl1:-20,bl2:-10}),K(14,{lean:20,fa1:100,fa2:150,ba1:90,ba2:145,fl1:20,fl2:-10,bl1:-20,bl2:-10}),K(18,{lean:20,fa1:100,fa2:150,ba1:90,ba2:145,fl1:115,fl2:-20,bl1:-20,bl2:-10}),K(24,{lean:5,fa1:95,fa2:95,ba1:90,ba2:90,fl1:40,fl2:-10,bl1:-30,bl2:-30}),K(40)],
+      whiff:{at:8,lag:14},
+      hits:[HB(4,7,4,-44,36,38,2,0,0,0,{lock:[16,-2]})],
+      fx:(F,f,G)=>{
+        if(f===3&&F.gr)F.vx=3*F.face;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if(f===10||f===18)applyHit(G,F,T,{dmg:4,kb:0,kbg:0,ang:0,lock:[16,-2]},F.face,T.x,T.y-22);
+        if(f===24){T.lock=null;applyHit(G,F,T,{dmg:5,kb:5.5,kbg:8,ang:28},F.face,T.x,T.y-24)}
+      }},
+   // 테이크다운 태클: 낮게 파고들어 다리를 붙잡고 그대로 밀고 가서 바닥에 메침 (상대가 튀어 오름)
+   2:{name:'테이크다운',len:50,tip:'sh',
+      kf:[K(0),K(4,{lean:60,head:20,fa1:70,fa2:40,ba1:60,ba2:30,fl1:70,fl2:-40,bl1:-60,bl2:-80}),K(14,{lean:60,head:20,fa1:70,fa2:40,ba1:60,ba2:30,fl1:70,fl2:-40,bl1:-60,bl2:-80}),K(24,{lean:55,head:15,fa1:120,fa2:100,ba1:110,ba2:100,fl1:60,fl2:-30,bl1:-60,bl2:-70}),K(28,{lean:70,head:20,fa1:20,fa2:10,ba1:10,ba2:0,fl1:80,fl2:-60,bl1:-50,bl2:-90}),K(36,{lean:70,head:20,fa1:20,fa2:10,ba1:10,ba2:0,fl1:80,fl2:-60,bl1:-50,bl2:-90}),K(50)],
+      whiff:{at:15,lag:20},
+      hits:[HB(5,14,2,-30,30,30,2,0,0,0,{lock:[20,-4]})],
+      fx:(F,f,G)=>{
+        if(f===4&&F.gr)F.vx=9*F.face;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);
+        if(!T){if(f>4&&f<15)F.vx*=0.95;return}
+        if(f<27){F.vx=2.5*F.face;T.lock.dy=-4-Math.max(0,f-18)*3}
+        if(f===27){T.lock=null;T.x=F.x+F.face*20;T.y=F.y;F.vx=0;
+          applyHit(G,F,T,{dmg:12,kb:6,kbg:9,ang:78},F.face,T.x,F.y-6);
+          G.events.push({e:'shake',p:7});G.events.push({e:'land',x:T.x,y:F.y,p:3})}
+      }},
+   // 자이언트 스윙: 상대를 붙잡아 빙글빙글 두 바퀴 돌린 뒤 앞으로 멀리 던져버림
+   3:{name:'자이언트 스윙',len:52,tip:'fh',
+      kf:[K(0),K(4,{lean:15,fa1:95,fa2:110,ba1:85,ba2:100,fl1:35,fl2:-10,bl1:-25,bl2:-30}),K(9,{lean:15,fa1:95,fa2:110,ba1:85,ba2:100,fl1:35,fl2:-10,bl1:-25,bl2:-30}),K(12,{lean:-25,fa1:100,fa2:100,ba1:95,ba2:95,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(32,{lean:-25,fa1:100,fa2:100,ba1:95,ba2:95,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(36,{lean:20,fa1:110,fa2:100,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-50}),K(52)],
+      whiff:{at:9,lag:20},
+      hits:[HB(5,8,4,-44,34,38,2,0,0,0,{lock:[20,-14]})],
+      fx:(F,f,G)=>{
+        if(f===3&&F.gr)F.vx=3*F.face;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if(f>=10&&f<34){const a=(f-10)/24*Math.PI*4;T.lock.dx=Math.cos(a)*24;T.lock.dy=-18-Math.sin(a)*4;if(f%6===0)G.events.push({e:'djump',x:F.x,y:F.y})}
+        if(f===34){T.lock=null;T.x=F.x+F.face*22;applyHit(G,F,T,{dmg:13,kb:9,kbg:13,ang:24},F.face,T.x,T.y-20);
+          G.events.push({e:'txt',x:F.x,y:F.y-62,s:'날아가라!',c:'#e8a020'})}
+      }},
+   // 플라잉 니: 도움닫기 없이 솟구치며 무릎으로 올려침 (복귀기, 착지 전 1번)
+   4:{name:'플라잉 니',len:40,tip:'fk',up:1,
+      kf:[K(0),K(3,{lean:25,fl1:60,fl2:-50,bl1:-30,bl2:-60,fa1:-40,fa2:-20,ba1:-30,ba2:-10}),K(6,{lean:-10,head:-10,fl1:140,fl2:-40,bl1:-20,bl2:-30,fa1:-60,fa2:-30,ba1:150,ba2:160}),K(16,{lean:-10,head:-10,fl1:140,fl2:-40,bl1:-20,bl2:-30,fa1:-60,fa2:-30,ba1:150,ba2:160}),K(40,{fl1:30,fl2:-20})],
+      hits:[HB(4,12,0,-54,34,40,11,7,10,75)],
+      fx:(F,f)=>{if(f===4){F.vy=-9.5;F.vx=2.8*F.face;F.gr=false}}},
+   // 타이틀 매치: 달려들어 붙잡으면 뒤로 한 번, 앞으로 한 번 메친 뒤 높이 뛰어올라 챔피언 파워밤으로 마무리
+   sp:{name:'타이틀 매치',len:110,tip:'fh',inv:[16,96],
+      kf:[K(0),K(4,{lean:40,head:10,fa1:90,fa2:100,ba1:80,ba2:95,fl1:60,fl2:-30,bl1:-50,bl2:-70}),K(14,{lean:40,head:10,fa1:90,fa2:100,ba1:80,ba2:95,fl1:60,fl2:-30,bl1:-50,bl2:-70}),K(20,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(30,{lean:-50,head:-20,fa1:220,fa2:220,ba1:215,ba2:220,fl1:40,fl2:-30,bl1:-10,bl2:-40}),K(36,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(44,{lean:40,fa1:80,fa2:40,ba1:70,ba2:30,fl1:60,fl2:-40,bl1:-40,bl2:-60}),K(50,{lean:-5,fa1:170,fa2:178,ba1:165,ba2:178,fl1:40,fl2:-50,bl1:-20,bl2:-60}),K(94,{lean:-5,fa1:170,fa2:178,ba1:165,ba2:178,fl1:40,fl2:-50,bl1:-20,bl2:-60}),K(98,{lean:50,head:15,fa1:60,fa2:10,ba1:50,ba2:10,fl1:80,fl2:-60,bl1:-40,bl2:-90}),K(110)],
+      whiff:{at:16,lag:62},
+      hits:[HB(4,14,4,-44,34,38,3,0,0,0,{g:1,lock:[18,-4]})],
+      fx:(F,f,G)=>{
+        if(f===4)F.vx=8*F.face;
+        if(f===1)F.gf=0;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);
+        if(!T){if(f>4&&f<16)F.vx*=0.92;return}
+        if(!F.gf){F.gf=f;F.mf=16;f=16}
+        F.vx*=0.6;
+        const L=T.lock;
+        if(f<30){const t=(f-16)/14;L.dx=18*Math.cos(Math.PI*t);L.dy=-4-46*Math.sin(Math.PI*t)}
+        if(f===30){applyHit(G,F,T,{dmg:7,kb:0,kbg:0,ang:0,lock:[-18,-2]},F.face,F.x-F.face*18,F.y-6);G.events.push({e:'shake',p:6});G.events.push({e:'land',x:F.x-F.face*18,y:F.y,p:2})}
+        if(f>30&&f<44){const t=(f-30)/14;T.lock.dx=-18*Math.cos(Math.PI*t);T.lock.dy=-4-46*Math.sin(Math.PI*t)}
+        if(f===44){applyHit(G,F,T,{dmg:7,kb:0,kbg:0,ang:0,lock:[18,-2]},F.face,F.x+F.face*18,F.y-6);G.events.push({e:'shake',p:6});G.events.push({e:'land',x:F.x+F.face*18,y:F.y,p:2})}
+        if(f>=46&&f<94){T.lock.dx=4;T.lock.dy=-58}
+        if(f===50){F.vy=-12;F.gr=false;G.events.push({e:'txt',x:F.x,y:F.y-70,s:'챔피언!',c:'#e8a020'})}
+        if(f>56&&f<94&&!F.gr)F.vy=Math.max(F.vy,4);
+        if((f>56&&F.gr)||f===93){T.lock=null;T.x=F.x+F.face*14;T.y=F.y;F.mf=Math.max(F.mf,95);
+          applyHit(G,F,T,{dmg:20,kb:10,kbg:14,ang:62},F.face,T.x,F.y-10);
+          G.events.push({e:'shake',p:12});G.events.push({e:'wave',x:F.x,y:F.y,r:90,c:'#ffd070'})}
+      }}
   }}
 };
-const CHAR_IDS=['andrew','harin','benito','sergei','kimura'];
+const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo'];
 // 스탯은 포인트(1~10칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
 const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
@@ -427,7 +502,7 @@ const hurtRect=F=>{const h=CHAR(F).hurt;return {x:F.x-h.w/2,y:F.y-h.h,w:h.w,h:h.
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb.y,w:hb.w,h:hb.h}}
 
-function applyHit(G,A,T,hb,dirX,hx,hy){
+function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const CA=CHAR(A),CT=CHAR(T);
  let dmg=hb.dmg*CA.atk/CT.def;
  // 버팀(세르게이 돌진 등): 맞으면 끊기지만 피해가 절반
@@ -448,6 +523,8 @@ function applyHit(G,A,T,hb,dirX,hx,hy){
  T.st='hit';T.mv=null;T.mf=0;T.an=0;
  // 기절 시간: 체력이 줄수록 서서히 늘지만 최대 40프레임(0.67초)까지만
  T.stun=Math.max(8,Math.min(40,Math.round(6+kb*1.3+pct*0.12)));
+ // 이득 프레임: 직접 때린 기술이 맞으면 때린 쪽의 남은 후딜(맞히면 절반)보다 맞은 쪽이 더 오래 묶임
+ if(melee&&A.st==='move'&&!hb.lock){const M=CA.moves[A.mv];if(M&&!M.hits.some(h=>h.lock)){const la=M.hits.reduce((a,h)=>Math.max(a,h.f1),0),rem=Math.max(0,la-A.mf)+Math.max(0,M.len-Math.max(A.mf,la))*0.5;T.stun=Math.max(T.stun,Math.min(50,Math.ceil(rem)+8))}}
  T.jumps=Math.max(T.jumps,1);T.airUp=0; // 맞으면 공중 점프 1회와 복귀기를 돌려줌
  // 연타 필살기: 첫 타가 맞으면 상대를 붙잡아 마무리까지 확정
  if(hb.lock){T.lock={by:A.id,mv:A.mv,dx:hb.lock[0],dy:hb.lock[1]};T.vx=T.vy=0;T.stun=999;T.tum=0}
@@ -468,7 +545,7 @@ function checkHits(G,A,src,rect,hb,dirX,key){
   if(last!==undefined&&(!hb.re||G.frame-last<hb.re))continue;
   src.hitMap[k]=G.frame;
   const hx=(Math.max(rect.x,hr.x)+Math.min(rect.x+rect.w,hr.x+hr.w))/2,hy=(Math.max(rect.y,hr.y)+Math.min(rect.y+rect.h,hr.y+hr.h))/2;
-  applyHit(G,A,T,hb,dirX,hx,hy);
+  applyHit(G,A,T,hb,dirX,hx,hy,src===A);
  }
 }
 function startMove(G,F,id){
@@ -476,6 +553,7 @@ function startMove(G,F,id){
  if(M.up){const b=1<<id;if(F.airUp&b)return;if(!F.gr)F.airUp|=b} // 공중에서 착지 전 1번만
  if(id==='sp'){F.gauge=0;G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
  F.st='move';F.mv=id;F.mf=0;F.hitMap={};F.an=0;
+ if(id!=='sp')G.events.push({e:'atk',id:F.id});
 }
 function landCheck(F,prevY){
  if(F.vy<0)return false;
@@ -565,6 +643,9 @@ function stepFighter(G,F,inp){
  }else if(F.st==='move'){
   const M=C.moves[F.mv];F.mf++;
   if(M.inv&&F.mf>=M.inv[0]&&F.mf<=M.inv[1])F.inv=Math.max(F.inv,1);
+  // 기술이 맞았으면 마지막 공격 판정 뒤 후딜이 2배 빨리 끝남 (잡기/연타 고정 기술 제외)
+  if(M._la===undefined){M._la=M.hits.reduce((a,h)=>Math.max(a,h.f1),0);M._lk=M.hits.some(h=>h.lock)}
+  if(!M._lk&&M.hits.length&&F.mf>M._la+1&&F.mf<M.len-1&&Object.keys(F.hitMap).length)F.mf++;
   if(M.fx)M.fx(F,F.mf,G);
   if(!F.gr&&act)F.vx+=dir*0.15;
   physics(G,F,GRAV,0);
@@ -683,7 +764,18 @@ function viewOf(G){ // 로컬/방장도 같은 모양으로 그림
 // ---- audio.js ----
 // ===== 효과음 (WebAudio로 즉석 합성) =====
 let AC=null,MUTE=false;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();loadSounds()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+// 녹음된 효과음 (sounds 폴더). 못 불러오면 합성음으로 대신함
+const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill'};
+function loadSounds(){if(!AC||loadSounds.done)return;loadSounds.done=1;
+ for(const k in SND_FILES)fetch('sounds/'+SND_FILES[k]+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SND[k]=buf}).catch(()=>{})}
+function playS(k,vol){const a=ac();if(!a)return true;if(MUTE)return true;if(!SND[k])return false;
+ const s=a.createBufferSource(),g=a.createGain();s.buffer=SND[k];g.gain.value=vol||1;s.connect(g);g.connect(a.destination);s.start();return true}
+// 로비/대기실 배경 음악 (반복)
+const BGM=typeof Audio!=='undefined'?new Audio('sounds/lobby_bgm.mp3'):null;if(BGM){BGM.loop=true;BGM.volume=0.4;BGM.preload='auto'}
+let bgmWant=false;
+function bgmUpdate(want){if(want!==undefined)bgmWant=want;if(!BGM)return;if(bgmWant&&!MUTE){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}else BGM.pause()}
+if(typeof window!=='undefined'){const kick=()=>bgmUpdate();addEventListener('pointerdown',kick);addEventListener('keydown',kick);addEventListener('touchstart',kick)}
 function tone(type,f0,f1,dur,vol,delay){
  const a=ac();if(!a||MUTE)return;const t=a.currentTime+(delay||0);
  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
@@ -700,11 +792,13 @@ function sfx(k,p){
  const now=performance.now();
  switch(k){
   case 'hit':if(now-lastHit<30)return;lastHit=now;noise(0.08+p*0.01,0.25+Math.min(0.3,p*0.02),1200+p*200);tone('square',180+p*10,50,0.08+p*0.008,0.12);break;
-  case 'ko':noise(0.5,0.4,2500);tone('sawtooth',400,40,0.6,0.15);break;
+  case 'ko':if(!playS('ko',0.9)){noise(0.5,0.4,2500);tone('sawtooth',400,40,0.6,0.15)}break;
   case 'jump':tone('square',260,520,0.08,0.05);break;
   case 'boing':tone('triangle',500,120,0.25,0.15);tone('square',90,60,0.2,0.08);break;
-  case 'sp':tone('sawtooth',200,900,0.35,0.1);tone('square',300,1200,0.35,0.06,0.05);break;
-  case 'fight':tone('square',523,523,0.1,0.08);tone('square',784,784,0.18,0.08,0.1);break;
+  case 'sp':if(playS('sp'))break;tone('sawtooth',200,900,0.35,0.1);tone('square',300,1200,0.35,0.06,0.05);break;
+  case 'fight':if(playS('fight'))break;tone('square',523,523,0.1,0.08);tone('square',784,784,0.18,0.08,0.1);break;
+  case 'attack':if(now-(sfx.la||0)<40)return;sfx.la=now;if(!playS('attack',0.6))noise(0.05,0.12,3000);break;
+  case 'ready':if(!playS('ready'))tone('square',523,1046,0.15,0.08);break;
   case 'ui':tone('square',660,880,0.05,0.05);break;
  }
 }
@@ -766,6 +860,11 @@ function emotePose(ch,a){
   const beat=Math.floor(a/30)%2;
   if(beat&&a%30<8)return P({lean:8,fa1:95,fa2:110,ba1:95,ba2:70,fl1:16,fl2:-4,bl1:-16,bl2:-10});
   return P({lean:s*6,head:s*-8,fa1:140+s*30,fa2:170+s*30,ba1:140-s*30,ba2:170-s*30,fl1:16+s*15,fl2:-6,bl1:-16+s*15,bl2:-10});
+ }
+ if(ch==='rodrigo'){ // 플라멩코: 두 팔을 머리 위로 둥글게, 뒤꿈치로 바닥을 번갈아 구르고 박자마다 박수
+  const beat=Math.floor(a/16)%4;
+  if(beat===3)return P({lean:-8,head:-10,fa1:120,fa2:200,ba1:120,ba2:200,fl1:30,fl2:-10,bl1:-20,bl2:-10});
+  return P({lean:-10+s*4,head:-12,fa1:165+s*10,fa2:230,ba1:150-s*10,ba2:220,fl1:q>0?45:10,fl2:q>0?-40:-5,bl1:q>0?-10:-35,bl2:q>0?-5:-45});
  }
  return P({fa1:160+s*20,fa2:170,ba1:160-s*20,ba2:170});
 }
@@ -856,6 +955,12 @@ function drawFighter(ctx,F,opt){
   seg(ctx,W.neck.x-dir*2,W.neck.y+1,W.neck.x+dir*3,W.neck.y+7,2,flash?'#fff':'#c8c0a8');
   seg(ctx,bx-dir*16,by+9,bx+dir*10,by-4,4,OL);seg(ctx,bx-dir*16,by+9,bx+dir*10,by-4,2,flash?'#fff':'#3a1a2a');
   if(!(F.st==='move'&&CHARS[F.ch].moves[F.mv]&&CHARS[F.ch].moves[F.mv].prop==='katana')){seg(ctx,bx+dir*10,by-4,bx+dir*15,by-6,4,OL);seg(ctx,bx+dir*10,by-4,bx+dir*15,by-6,2,flash?'#fff':'#d8c070')}
+ }else if(F.ch==='rodrigo'){ // 맨몸 + 가슴 근육선 + 챔피언 벨트
+  const t1=0.62,x1=W.hip.x+(W.neck.x-W.hip.x)*t1,y1=W.hip.y+(W.neck.y-W.hip.y)*t1;
+  seg(ctx,x1-dir*6,y1,x1+dir*6,y1+1,1,flash?'#fff':'#a86a40');seg(ctx,x1+dir*0,y1-4,x1+dir*0,y1+2,1,flash?'#fff':'#a86a40');
+  const bx=W.hip.x+(W.neck.x-W.hip.x)*0.1,by=W.hip.y+(W.neck.y-W.hip.y)*0.1;
+  seg(ctx,bx-dir*9,by,bx+dir*9,by,6,OL);seg(ctx,bx-dir*8,by,bx+dir*8,by,4,flash?'#fff':'#d8a020');
+  disc(ctx,bx+dir*2,by,4,OL);disc(ctx,bx+dir*2,by,3,flash?'#fff':'#fff0a0');rect(ctx,bx+dir*2-1,by-1,2,2,flash?'#fff':'#c81e28');
  }else if(F.ch==='harin'){
   const bx=W.hip.x+(W.neck.x-W.hip.x)*0.22,by=W.hip.y+(W.neck.y-W.hip.y)*0.22;
   seg(ctx,bx-dir*4,by,bx+dir*4,by,2,flash?'#fff':'#111');seg(ctx,bx+dir*2,by,bx+dir*4,by+5,2,flash?'#fff':'#111');
@@ -881,6 +986,8 @@ function drawFighter(ctx,F,opt){
  }else if(F.ch==='kimura'){ // 상투 + 머리띠
   px(-5,-hr-1,10,3,c.hair);px(-6,-hr+1,4,6,c.hair);px(-3,-hr-4,4,3,c.hair);px(-8,-hr-3,4,2,c.hair);
   px(-6,-hr+1,12,2,'#e8e2d0');px(-9,-hr+2,4,1,'#e8e2d0');px(1,-2,4,1,'#151515');px(2,-1,2,2,'#111');px(3,3,2,1,'#a06a50');
+ }else if(F.ch==='rodrigo'){ // 짧은 스포츠머리 + 굵은 눈썹 + 콧수염
+  px(-6,-hr-1,12,3,c.hair);px(-6,-hr+1,3,4,c.hair);px(0,-3,6,2,c.hair);px(2,-1,2,2,'#111');px(1,2,7,2,c.hair);px(6,0,2,2,'#c07a50');px(-3,1,2,3,'#a86a40');
  }else if(F.ch==='harin'){
   px(-5,-hr-1,10,4,c.hair);px(-6,-hr+1,4,6,c.hair);px(2,-hr+1,4,2,c.hair);px(-7,-3,2,2,'#e8508a');px(2,-1,2,2,'#111');px(3,3,1,1,'#c0606a');
  }
@@ -1022,6 +1129,7 @@ function onEvent(ev,view){
   case 'shake':FX.shake=Math.max(FX.shake,ev.p);break;
   case 'sp':{const f=F(ev.id);FX.spFlash={id:ev.id,t:40,ch:f?f.ch:'andrew'};FX.flash=4;sfx('sp');break}
   case 'fight':sfx('fight');break;
+  case 'atk':sfx('attack');break;
   case 'roundEnd':sfx('ko');break;
   case 'wave':FX.parts.push({x:ev.x,y:ev.y,wave:1,r:ev.r,c:ev.c,life:24,ml:24});FX.flash=Math.max(FX.flash,2);burst(ev.x,ev.y-4,14,['#e8d8c8',ev.c,'#ffffff'],4,20,3,0.12);sfx('hit',10);break;
  }
@@ -1302,12 +1410,13 @@ function touchMask(){
  return m;
 }
 // 모바일 기술 단축 버튼 (메뉴에서 켜기/끄기)
-let skillBtns=localStorage.getItem('pxSkillBtn')!=='0';
-function applySkillBtns(){document.body.classList.toggle('noskill',!skillBtns);const b=$('bSkill');if(b)b.textContent='🎯 기술 버튼 '+(skillBtns?'켜짐':'꺼짐')}
+// 모바일 조작 방식: 단순(공격 버튼 1개 + 방향) 또는 기술 버튼(기술 1~4 버튼, 공격 버튼 대신)
+let skillBtns=localStorage.getItem('pxMobMode')==='skill';
+function applySkillBtns(){document.body.classList.toggle('noskill',!skillBtns);const b=$('bSkill');if(b)b.textContent=skillBtns?'🎮 모바일 조작: 기술 버튼 4개':'🎮 모바일 조작: 단순 (공격+방향)'}
 function setSkillLabels(ch){const C=CHARS[ch];if(!C)return;for(const b of document.querySelectorAll('.tbtn.sk')){const id=+b.dataset.bit.slice(1);b.textContent=id+'. '+C.moves[id].name}}
 function setupTouch(){
  const T=$('touch');if(!isTouch){T.style.display='none';return}
- applySkillBtns();$('bSkill').onclick=()=>{skillBtns=!skillBtns;localStorage.setItem('pxSkillBtn',skillBtns?'1':'0');applySkillBtns();sfx('ui')};
+ applySkillBtns();$('bSkill').onclick=()=>{skillBtns=!skillBtns;localStorage.setItem('pxMobMode',skillBtns?'skill':'simple');toast(skillBtns?'기술 버튼 4개로 조작해요 (공격 버튼 대신)':'공격 버튼 하나 + 방향으로 조작해요',2500);applySkillBtns();sfx('ui')};
  const knob=$('knob'),base=$('joyBase');
  const zone=$('joyZone');
  const upd=()=>{const j=touch.joy;if(!j){base.style.display='none';return}
@@ -1328,7 +1437,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.8.6';
+const VERSION='0.9';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -1371,7 +1480,7 @@ function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=Math.
 addEventListener('resize',fit);fit();
 
 // ---------- 화면 전환 ----------
-function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id)}
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);bgmUpdate(id!=='game')} // 게임 화면 말고는 로비 음악
 function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||2500)}
 const myName=()=>($('name').value.trim()||'플레이어').slice(0,10);
 $('name').value=localStorage.getItem('pxName')||'';
@@ -1693,7 +1802,7 @@ function renderLobby(){
 // 준비: 모두 준비하면 방장이 자동으로 시작
 $('lobbyStart').onclick=()=>{
  const me=NET.players.find(p=>p.id===meId);if(!me)return;
- const v=!me.ready;sfx('ui');
+ const v=!me.ready;sfx(v?'ready':'ui');
  if(mode==='host'){me.ready=v;NET.broadcastLobby();hostCheckReady()}
  else{me.ready=v;renderLobby();NET.toHost({t:'ready',v})}
 };
@@ -1713,7 +1822,7 @@ function hostCheckReady(){
 $('lobbyBack').onclick=()=>userLeave();
 $('copyCode').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(NET.code||'');toast('코드를 복사했어요')};
 $('help').onclick=()=>$('helpBox').classList.toggle('on');
-$('mute').onclick=()=>{MUTE=!MUTE;$('mute').textContent=MUTE?'🔇 소리 꺼짐':'🔊 소리 켜짐'};
+$('mute').onclick=()=>{MUTE=!MUTE;$('mute').textContent=MUTE?'🔇 소리 꺼짐':'🔊 소리 켜짐';bgmUpdate()};
 $('bKeys').onclick=openKeys;
 $('keysBack').onclick=()=>{rebinding=null;show('menu')};
 $('keysReset').onclick=()=>{KEYS[keyTab]=JSON.parse(JSON.stringify(DEFAULT_KEYS[keyTab]));saveKeys();renderKeys();toast('기본값으로 되돌렸어요')};

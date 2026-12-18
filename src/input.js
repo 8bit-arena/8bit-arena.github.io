@@ -81,12 +81,13 @@ function touchMask(){
  return m;
 }
 // 모바일 기술 단축 버튼 (메뉴에서 켜기/끄기)
-let skillBtns=localStorage.getItem('pxSkillBtn')!=='0';
-function applySkillBtns(){document.body.classList.toggle('noskill',!skillBtns);const b=$('bSkill');if(b)b.textContent='🎯 기술 버튼 '+(skillBtns?'켜짐':'꺼짐')}
+// 모바일 조작 방식: 단순(공격 버튼 1개 + 방향) 또는 기술 버튼(기술 1~4 버튼, 공격 버튼 대신)
+let skillBtns=localStorage.getItem('pxMobMode')==='skill';
+function applySkillBtns(){document.body.classList.toggle('noskill',!skillBtns);const b=$('bSkill');if(b)b.textContent=skillBtns?'🎮 모바일 조작: 기술 버튼 4개':'🎮 모바일 조작: 단순 (공격+방향)'}
 function setSkillLabels(ch){const C=CHARS[ch];if(!C)return;for(const b of document.querySelectorAll('.tbtn.sk')){const id=+b.dataset.bit.slice(1);b.textContent=id+'. '+C.moves[id].name}}
 function setupTouch(){
  const T=$('touch');if(!isTouch){T.style.display='none';return}
- applySkillBtns();$('bSkill').onclick=()=>{skillBtns=!skillBtns;localStorage.setItem('pxSkillBtn',skillBtns?'1':'0');applySkillBtns();sfx('ui')};
+ applySkillBtns();$('bSkill').onclick=()=>{skillBtns=!skillBtns;localStorage.setItem('pxMobMode',skillBtns?'skill':'simple');toast(skillBtns?'기술 버튼 4개로 조작해요 (공격 버튼 대신)':'공격 버튼 하나 + 방향으로 조작해요',2500);applySkillBtns();sfx('ui')};
  const knob=$('knob'),base=$('joyBase');
  const zone=$('joyZone');
  const upd=()=>{const j=touch.joy;if(!j){base.style.display='none';return}
