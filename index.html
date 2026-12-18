@@ -147,7 +147,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.9.4</div>
+<div class="ver">v0.9.5</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -349,11 +349,11 @@ const CHARS={
    1:{name:'발도 베기',len:24,tip:'blade',prop:'katana',
       kf:[K(0),K(3,{lean:20,fa1:-30,fa2:20,ba1:-20,ba2:40,fl1:40,fl2:-10,bl1:-30,bl2:-40}),K(5,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(10,{lean:15,fa1:92,fa2:90,ba1:-50,ba2:-30,fl1:55,fl2:-20,bl1:-40,bl2:-50}),K(24)],
       hits:[HB(4,7,6,-40,62,16,6,3.5,5,30)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=2*F.face}},
-   // 검기 날리기: 칼을 위에서 아래로 크게 내려 베어 초승달 모양 검기를 앞으로 날림 (한 명 맞히면 사라짐)
+   // 검기 날리기: 칼을 위에서 아래로 크게 내려 베어 초승달 모양 검기를 앞으로 날림 (칼 판정 없이 검기만 맞음, 한 명 맞히면 사라짐)
    2:{name:'검기 날리기',len:34,tip:'blade',prop:'katana',
       kf:[K(0),K(6,{lean:-10,fa1:170,fa2:175,ba1:150,ba2:170,fl1:30,fl2:-10,bl1:-25,bl2:-30}),K(9,{lean:30,fa1:70,fa2:60,ba1:60,ba2:50,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(16,{lean:30,fa1:70,fa2:60,ba1:60,ba2:50,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(34)],
-      hits:[HB(7,9,8,-50,40,46,5,4,6,50)],
-      fx:(F,f,G)=>{if(f===9)spawnProj(G,F,{k:'slash',dx:34,dy:-24,vx:7.5,vy:0,gr:0,life:34,r:12,dmg:7,kb:4.5,kbg:7,ang:45})}},
+      hits:[], // 칼 자체에는 판정 없음, 검기만 맞음
+      fx:(F,f,G)=>{if(f===9)spawnProj(G,F,{k:'slash',dx:18,dy:-24,vx:7.5,vy:0,gr:0,life:34,r:12,dmg:7,kb:4.5,kbg:7,ang:45})}},
    // 섬광 일섬: 눈 깜짝할 새 상대를 지나쳐 뒤로 빠지며 벰. 지나가는 동안 무적
    3:{name:'섬광 일섬',len:42,tip:'blade',prop:'katana',inv:[6,14],
       kf:[K(0),K(5,{lean:30,fa1:-20,fa2:10,ba1:-10,ba2:30,fl1:60,fl2:-30,bl1:-40,bl2:-60}),K(7,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(16,{lean:35,fa1:100,fa2:95,ba1:-60,ba2:-40,fl1:75,fl2:-10,bl1:-60,bl2:-80}),K(22,{lean:20,fa1:40,fa2:-30,ba1:-40,ba2:-20,fl1:50,fl2:-20,bl1:-40,bl2:-40}),K(42)],
@@ -1461,7 +1461,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.9.4';
+const VERSION='0.9.5';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
