@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.2';
+const VERSION='1.2.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -17,7 +17,7 @@ function cpuInput(F){
  const foes=G.fighters.filter(o=>o!==F&&o.st!=='dead'&&!o.gone);
  const T=foes.sort((a,b)=>Math.abs(a.x-F.x)-Math.abs(b.x-F.x))[0];
  const m0=STAGE.main;
- if(F.x<m0.x0-5||F.x>m0.x1+5){ // 복귀
+ if(!overSolid(F.x)&&!(F.gr)){ // 복귀
   m|=F.x<(m0.x0+m0.x1)/2?IN.R:IN.L;
   if(F.vy>0&&me.t%12===0)p|=IN.J;
   if(F.vy>1&&F.y>m0.y-10&&CHARS[F.ch].moves[4].up&&F.ch!=='harin')p|=IN.A4;

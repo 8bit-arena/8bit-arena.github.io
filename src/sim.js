@@ -6,14 +6,34 @@ const STAGES=[
  {name:'노을 신전',th:0,main:{x0:150,x1:650,y:340,b:410},plats:[{x0:212,x1:342,y:262},{x0:458,x1:588,y:262},{x0:340,x1:460,y:186}],blast:{l:-110,r:910,t:-210,b:590}},
  {name:'얼음 호수',th:1,main:{x0:120,x1:680,y:350,b:405},plats:[{x0:190,x1:310,y:272},{x0:490,x1:610,y:272}],blast:{l:-110,r:910,t:-210,b:590}},
  {name:'벚꽃 성',th:2,main:{x0:215,x1:585,y:330,b:420},plats:[{x0:95,x1:205,y:262},{x0:595,x1:705,y:262},{x0:335,x1:465,y:200}],blast:{l:-110,r:910,t:-210,b:590}},
- {name:'사막 오아시스',th:3,main:{x0:170,x1:630,y:345,b:410},plats:[{x0:200,x1:320,y:275},{x0:345,x1:455,y:210},{x0:480,x1:600,y:275}],blast:{l:-110,r:910,t:-210,b:590}},
- {name:'네온 시티 옥상',th:4,main:{x0:140,x1:660,y:335,b:400},plats:[{x0:170,x1:270,y:255},{x0:530,x1:630,y:255},{x0:300,x1:500,y:185}],blast:{l:-110,r:910,t:-210,b:590}},
- {name:'노을 대신전',th:0,s:1.5,big:1,main:{x0:200,x1:1000,y:510,b:600},plats:[{x0:290,x1:470,y:410},{x0:730,x1:910,y:410},{x0:510,x1:690,y:320},{x0:80,x1:200,y:450},{x0:1000,x1:1120,y:450}],blast:{l:-165,r:1365,t:-315,b:885}},
- {name:'얼음 대빙하',th:1,s:1.5,big:1,main:{x0:170,x1:1030,y:525,b:605},plats:[{x0:240,x1:400,y:420},{x0:800,x1:960,y:420},{x0:450,x1:750,y:335},{x0:540,x1:660,y:245}],blast:{l:-165,r:1365,t:-315,b:885}},
- {name:'사막 대피라미드',th:3,s:1.5,big:1,main:{x0:230,x1:970,y:500,b:590},plats:[{x0:310,x1:520,y:415},{x0:680,x1:890,y:415},{x0:420,x1:780,y:330},{x0:530,x1:670,y:245}],blast:{l:-165,r:1365,t:-315,b:885}}
+ // 사막 오아시스: 발판 없는 넓은 맨땅
+ {name:'사막 오아시스',th:3,main:{x0:150,x1:650,y:345,b:410},plats:[],blast:{l:-110,r:910,t:-210,b:590}},
+ // 네온 시티 옥상: 같은 높이의 발판 2개가 서로 반대로 좌우 왕복 (mx=움직이는 폭, mp=왕복 프레임)
+ {name:'네온 시티 옥상',th:4,main:{x0:140,x1:660,y:335,b:400},plats:[{x0:175,x1:275,y:250,mx:75,mp:330},{x0:525,x1:625,y:250,mx:-75,mp:330}],blast:{l:-110,r:910,t:-210,b:590}},
+ // ---- 3~4인용 큰 맵 (1.5배). ex=추가 땅(벽 붙기 가능, 뚫고 못 지나감), rest=다른 땅 위에 얹힌 블록 ----
+ // 노을 대신전: 오른쪽으로 올라가는 신전 계단 + 양옆 떠 있는 유적 바위
+ {name:'노을 대신전',th:0,s:1.5,big:1,main:{x0:290,x1:910,y:500,b:590},ex:[{x0:70,x1:220,y:425,b:470},{x0:980,x1:1130,y:425,b:470}],
+  plats:[{x0:330,x1:450,y:425},{x0:480,x1:600,y:355},{x0:630,x1:750,y:285},{x0:780,x1:880,y:400}],blast:{l:-165,r:1365,t:-315,b:885}},
+ // 얼음 대빙하: 갈라진 빙하 두 덩어리(오른쪽이 더 높음) + 틈 위를 오가는 얼음 조각
+ {name:'얼음 대빙하',th:1,s:1.5,big:1,main:{x0:150,x1:575,y:520,b:610},ex:[{x0:715,x1:1050,y:480,b:560}],
+  plats:[{x0:585,x1:705,y:430,mx:95,mp:400},{x0:250,x1:390,y:420},{x0:800,x1:960,y:375}],blast:{l:-165,r:1365,t:-315,b:885}},
+ // 사막 대피라미드: 계단식 피라미드(단단한 땅 3층) + 양 끝 발판
+ {name:'사막 대피라미드',th:3,s:1.5,big:1,main:{x0:190,x1:1010,y:520,b:600},ex:[{x0:410,x1:790,y:455,b:520,rest:1},{x0:520,x1:680,y:390,b:455,rest:1}],
+  plats:[{x0:235,x1:355,y:420},{x0:845,x1:965,y:420}],blast:{l:-165,r:1365,t:-315,b:885}}
 ];
 let STAGE=STAGES[0];
-function setStage(i){STAGE=STAGES[i]||STAGES[0]}
+function setStage(i){STAGE=STAGES[i]||STAGES[0];platsAt(0)}
+// 땅 목록: 본 무대 + 추가 땅
+function solids(){return STAGE.sol||(STAGE.sol=[STAGE.main,...(STAGE.ex||[])])}
+function overSolid(x){return solids().some(m=>x>=m.x0-5&&x<=m.x1+5)}
+// 움직이는 발판 위치는 프레임 번호로 정해짐 (방장/손님 화면이 똑같이 그림)
+function platsAt(fr){for(const p of STAGE.plats)if(p.mx){if(p.ox===undefined){p.ox=p.x0;p.ow=p.x1-p.x0}const o=Math.round(p.mx*Math.sin(fr*2*Math.PI/p.mp)*10)/10;p.x0=p.ox+o;p.x1=p.x0+p.ow}}
+function movePlats(G){
+ const mv=STAGE.plats.filter(p=>p.mx);if(!mv.length)return;
+ const riders=mv.map(p=>G.fighters.filter(F=>F.gr&&!F.gone&&F.st!=='dead'&&Math.abs(F.y-p.y)<0.5&&F.x>=p.x0&&F.x<=p.x1));
+ const old=mv.map(p=>p.x0);platsAt(G.frame);
+ mv.forEach((p,i)=>{const dx=p.x0-old[i];for(const F of riders[i])F.x+=dx});
+}
 const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
 const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,WIN_SCORE=5;
@@ -112,21 +132,19 @@ function startMove(G,F,id){
 }
 function landCheck(F,prevY){
  if(F.vy<0)return false;
- const m=STAGE.main;
- if(F.x>=m.x0-6&&F.x<=m.x1+6&&prevY<=m.y+0.01&&F.y>=m.y){F.y=m.y;return true}
+ for(const m of solids())if(F.x>=m.x0-6&&F.x<=m.x1+6&&prevY<=m.y+0.01&&F.y>=m.y){F.y=m.y;return true}
  if(F.drop>0)return false;
  if(F.hD)return false; // 공중에서 ↓를 누르고 있으면 발판을 그냥 통과
 for(const p of STAGE.plats)if(F.x>=p.x0&&F.x<=p.x1&&prevY<=p.y+0.01&&F.y>=p.y){F.y=p.y;return true}
  return false;
 }
 function onGround(F){
- const m=STAGE.main;
- if(Math.abs(F.y-m.y)<0.5&&F.x>=m.x0-4&&F.x<=m.x1+4)return true;
+ for(const m of solids())if(Math.abs(F.y-m.y)<0.5&&F.x>=m.x0-4&&F.x<=m.x1+4)return true;
  if(F.drop>0)return false;
  for(const p of STAGE.plats)if(Math.abs(F.y-p.y)<0.5&&F.x>=p.x0&&F.x<=p.x1)return true;
  return false;
 }
-function onPlatOnly(F){return F.gr&&Math.abs(F.y-STAGE.main.y)>1}
+function onPlatOnly(F){return F.gr&&!solids().some(m=>Math.abs(F.y-m.y)<1&&F.x>=m.x0-4&&F.x<=m.x1+4)}
 
 function physics(G,F,grav,drag){
  const prevY=F.y,C=CHAR(F);
@@ -136,8 +154,8 @@ function physics(G,F,grav,drag){
  const was=F.gr;
  const landed=landCheck(F,prevY);
  // 본 무대 옆면/아랫면 (위에서 내려온 경우는 착지로 처리, 이미 무대 높이 아래에 있던 경우만 밀어냄)
- const m=STAGE.main,hw=C.hurt.w/2;
- if(!landed&&prevY>m.y+1&&F.y>m.y+2&&F.y-C.hurt.h<m.b&&F.x+hw>m.x0&&F.x-hw<m.x1){
+ const hw=C.hurt.w/2;
+ for(const m of solids())if(prevY>m.y+1&&F.y>m.y+2&&F.y-C.hurt.h<m.b&&F.x+hw>m.x0&&F.x-hw<m.x1){
   if(prevY-C.hurt.h>=m.b-2&&F.vy<0){F.y=m.b+C.hurt.h;F.vy=0}
   else if(F.x<(m.x0+m.x1)/2){F.x=m.x0-hw;if(F.st==='hit')F.vx=-Math.abs(F.vx)*0.5;else F.vx=Math.min(F.vx,0)}
   else{F.x=m.x1+hw;if(F.st==='hit')F.vx=Math.abs(F.vx)*0.5;else F.vx=Math.max(F.vx,0)}
@@ -155,10 +173,10 @@ function physics(G,F,grav,drag){
 // 무한 벽타기 방지: 착지 전까지 벽 점프 WALL_JUMPS번, 붙어있는 시간 WALL_TIME프레임
 function wallCheck(F,dir,h){
  if(F.wcd>0)F.wcd--;
- const m=STAGE.main,C=CHAR(F),hw=C.hurt.w/2;
+ const C=CHAR(F),hw=C.hurt.w/2;
  let side=0;
- if(!F.gr&&F.y>m.y+6&&F.y-C.hurt.h<m.b-4){
-  if(Math.abs(F.x-(m.x0-hw))<1.5)side=1;else if(Math.abs(F.x-(m.x1+hw))<1.5)side=-1;
+ if(!F.gr)for(const m of solids())if(F.y>m.y+6&&F.y-C.hurt.h<m.b-4){
+  if(Math.abs(F.x-(m.x0-hw))<1.5){side=1;break}else if(Math.abs(F.x-(m.x1+hw))<1.5){side=-1;break}
  }
  const ok=side&&dir===side&&!(h&IN.D)&&!(F.wcd>0)&&(F.wj||0)<WALL_JUMPS&&(F.wt||0)<WALL_TIME;
  if(ok){if(!F.wl)F.an=0;F.wl=side;F.face=side;F.wt=(F.wt||0)+1;F.vx=side*0.6}else F.wl=0;
@@ -261,11 +279,10 @@ function stepProjs(G){
  for(const P of G.projs){
   P.life--;P.vy+=P.gr;P.x+=P.vx;P.y+=P.vy;P.spin+=P.vx*0.12;
   if(P.roll){
-   const m=STAGE.main;
-   if(P.x>=m.x0&&P.x<=m.x1&&P.y+P.r>=m.y&&P.y+P.r-P.vy<=m.y+1){P.y=m.y-P.r;P.vy=P.vy>2?-P.vy*0.35:0}
+   for(const m of solids())if(P.x>=m.x0&&P.x<=m.x1&&P.y+P.r>=m.y&&P.y+P.r-P.vy<=m.y+1){P.y=m.y-P.r;P.vy=P.vy>2?-P.vy*0.35:0}
   }
   // 피자는 본 무대(바닥/옆벽)에 닿으면 터짐 - 땅을 통과하지 않음
-  if(P.k==='pizza'||P.k==='coin'||P.k==='goldbar'){const m=STAGE.main;if(P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:P.k==='goldbar'?3:1});if(P.k==='goldbar'){G.events.push({e:'shake',p:8});G.events.push({e:'wave',x:P.x,y:m.y,r:50,c:'#ffd040'})}continue}}
+  if(P.k==='pizza'||P.k==='coin'||P.k==='goldbar'){const m=solids().find(m=>P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b);if(m&&P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:P.k==='goldbar'?3:1});if(P.k==='goldbar'){G.events.push({e:'shake',p:8});G.events.push({e:'wave',x:P.x,y:m.y,r:50,c:'#ffd040'})}continue}}
   const A=G.fighters.find(f=>f.id===P.own);
   if(P.boom&&A){ // 부메랑: 잠깐 날아간 뒤 주인에게 되돌아옴, 주인 손에 닿으면 사라짐
    P.age++;if(P.age>14){const tx=A.x,ty=A.y-30;P.vx+=Math.sign(tx-P.x)*0.6;P.vx=Math.max(-7,Math.min(7,P.vx));P.vy=(ty-P.y)*0.1;
@@ -280,6 +297,7 @@ function step(G,inputs){
  if(G.phase==='over')return;
  if(G.hitstop>0){G.hitstop--;return}
  G.frame++;G.pt++;
+ movePlats(G);
  const none={held:0,pressed:0};
  if(G.phase==='intro'&&G.pt>=INTRO){G.phase='fight';G.pt=0;G.events.push({e:'fight'})}
  if(G.phase==='fight'){
@@ -321,4 +339,4 @@ function snapshot(G){
 function viewOf(G){ // 로컬/방장도 같은 모양으로 그림
  return {fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,f:G.fighters,p:G.projs};
 }
-if(typeof module!=='undefined')module.exports={newGame,step,snapshot,IN,STAGES};
+if(typeof module!=='undefined')module.exports={newGame,step,snapshot,IN,STAGES,solids,overSolid};

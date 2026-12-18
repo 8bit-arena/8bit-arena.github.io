@@ -398,7 +398,7 @@ function makeBG(){
   g.fillStyle=sky[sky.length-1];g.fillRect(0,0,W,H);for(let i=0;i<sky.length;i++){g.fillStyle=sky[i];g.fillRect(0,i*43,W,44)}
   for(let i=0;i<70;i++){g.fillStyle='#d8c8ff';g.fillRect(rnd()*W|0,rnd()*140|0,1,1)}
   disc(g,120,80,22,'#f0e8ff');disc(g,128,74,20,'#221244');
-  for(const [layer,base,cl,win] of [[0,300,'#2a1a48','#6a5a9a'],[1,360,'#1a1030','#ffd870']]){let x=-10;while(x<W){const w=40+rnd()*60|0,h=(layer?80:140)+rnd()*(layer?90:110)|0;g.fillStyle=cl;g.fillRect(x,base-h+(layer?60:0),w,h+200);
+  for(const [layer,base,cl,win] of [[0,300,'#2a1a48','#6a5a9a'],[1,360,'#1a1030','#6e5c34']]){let x=-10;while(x<W){const w=40+rnd()*60|0,h=(layer?80:140)+rnd()*(layer?90:110)|0;g.fillStyle=cl;g.fillRect(x,base-h+(layer?60:0),w,h+200);
     for(let wy=base-h+(layer?66:8);wy<base+(layer?60:0)-6;wy+=9)for(let wx=x+5;wx<x+w-5;wx+=8)if(rnd()<0.45){g.fillStyle=win;g.fillRect(wx,wy,3,4)}
     if(layer&&rnd()<0.35){const nc=['#ff3c8a','#3cf0ff','#ffe03c'][rnd()*3|0];g.fillStyle=nc;g.fillRect(x+6,base-h+50,w-12,3);g.fillRect(x+6,base-h+50,3,12)}
     x+=w+2}}
@@ -419,26 +419,32 @@ function makeBG(){
  }
  // 큰 맵(3~4인용): 배경 풍경을 맵 배율만큼 키운 뒤 그 위에 무대를 그림
  const SC=STAGE.s||1;if(SC!==1){const big=document.createElement('canvas');big.width=Math.round(W*SC);big.height=Math.round(H*SC);const bg=big.getContext('2d');bg.imageSmoothingEnabled=false;bg.drawImage(c,0,0,big.width,big.height);c=big;g=bg}
- // 본 무대: 윗면 + 매달릴 수 있는 곧은 절벽 벽 + 아래로 좁아지는 바위
- const m=STAGE.main;
+ // 땅(본 무대 + 추가 땅): 윗면 + 매달릴 수 있는 곧은 절벽 벽 + 아래로 좁아지는 바위(얹힌 블록은 생략)
+ for(const m of solids()){
  g.fillStyle=OL;g.fillRect(m.x0-1,m.y-1,m.x1-m.x0+2,m.b-m.y+2);
  for(let y=m.y+10;y<m.b;y++){g.fillStyle=((y-m.y)%12<6)?pal.wallA:pal.wallB;g.fillRect(m.x0,y,m.x1-m.x0,1)}
  for(let y=m.y+10;y<m.b;y+=12)for(let x=m.x0+((y/12|0)%2?8:0);x<m.x1;x+=16){g.fillStyle=pal.brick;g.fillRect(x,y,1,6)}
  g.fillStyle=pal.rim;g.fillRect(m.x0,m.y+10,2,m.b-m.y-10);g.fillRect(m.x1-2,m.y+10,2,m.b-m.y-10);
- for(let y=0;y<60;y++){const inset=Math.floor(y*y/30)+1;const x0=m.x0+inset,x1=m.x1-inset;if(x1<=x0)break;g.fillStyle=OL;g.fillRect(x0-1,m.b+y,x1-x0+2,1);g.fillStyle=y%9<5?pal.wallB:pal.brick;g.fillRect(x0,m.b+y,x1-x0,1)}
+ if(!m.rest){const dep=m===STAGE.main?60:Math.min(40,(m.x1-m.x0)/3);for(let y=0;y<dep;y++){const inset=Math.floor(y*y/(dep/2))+1;const x0=m.x0+inset,x1=m.x1-inset;if(x1<=x0)break;g.fillStyle=OL;g.fillRect(x0-1,m.b+y,x1-x0+2,1);g.fillStyle=y%9<5?pal.wallB:pal.brick;g.fillRect(x0,m.b+y,x1-x0,1)}}
  g.fillStyle=pal.top;g.fillRect(m.x0,m.y,m.x1-m.x0,4);g.fillStyle=pal.top2;g.fillRect(m.x0,m.y+4,m.x1-m.x0,2);
  g.fillStyle=pal.edge;g.fillRect(m.x0,m.y+6,m.x1-m.x0,4);
  for(let x=m.x0;x<m.x1;x+=14){g.fillStyle=pal.brick;g.fillRect(x,m.y+6,1,4)}
  for(let x=m.x0+3;x<m.x1;x+=7){g.fillStyle=pal.grass;g.fillRect(x,m.y-1,2,1)}
  if(th===1)for(let x=m.x0;x<m.x1;x+=9){g.fillStyle='#e8f6ff';g.fillRect(x,m.y+10,2,3+((x*7)%5))} // 고드름
+ }
+ c.pal=pal;c.th=th;
+ c.stage=STAGE;BG=c;
+}
+// 발판은 움직일 수 있어서 매 프레임 그림
+function drawPlats(g,fr){platsAt(fr||0);const pal=BG.pal,th=BG.th;
  for(const p of STAGE.plats){
   g.fillStyle=OL;g.fillRect(p.x0-1,p.y-1,p.x1-p.x0+2,7);
   g.fillStyle=pal.plat;g.fillRect(p.x0,p.y,p.x1-p.x0,3);g.fillStyle=pal.plat2;g.fillRect(p.x0,p.y+3,p.x1-p.x0,2);
   for(let x=p.x0+10;x<p.x1;x+=20){g.fillStyle=pal.platLine;g.fillRect(x,p.y,1,5)}
   g.fillStyle=pal.platLine;g.fillRect(p.x0+6,p.y+5,2,6);g.fillRect(p.x1-8,p.y+5,2,6);
   if(th===2){g.fillStyle='#b03030';g.fillRect(p.x0-4,p.y-2,p.x1-p.x0+8,2)}
+  if(p.mx){g.fillStyle=th===4?'#3cf0ff':pal.platLine;g.fillRect(p.x0+2,p.y+6,p.x1-p.x0-4,1)}
  }
- c.stage=STAGE;BG=c;
 }
 
 // --- 이펙트 ---
@@ -507,7 +513,7 @@ function isActive(F){if(F.st!=='move')return false;const M=CHARS[F.ch].moves[F.m
 
 // --- 전체 그리기 ---
 let HAT_OUT=new Set();
-let WC=null;
+let WC=null,CAM={x:0,y:0,st:null};
 function render(ctx0,view,meId){
  HAT_OUT=new Set(view.p.filter(P=>P.k==='hat').map(P=>P.own));
  if(!BG||BG.stage!==STAGE)makeBG();
@@ -520,6 +526,7 @@ function render(ctx0,view,meId){
  const sx=FX.shake?Math.round((Math.random()-0.5)*FX.shake):0,sy=FX.shake?Math.round((Math.random()-0.5)*FX.shake):0;
  ctx.translate(sx,sy);
  ctx.drawImage(BG,0,0);
+ drawPlats(ctx,view.fr);
  if(FX.spFlash){ctx.fillStyle='rgba(10,0,20,'+(0.55*Math.min(1,FX.spFlash.t/12))+')';ctx.fillRect(-20,-20,WW+40,WH+40)}
  // 투사체
  for(const P of view.p){
@@ -594,13 +601,24 @@ function render(ctx0,view,meId){
  }
  for(const t of FX.texts){ctx.font=t.sz+'px Galmuri11, monospace';ctx.textAlign='center';ctx.fillStyle=OL;ctx.fillText(t.s,Math.round(t.x)+1,Math.round(t.y)+1);ctx.fillStyle=t.c;ctx.globalAlpha=Math.min(1,t.life/15);ctx.fillText(t.s,Math.round(t.x),Math.round(t.y));ctx.globalAlpha=1}
  ctx.restore();
- if(SC!==1){ctx0.imageSmoothingEnabled=true;ctx0.drawImage(WC,0,0,W,H);ctx0.imageSmoothingEnabled=false}
+ // 큰 맵: 화면이 내 캐릭터를 따라 움직임 (원래 크기 그대로)
+ let cx=0,cy=0;
+ if(SC!==1){
+  const me=view.f.find(F=>F.id===meId&&!F.gone);let tx,ty;
+  if(me&&me.st!=='dead'){tx=me.x;ty=me.y-50}
+  else if(me){const m=STAGE.main;tx=(m.x0+m.x1)/2;ty=m.y-200}
+  else{const al=view.f.filter(F=>F.st!=='dead'&&!F.gone);tx=al.length?al.reduce((a,F)=>a+F.x,0)/al.length:WW/2;ty=al.length?al.reduce((a,F)=>a+F.y,0)/al.length-50:WH/2}
+  tx=Math.max(0,Math.min(WW-W,tx-W/2));ty=Math.max(0,Math.min(WH-H,ty-H/2+40));
+  if(CAM.st!==STAGE||Math.abs(CAM.x-tx)>W){CAM.x=tx;CAM.y=ty;CAM.st=STAGE}
+  CAM.x+=(tx-CAM.x)*0.14;CAM.y+=(ty-CAM.y)*0.14;cx=Math.round(CAM.x);cy=Math.round(CAM.y);
+  ctx0.drawImage(WC,cx,cy,W,H,0,0,W,H);
+ }
  {const ctx=ctx0;
  // 화면 밖 표시
  for(const F of view.f){
   if(F.st==='dead'||F.gone)continue;
-  if(F.x<0||F.x>WW||F.y<0||F.y>WH+10){
-   const ex=Math.max(14,Math.min(W-14,F.x/SC)),ey=Math.max(14,Math.min(H-60,(F.y-20)/SC));
+  if(F.x<cx||F.x>cx+W||F.y<cy||F.y>cy+H+10){
+   const ex=Math.max(14,Math.min(W-14,F.x-cx)),ey=Math.max(14,Math.min(H-60,F.y-20-cy));
    disc(ctx,ex,ey,11,OL);disc(ctx,ex,ey,10,SLOT_COL[F.slot]);disc(ctx,ex,ey,8,'#2a1b4a');
    const mini={...F,x:ex,y:ey+7};ctx.save();ctx.beginPath();ctx.arc(ex,ey,8,0,7);ctx.clip();drawFighter(ctx,mini,{pose:P({})});ctx.restore();
   }
