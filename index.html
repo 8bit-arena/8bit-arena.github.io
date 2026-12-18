@@ -797,7 +797,7 @@ function sfx(k,p){
  const now=performance.now();
  switch(k){
   case 'hit':if(now-lastHit<30)return;lastHit=now;noise(0.08+p*0.01,0.25+Math.min(0.3,p*0.02),1200+p*200);tone('square',180+p*10,50,0.08+p*0.008,0.12);break;
-  case 'ko':if(!playS('ko',0.9)){noise(0.5,0.4,2500);tone('sawtooth',400,40,0.6,0.15)}break;
+  case 'ko':playS('ko',0.9);noise(0.5,0.4,2500);tone('sawtooth',400,40,0.6,0.15);break;
   case 'jump':tone('square',260,520,0.08,0.05);break;
   case 'boing':tone('triangle',500,120,0.25,0.15);tone('square',90,60,0.2,0.08);break;
   case 'sp':if(playS('sp'))break;tone('sawtooth',200,900,0.35,0.1);tone('square',300,1200,0.35,0.06,0.05);break;
@@ -1135,7 +1135,6 @@ function onEvent(ev,view){
   case 'sp':{const f=F(ev.id);FX.spFlash={id:ev.id,t:40,ch:f?f.ch:'andrew'};FX.flash=4;sfx('sp');break}
   case 'fight':sfx('fight');break;
   case 'atk':sfx('attack');break;
-  case 'roundEnd':sfx('ko');break;
   case 'wave':FX.parts.push({x:ev.x,y:ev.y,wave:1,r:ev.r,c:ev.c,life:24,ml:24});FX.flash=Math.max(FX.flash,2);burst(ev.x,ev.y-4,14,['#e8d8c8',ev.c,'#ffffff'],4,20,3,0.12);sfx('hit',10);break;
  }
 }

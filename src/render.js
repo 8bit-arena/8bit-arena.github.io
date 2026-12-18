@@ -324,7 +324,6 @@ function onEvent(ev,view){
   case 'sp':{const f=F(ev.id);FX.spFlash={id:ev.id,t:40,ch:f?f.ch:'andrew'};FX.flash=4;sfx('sp');break}
   case 'fight':sfx('fight');break;
   case 'atk':sfx('attack');break;
-  case 'roundEnd':sfx('ko');break;
   case 'wave':FX.parts.push({x:ev.x,y:ev.y,wave:1,r:ev.r,c:ev.c,life:24,ml:24});FX.flash=Math.max(FX.flash,2);burst(ev.x,ev.y-4,14,['#e8d8c8',ev.c,'#ffffff'],4,20,3,0.12);sfx('hit',10);break;
  }
 }

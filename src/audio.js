@@ -31,7 +31,7 @@ function sfx(k,p){
  const now=performance.now();
  switch(k){
   case 'hit':if(now-lastHit<30)return;lastHit=now;noise(0.08+p*0.01,0.25+Math.min(0.3,p*0.02),1200+p*200);tone('square',180+p*10,50,0.08+p*0.008,0.12);break;
-  case 'ko':if(!playS('ko',0.9)){noise(0.5,0.4,2500);tone('sawtooth',400,40,0.6,0.15)}break;
+  case 'ko':playS('ko',0.9);noise(0.5,0.4,2500);tone('sawtooth',400,40,0.6,0.15);break;
   case 'jump':tone('square',260,520,0.08,0.05);break;
   case 'boing':tone('triangle',500,120,0.25,0.15);tone('square',90,60,0.2,0.08);break;
   case 'sp':if(playS('sp'))break;tone('sawtooth',200,900,0.35,0.1);tone('square',300,1200,0.35,0.06,0.05);break;
