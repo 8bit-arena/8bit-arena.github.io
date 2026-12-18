@@ -79,9 +79,16 @@ body.touch #quit{top:4px;right:auto;left:4px}
 .ver{position:fixed;left:8px;bottom:6px;font-size:11px;color:#6a5a7a}
 .volRow{gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px}.volRow label{display:flex;align-items:center;gap:6px}.volRow input{width:150px;accent-color:#fc3}.volRow b{min-width:42px;text-align:right}
 #sndTip{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;background:#ffd23c;color:#222;font-weight:bold;padding:8px 16px;border-radius:8px;box-shadow:0 3px 0 #a07800;pointer-events:none;animation:tipP 1.2s ease-in-out infinite}#sndTip.on{display:block}@keyframes tipP{50%{transform:translateX(-50%) scale(1.06)}}
+#mvInfo{display:none;position:fixed;inset:0;z-index:60;background:rgba(10,5,20,.75);align-items:center;justify-content:center}#mvInfo.on{display:flex}
+#mvInfo .box{background:#24163a;border:3px solid #160f1e;box-shadow:0 6px 0 #0a0510;padding:16px 20px;max-width:560px;width:92%;max-height:88vh;overflow:auto}
+#mvInfo .hd{font-size:20px;font-weight:bold;margin-bottom:10px}#mvInfo .hd small{font-size:13px;color:#b8a8d0;margin-left:6px}
+#mvInfo ul{list-style:none;padding:0;margin:0 0 12px}#mvInfo li{margin:0 0 10px;font-size:13.5px;line-height:1.6}#mvInfo li b{display:block;font-size:15px}#mvInfo li.sp b{color:#ffb347}
+#mvInfo kbd{background:#efe6ff;color:#222;padding:0 5px;margin-right:6px;font-size:12px}
+.card .pv{position:relative}.card .info{position:absolute;top:4px;right:4px;font-size:11px;padding:2px 6px;margin:0;opacity:.9}
 </style>
 </head>
 <body>
+<div id="mvInfo"><div class="box"><div class="hd"></div><ul></ul><button class="gray" id="mvInfoX">닫기</button></div></div>
 <div id="sndTip">🔊 화면을 한 번 터치(클릭)하면 소리가 나요</div>
 <div class="screen" id="menu">
  <h1>8비트 아레나</h1>

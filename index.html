@@ -79,9 +79,16 @@ body.touch #quit{top:4px;right:auto;left:4px}
 .ver{position:fixed;left:8px;bottom:6px;font-size:11px;color:#6a5a7a}
 .volRow{gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px}.volRow label{display:flex;align-items:center;gap:6px}.volRow input{width:150px;accent-color:#fc3}.volRow b{min-width:42px;text-align:right}
 #sndTip{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;background:#ffd23c;color:#222;font-weight:bold;padding:8px 16px;border-radius:8px;box-shadow:0 3px 0 #a07800;pointer-events:none;animation:tipP 1.2s ease-in-out infinite}#sndTip.on{display:block}@keyframes tipP{50%{transform:translateX(-50%) scale(1.06)}}
+#mvInfo{display:none;position:fixed;inset:0;z-index:60;background:rgba(10,5,20,.75);align-items:center;justify-content:center}#mvInfo.on{display:flex}
+#mvInfo .box{background:#24163a;border:3px solid #160f1e;box-shadow:0 6px 0 #0a0510;padding:16px 20px;max-width:560px;width:92%;max-height:88vh;overflow:auto}
+#mvInfo .hd{font-size:20px;font-weight:bold;margin-bottom:10px}#mvInfo .hd small{font-size:13px;color:#b8a8d0;margin-left:6px}
+#mvInfo ul{list-style:none;padding:0;margin:0 0 12px}#mvInfo li{margin:0 0 10px;font-size:13.5px;line-height:1.6}#mvInfo li b{display:block;font-size:15px}#mvInfo li.sp b{color:#ffb347}
+#mvInfo kbd{background:#efe6ff;color:#222;padding:0 5px;margin-right:6px;font-size:12px}
+.card .pv{position:relative}.card .info{position:absolute;top:4px;right:4px;font-size:11px;padding:2px 6px;margin:0;opacity:.9}
 </style>
 </head>
 <body>
+<div id="mvInfo"><div class="box"><div class="hd"></div><ul></ul><button class="gray" id="mvInfoX">닫기</button></div></div>
 <div id="sndTip">🔊 화면을 한 번 터치(클릭)하면 소리가 나요</div>
 <div class="screen" id="menu">
  <h1>8비트 아레나</h1>
@@ -147,7 +154,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.0.1</div>
+<div class="ver">v1.0.2</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -427,8 +434,8 @@ const CHARS={
         if(f===4){F.vy=-10.5;F.vx=1.2*F.face;F.gr=false}
         if(f>4&&f<16)F.vx*=0.9;
         const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
-        if(!F.gf){F.gf=f;F.vy=Math.min(F.vy,-2);G.events.push({e:'txt',x:F.x,y:F.y-70,s:'잡았다!',c:'#e8a020'})}
-        const k=f-F.gf;
+        if(!F.gf){F.gf=f;F.gk=0;F.vy=Math.min(F.vy,-2);G.events.push({e:'txt',x:F.x,y:F.y-70,s:'잡았다!',c:'#e8a020'})}
+        const k=F.gk++; // 프레임 번호(mf)는 자세 때문에 묶어두므로 잡은 뒤 시간은 따로 셈
         if(k<8){T.lock.dx=6+k*1.2;T.lock.dy=-58+k*3;F.vy=Math.min(F.vy,0.5);F.mf=Math.min(F.mf,20)}
         else{F.vy=Math.max(F.vy,9);F.vx=1.5*F.face;T.lock.dx=18;T.lock.dy=-20;F.mf=Math.min(F.mf,40);
           if(F.gr||k>=34){T.lock=null;T.x=F.x+F.face*18;T.y=F.y-(F.gr?0:20);F.mf=44;F.vx=0;
@@ -555,6 +562,49 @@ for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
  C.spd=1.6+0.25*b.spd;   // 1.85 ~ 4.1
  C.wt=0.8+0.04*b.hp;     // 무거울수록 덜 날아감 (체력과 같이 감)
 }
+// 캐릭터 선택창에서 카드를 더블클릭하면 보여주는 기술 설명 (데미지 수치 없이 효과만)
+const MOVE_INFO={
+ andrew:{1:'주먹을 짧고 빠르게 내지르며 반 발짝 나아갑니다. 가장 빠른 기본기라 연속으로 맞히기 좋아요.',
+  2:'바로 앞 상대를 붙잡아 머리 위로 들어 올린 뒤 등 뒤로 메다꽂습니다. 붙잡지 못하면 잠깐 빈틈이 생겨요.',
+  3:'앞으로 빠르게 미끄러지며 주먹을 꽂습니다. 거리를 단숨에 좁힐 때 좋아요.',
+  4:'불꽃 주먹으로 대각선 위로 솟구치며 올려칩니다. 막 솟구치는 순간은 무적이고, 착지 전에 한 번 쓸 수 있는 복귀기예요.',
+  sp:'불꽃 주먹으로 앞으로 돌진합니다. 돌진이 맞으면 상대를 붙잡고 승룡권 두 번에 이어 대승룡으로 하늘 높이 날려요. 돌진이 빗나가면 큰 빈틈이 생겨요.'},
+ harin:{1:'배 높이로 곧게 밀어 차며 반 발짝 나아갑니다. 낮고 짧고 빠른 기본기예요.',
+  2:'살짝 떠올라 공중에 머문 채 양발을 번갈아 세 번 차고, 마지막 발로 날려 보냅니다. 착지 전에 한 번 쓸 수 있어요.',
+  3:'등을 보이며 한 바퀴 돌아 곧게 편 다리를 아래에서 위로 크게 휘두릅니다. 뒤쪽에서 앞쪽까지 넓게 맞아요.',
+  4:'한 다리를 접고 위로 솟구쳤다가, 땅이나 적에게 닿을 때까지 대각선 아래로 내리찍습니다. 공중의 상대는 아래로 꽂히고, 착지하면 충격파가 퍼져요.',
+  sp:'제자리에서 회오리처럼 돌며 앞으로 나아가 발차기를 연속으로 퍼붓습니다. 첫 발이 맞으면 마지막 돌려차기까지 다 들어가요.'},
+ benito:{1:'피자를 앞으로 던집니다. 무대 바닥이나 벽에 닿으면 터지고, 한 명 맞히면 사라져요.',
+  2:'"뿌웅!" 방귀 힘으로 엉덩이부터 앞으로 튕겨 나가며 들이받습니다. 생각보다 꽤 아파요.',
+  3:'스파게티 면을 채찍처럼 길게 휘둘러 멀리 있는 상대를 때립니다.',
+  4:'기타를 머리 위로 들었다가 앞쪽으로 힘껏 내리찍습니다. 느리지만 아주 묵직해요.',
+  sp:'거대한 미트볼을 굴려 보냅니다. 무대 위를 굴러가며 닿는 상대를 크게 날려요.'},
+ sergei:{1:'어깨를 크게 젖혔다가 옆으로 후려치는 묵직한 훅입니다.',
+  2:'한 발을 높이 들었다가 땅을 쾅 밟아 양옆에 충격파를 냅니다. 땅 위의 상대만 맞고 띄워요.',
+  3:'어깨로 들이받으며 앞으로 돌진합니다. 돌진 중에 맞으면 끊기지만 "버팀"으로 받는 피해가 절반이 돼요.',
+  4:'머리부터 위로 솟구치며 박치기합니다. 점프 높이 절반쯤부터는 공중의 상대를 두 팔로 붙잡아 머리 위에서 돌린 뒤 아래로 내리꽂아요. 공중의 상대만 맞고, 착지 전에 한 번 쓸 수 있어요.',
+  sp:'하늘 높이 뛰어올랐다가 그대로 내리꽂아 무대 위 넓은 범위에 얼음 충격파를 일으킵니다.'},
+ kimura:{1:'칼집에서 칼을 뽑으며 앞을 길게 벱니다. 가장 빠르고 사거리가 길지만 넉백은 약해요.',
+  2:'칼을 내려 베며 초승달 모양 검기를 앞으로 날립니다. 칼에는 판정이 없고 검기만 맞아요.',
+  3:'눈 깜짝할 사이에 상대를 지나쳐 뒤로 빠지며 벱니다. 지나가는 동안은 무적이에요.',
+  4:'뛰어오르며 칼을 아래에서 머리 위로 크게 휘둘러 위쪽을 벱니다. 착지 전에 한 번 쓸 수 있는 복귀기예요.',
+  sp:'돌진 베기가 맞으면 벚꽃이 흩날리며 사방에서 연속으로 베고, 칼을 집어넣는 순간 마무리 일격이 터져요.'},
+ rodrigo:{1:'상대 목을 붙잡고 무릎을 두 번 올려 찬 뒤 밀쳐냅니다. 붙잡지 못하면 잠깐 빈틈이 생겨요.',
+  2:'낮게 파고드는 태클로 다리를 붙잡고, 밀고 가서 바닥에 메칩니다. 메쳐진 상대는 위로 튀어 올라요.',
+  3:'상대를 붙잡아 빙글빙글 두 바퀴 돌린 뒤 앞으로 멀리 던져버립니다.',
+  4:'두 팔을 번쩍 들고 위로 솟구쳐 머리 위 상대를 붙잡고, 같이 떨어지며 바닥에 내리꽂습니다. 바닥이 없으면 잠시 뒤 아래로 던져요. 착지 전에 한 번 쓸 수 있는 복귀기예요.',
+  sp:'달려들어 붙잡으면 뒤로 한 번, 앞으로 한 번 메친 뒤 높이 뛰어올라 챔피언 파워밤으로 마무리합니다. 붙잡지 못하면 큰 빈틈이 생겨요.'},
+ george:{1:'펜싱 자세로 장우산을 쭉 뻗어 찌릅니다. 빠르고 사거리가 길지만 넉백은 약해요.',
+  2:'우산 손잡이로 멀리 있는 상대를 걸어 앞으로 끌어당긴 뒤 살짝 띄웁니다. 걸지 못하면 잠깐 빈틈이 생겨요.',
+  3:'실크해트를 던지면 빙글빙글 날아갔다가 되돌아옵니다. 날아갈 때와 돌아올 때 모두 맞힐 수 있어요.',
+  4:'우산을 활짝 펴고 솟구치며 머리 위를 올려친 뒤 천천히 내려옵니다. 내려오는 동안 좌우로 움직일 수 있는 복귀기예요.',
+  sp:'첫 찌르기가 맞으면 비가 쏟아지는 가운데 우산으로 연속 찌르기를 하고, 마지막에 우산을 펴서 바람으로 날려버립니다.'},
+ cleo:{1:'팔에 감긴 코브라가 앞으로 쭉 튀어나가 물어뜯습니다. 빠르고 사거리가 길어요.',
+  2:'황금 스카라브를 바닥에 풀어 앞으로 기어가게 합니다. 맞은 상대는 살짝 뜨고, 한 명 맞히면 사라져요.',
+  3:'앞쪽 땅에서 피라미드가 솟아올라 상대를 위로 띄웁니다. 조금 떨어진 거리에서 써야 맞아요.',
+  4:'황금 날개를 펼쳐 두 번 날갯짓하며 솟구칩니다. 날갯짓마다 머리 위를 넓게 후려치는 복귀기예요.',
+  sp:'붕대를 멀리 쏘아 상대를 휘감아 끌어오고, 미라로 만든 뒤 모래 폭풍으로 날려버립니다. 붕대가 빗나가면 큰 빈틈이 생겨요.'}
+};
 
 // ---- sim.js ----
 // ===== 게임 시뮬레이션 (방장/로컬에서만 돌아감) =====
@@ -1644,7 +1694,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.0.1';
+const VERSION='1.0.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -1693,6 +1743,16 @@ const myName=()=>($('name').value.trim()||'플레이어').slice(0,10);
 $('name').value=localStorage.getItem('pxName')||'';
 $('name').addEventListener('change',()=>localStorage.setItem('pxName',$('name').value));
 
+// ---------- 기술 설명 창 (카드 더블클릭 또는 📖 버튼) ----------
+function showMoveInfo(ch){
+ const C=CHARS[ch],I=MOVE_INFO[ch]||{},box=$('mvInfo');sfx('ui');
+ box.querySelector('.hd').innerHTML='<span style="color:'+C.col.main+'">'+C.name+'</span><small>'+C.from+' · 기술 설명</small>';
+ box.querySelector('ul').innerHTML=[1,2,3,4,'sp'].map((k,i)=>'<li'+(k==='sp'?' class="sp"':'')+'><b><kbd>'+['공격','↓+공격','→+공격','↑+공격','필살'][i]+'</kbd>'+C.moves[k].name+'</b>'+(I[k]||'')+'</li>').join('');
+ box.classList.add('on');
+}
+$('mvInfoX').onclick=()=>$('mvInfo').classList.remove('on');
+$('mvInfo').onclick=e=>{if(e.target.id==='mvInfo')$('mvInfo').classList.remove('on')};
+addEventListener('keydown',e=>{if(e.code==='Escape')$('mvInfo').classList.remove('on')});
 // ---------- 캐릭터 카드 (미리보기 애니메이션) ----------
 const previews=[];
 function makeCard(ch,onPick){
@@ -1703,6 +1763,8 @@ function makeCard(ch,onPick){
  d.innerHTML='<div class="pv"></div><div class="nm" style="color:'+C.col.main+'">'+C.name+' <small>'+C.from+'</small></div><div class="mvn"></div><div class="ds">'+C.desc+'</div>'+bars+'<div class="tot">스탯 총합 '+STAT_TOTAL+'</div><ul>'+mv+'</ul>';
  d.querySelector('.pv').appendChild(pc);
  d.onclick=()=>{sfx('ui');onPick(ch)};
+ d.ondblclick=e=>{e.preventDefault();showMoveInfo(ch)};
+ const ib=document.createElement('button');ib.className='gray info';ib.textContent='📖 기술 설명';ib.onclick=e=>{e.stopPropagation();showMoveInfo(ch)};d.querySelector('.pv').appendChild(ib);
  previews.push({cv:pc,ch,t:Math.random()*60|0,label:d.querySelector('.mvn')});
  return d;
 }
