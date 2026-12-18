@@ -384,6 +384,7 @@ function hostCheckReady(){
 $('lobbyBack').onclick=()=>userLeave();
 $('copyCode').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(NET.code||'');toast('코드를 복사했어요')};
 $('help').onclick=()=>$('helpBox').classList.toggle('on');
+for(const [id,k] of [['volBgm','bgm'],['volSfx','sfx']]){const el=$(id),t=$(id+'T'),cur=()=>k==='bgm'?VOL_BGM:VOL_SFX;el.value=cur();t.textContent=cur()+'%';el.oninput=()=>{t.textContent=setVol(k,+el.value)+'%'};el.onchange=()=>{if(k==='sfx')sfx('ui')}}
 $('mute').onclick=()=>{MUTE=!MUTE;$('mute').textContent=MUTE?'🔇 소리 꺼짐':'🔊 소리 켜짐';bgmUpdate()};
 $('bKeys').onclick=openKeys;
 $('keysBack').onclick=()=>{rebinding=null;show('menu')};

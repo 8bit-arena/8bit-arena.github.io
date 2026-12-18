@@ -1,24 +1,27 @@
 // ===== 효과음 (WebAudio로 즉석 합성) =====
 let AC=null,MUTE=false;
+function ldVol(k,d){const v=parseInt(typeof localStorage!=='undefined'?localStorage.getItem(k):'',10);return isNaN(v)?d:Math.max(0,Math.min(100,Math.round(v/5)*5))}
+let VOL_BGM=ldVol('pxVolBgm',40),VOL_SFX=ldVol('pxVolSfx',100);
+function setVol(kind,v){v=Math.max(0,Math.min(100,Math.round(v/5)*5));if(kind==='bgm'){VOL_BGM=v;if(BGM)BGM.volume=v/100;bgmUpdate()}else VOL_SFX=v;try{localStorage.setItem(kind==='bgm'?'pxVolBgm':'pxVolSfx',v)}catch(e){}return v}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();loadSounds()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 // 녹음된 효과음 (sounds 폴더). 못 불러오면 합성음으로 대신함
 const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill'};
 function loadSounds(){if(!AC||loadSounds.done)return;loadSounds.done=1;
  for(const k in SND_FILES)fetch('sounds/'+SND_FILES[k]+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SND[k]=buf}).catch(()=>{})}
-function playS(k,vol){const a=ac();if(!a)return true;if(MUTE)return true;if(!SND[k])return false;
- const s=a.createBufferSource(),g=a.createGain();s.buffer=SND[k];g.gain.value=vol||1;s.connect(g);g.connect(a.destination);s.start();return true}
+function playS(k,vol){const a=ac();if(!a)return true;if(MUTE||!VOL_SFX)return true;if(!SND[k])return false;
+ const s=a.createBufferSource(),g=a.createGain();s.buffer=SND[k];g.gain.value=(vol||1)*VOL_SFX/100;s.connect(g);g.connect(a.destination);s.start();return true}
 // 로비/대기실 배경 음악 (반복)
-const BGM=typeof Audio!=='undefined'?new Audio('sounds/lobby_bgm.mp3'):null;if(BGM){BGM.loop=true;BGM.volume=0.4;BGM.preload='auto'}
+const BGM=typeof Audio!=='undefined'?new Audio('sounds/lobby_bgm.mp3'):null;if(BGM){BGM.loop=true;BGM.volume=VOL_BGM/100;BGM.preload='auto'}
 let bgmWant=false;
-function bgmUpdate(want){if(want!==undefined)bgmWant=want;if(!BGM)return;if(bgmWant&&!MUTE){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}else BGM.pause()}
+function bgmUpdate(want){if(want!==undefined)bgmWant=want;if(!BGM)return;if(bgmWant&&!MUTE&&VOL_BGM>0){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}else BGM.pause()}
 if(typeof window!=='undefined'){const kick=()=>bgmUpdate();addEventListener('pointerdown',kick);addEventListener('keydown',kick);addEventListener('touchstart',kick)}
 function tone(type,f0,f1,dur,vol,delay){
- const a=ac();if(!a||MUTE)return;const t=a.currentTime+(delay||0);
+ const a=ac();if(!a||MUTE||!VOL_SFX)return;vol*=VOL_SFX/100;const t=a.currentTime+(delay||0);
  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.02);
 }
 function noise(dur,vol,freq,delay){
- const a=ac();if(!a||MUTE)return;const t=a.currentTime+(delay||0);
+ const a=ac();if(!a||MUTE||!VOL_SFX)return;vol*=VOL_SFX/100;const t=a.currentTime+(delay||0);
  const n=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);
 }
