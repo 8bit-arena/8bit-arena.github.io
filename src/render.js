@@ -174,7 +174,8 @@ function drawFighter(ctx,F,opt){
  }else if(F.ch==='rodrigo'){ // 맨몸 + 가슴 근육선 + 챔피언 벨트
   const t1=0.62,x1=W.hip.x+(W.neck.x-W.hip.x)*t1,y1=W.hip.y+(W.neck.y-W.hip.y)*t1;
   seg(ctx,x1-dir*6,y1,x1+dir*6,y1+1,1,flash?'#fff':'#a86a40');seg(ctx,x1+dir*0,y1-4,x1+dir*0,y1+2,1,flash?'#fff':'#a86a40');
-  const bx=W.hip.x+(W.neck.x-W.hip.x)*0.1,by=W.hip.y+(W.neck.y-W.hip.y)*0.1;
+  const bx=W.hip.x+(W.neck.x-W.hip.x)*0.14,by=W.hip.y+(W.neck.y-W.hip.y)*0.14;
+  seg(ctx,W.hip.x,W.hip.y+1,bx,by,b.torsoW,flash?'#fff':c.legU); // 트렁크 윗부분
   seg(ctx,bx-dir*9,by,bx+dir*9,by,6,OL);seg(ctx,bx-dir*8,by,bx+dir*8,by,4,flash?'#fff':'#d8a020');
   disc(ctx,bx+dir*2,by,4,OL);disc(ctx,bx+dir*2,by,3,flash?'#fff':'#fff0a0');rect(ctx,bx+dir*2-1,by-1,2,2,flash?'#fff':'#c81e28');
  }else if(F.ch==='george'){ // 연미복: 흰 셔츠 앞섶 + 빨간 나비넥타이 + 뒤로 늘어진 연미복 꼬리
@@ -192,7 +193,8 @@ function drawFighter(ctx,F,opt){
   const at=t=>({x:W.hip.x+(W.neck.x-W.hip.x)*t,y:W.hip.y+(W.neck.y-W.hip.y)*t});
   for(const t of [0.3,0.45]){const q=at(t);rect(ctx,q.x-3,q.y,2,1,flash?'#fff':'#a86a40');rect(ctx,q.x+1,q.y,2,1,flash?'#fff':'#a86a40')}
   const q=at(0.66);seg(ctx,q.x-dir*5,q.y,q.x+dir*5,q.y+1,1,flash?'#fff':'#a86a40');
-  const bl=at(0.06);seg(ctx,bl.x-dir*7,bl.y,bl.x+dir*7,bl.y,4,flash?'#fff':'#e8c040');
+  const pt=at(0.16);seg(ctx,W.hip.x,W.hip.y+1,pt.x,pt.y,b.torsoW,flash?'#fff':c.legU);rect(ctx,W.hip.x-dir*2-1,W.hip.y-2,3,3,flash?'#fff':'#f4f4f4'); // 무에타이 바지 윗부분
+  const bl=at(0.17);seg(ctx,bl.x-dir*7,bl.y,bl.x+dir*7,bl.y,4,flash?'#fff':'#e8c040');
  }else if(F.ch==='harin'){
   const bx=W.hip.x+(W.neck.x-W.hip.x)*0.22,by=W.hip.y+(W.neck.y-W.hip.y)*0.22;
   seg(ctx,bx-dir*4,by,bx+dir*4,by,2,flash?'#fff':'#111');seg(ctx,bx+dir*2,by,bx+dir*4,by+5,2,flash?'#fff':'#111');

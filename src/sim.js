@@ -101,7 +101,7 @@ function startMove(G,F,id){
  if(M.up){const b=1<<id;if(F.airUp&b)return;if(!F.gr)F.airUp|=b} // 공중에서 착지 전 1번만
  if(id==='sp'){F.gauge=0;G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
  F.st='move';F.mv=id;F.mf=0;F.hitMap={};F.an=0;
- if(F.buff>0&&id!=='3'){F.pow=1;F.buff--}else F.pow=0; // 솜차이 람무아이: 강해진 공격
+ if(F.buff>0&&!(F.ch==='somchai'&&id==='2')){F.pow=1;F.buff--}else F.pow=0; // 솜차이 람무아이: 강해진 공격
  if(id!=='sp')G.events.push({e:'atk',id:F.id});
 }
 function landCheck(F,prevY){
