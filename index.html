@@ -102,7 +102,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row volRow"><label>🎵 배경음악 <input type="range" id="volBgm" min="0" max="100" step="5"> <b id="volBgmT">40%</b></label><label>💥 효과음 <input type="range" id="volSfx" min="0" max="100" step="5"> <b id="volSfxT">100%</b></label></div>
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
-  상대를 화면 밖으로 날려보내면 <b>+1점</b> (상대에게 날아가면 감점 없음, 혼자 떨어지면 <b>-1점</b>, 0점 아래로는 안 내려감). <b>5점을 먼저 낸 사람</b>이 라운드 승리, 90초가 다 되면 점수가 가장 높은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
+  상대를 화면 밖으로 날려보내면 <b>+1점</b> (상대에게 날아가면 감점 없음, 혼자 떨어지면 <b>-1점</b>, 마이너스 점수도 가능). <b>5점을 먼저 낸 사람</b>이 라운드 승리, 90초가 다 되면 점수가 가장 높은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
   공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요.<br><br>
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
   &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>
@@ -154,7 +154,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.0.2</div>
+<div class="ver">v1.0.3</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -314,10 +314,10 @@ const CHARS={
       hits:[HB(7,22,4,-42,26,34,11,7,10,30)],
       fx:(F,f,G)=>{if(f>=6&&f<=20){F.vx=6.5*F.face}if(f===6)G.events.push({e:'txt',x:F.x,y:F.y-56,s:'우라!',c:'#4aa8e8'})}},
    // 잡아 던지기: 머리부터 솟구치며 박치기(공중 상대만 맞음). 가장 높이 올라간 순간 두 팔로 상대를 붙잡아
-   // 머리 위에서 한 바퀴 돌린 뒤 아래로 내리꽂음 (잡기는 점프 높이 절반부터, 공중 상대만, 착지 전 1번)
+   // 머리 위에서 한 바퀴 돌린 뒤 아래로 내리꽂음 (잡기는 점프 높이 80%부터, 공중 상대만, 착지 전 1번)
    4:{name:'잡아 던지기',len:50,tip:'head',up:1,
       kf:[K(0),K(4,{lean:20,fa1:-40,fa2:-20,ba1:-50,ba2:-30,fl1:60,fl2:-40,bl1:-20,bl2:-60}),K(7,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(14,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(18,{lean:-5,head:-10,fa1:160,fa2:140,ba1:150,ba2:130,fl1:20,fl2:-20,bl1:-10,bl2:-30}),K(24,{lean:-5,head:-10,fa1:160,fa2:175,ba1:150,ba2:170,fl1:20,fl2:-20,bl1:-10,bl2:-30}),K(30,{lean:30,head:10,fa1:60,fa2:40,ba1:50,ba2:30,fl1:40,fl2:-40,bl1:-20,bl2:-50}),K(38,{lean:30,head:10,fa1:60,fa2:40,ba1:50,ba2:30,fl1:40,fl2:-40,bl1:-20,bl2:-50}),K(50,{fl1:30,fl2:-20})],
-      hits:[HB(5,8,-12,-62,34,26,8,5,7,85,{ao:1}),HB(9,24,-16,-70,42,36,4,3,0,85,{ao:1,g:1,lock:[6,-58]})], // 잡기는 점프 높이 절반쯤(9프레임)부터
+      hits:[HB(5,12,-12,-62,34,26,8,5,7,85,{ao:1}),HB(13,24,-16,-70,42,36,0,0,0,85,{ao:1,lock:[6,-58]})], // 잡기는 점프 높이 80%(13프레임)부터, 잡을 때는 데미지 없음. 같은 그룹이라 박치기와 잡기는 둘 중 하나만 맞음
       fx:(F,f,G)=>{
         if(f===1)F.gf=0;
         if(f===5){F.vy=-8;F.vx=1.2*F.face;F.gr=false}
@@ -582,7 +582,7 @@ const MOVE_INFO={
  sergei:{1:'어깨를 크게 젖혔다가 옆으로 후려치는 묵직한 훅입니다.',
   2:'한 발을 높이 들었다가 땅을 쾅 밟아 양옆에 충격파를 냅니다. 땅 위의 상대만 맞고 띄워요.',
   3:'어깨로 들이받으며 앞으로 돌진합니다. 돌진 중에 맞으면 끊기지만 "버팀"으로 받는 피해가 절반이 돼요.',
-  4:'머리부터 위로 솟구치며 박치기합니다. 점프 높이 절반쯤부터는 공중의 상대를 두 팔로 붙잡아 머리 위에서 돌린 뒤 아래로 내리꽂아요. 공중의 상대만 맞고, 착지 전에 한 번 쓸 수 있어요.',
+  4:'머리부터 위로 솟구치며 박치기합니다. 점프 높이의 80%쯤부터는 공중의 상대를 두 팔로 붙잡아 머리 위에서 돌린 뒤 아래로 내리꽂아요. 박치기와 잡기는 둘 중 하나만 맞아요. 공중의 상대만 맞고, 착지 전에 한 번 쓸 수 있어요.',
   sp:'하늘 높이 뛰어올랐다가 그대로 내리꽂아 무대 위 넓은 범위에 얼음 충격파를 일으킵니다.'},
  kimura:{1:'칼집에서 칼을 뽑으며 앞을 길게 벱니다. 가장 빠르고 사거리가 길지만 넉백은 약해요.',
   2:'칼을 내려 베며 초승달 모양 검기를 앞으로 날립니다. 칼에는 판정이 없고 검기만 맞아요.',
@@ -769,7 +769,7 @@ function koCheck(G,F){
   const ex=Math.max(0,Math.min(W,F.x)),ey=Math.max(0,Math.min(H,F.y-20));
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
   const A=F.lastBy>=0&&G.frame-F.lastT<480?G.fighters.find(o=>o.id===F.lastBy&&o!==F):null;
-  if(A)A.score+=1;else F.score=Math.max(0,F.score-1); // 혼자 떨어지면 -1 (0 아래로는 안 내려감)
+  if(A)A.score+=1;else F.score-=1; // 혼자 떨어지면 -1 (마이너스까지 내려감)
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
 }
@@ -1694,7 +1694,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.0.2';
+const VERSION='1.0.3';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client

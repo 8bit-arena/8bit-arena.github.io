@@ -160,7 +160,7 @@ function koCheck(G,F){
   const ex=Math.max(0,Math.min(W,F.x)),ey=Math.max(0,Math.min(H,F.y-20));
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
   const A=F.lastBy>=0&&G.frame-F.lastT<480?G.fighters.find(o=>o.id===F.lastBy&&o!==F):null;
-  if(A)A.score+=1;else F.score=Math.max(0,F.score-1); // 혼자 떨어지면 -1 (0 아래로는 안 내려감)
+  if(A)A.score+=1;else F.score-=1; // 혼자 떨어지면 -1 (마이너스까지 내려감)
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
 }
