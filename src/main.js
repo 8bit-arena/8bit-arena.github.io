@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.1.4';
+const VERSION='1.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -18,7 +18,7 @@ function cpuInput(F){
  const T=foes.sort((a,b)=>Math.abs(a.x-F.x)-Math.abs(b.x-F.x))[0];
  const m0=STAGE.main;
  if(F.x<m0.x0-5||F.x>m0.x1+5){ // 복귀
-  m|=F.x<W/2?IN.R:IN.L;
+  m|=F.x<(m0.x0+m0.x1)/2?IN.R:IN.L;
   if(F.vy>0&&me.t%12===0)p|=IN.J;
   if(F.vy>1&&F.y>m0.y-10&&CHARS[F.ch].moves[4].up&&F.ch!=='harin')p|=IN.A4;
  }else if(T&&F.st!=='hit'){
@@ -97,11 +97,15 @@ function tickPreviews(){
 
 // ---------- 맵 고르기 (-1 = 랜덤) ----------
 let stageSel=+(localStorage.getItem('pxStage')||-1);if(!(stageSel>=-1&&stageSel<STAGES.length))stageSel=-1;
-function pickStage(){return stageSel>=0?stageSel:Math.random()*STAGES.length|0}
+// 3명 이상이면 3~4인용 큰 맵(big)만, 2명 이하면 작은 맵만 고를 수 있음
+function stageCount(){return (mode==='host'||mode==='client')&&NET.players?NET.players.length:2}
+function stageOk(i,n){const big=!!STAGES[i].big;return (n||stageCount())>=3?big:!big}
+function pickStage(n){n=n||stageCount();if(stageSel>=0&&stageOk(stageSel,n))return stageSel;const ok=STAGES.map((_,i)=>i).filter(i=>stageOk(i,n));return ok[Math.random()*ok.length|0]}
 function drawStageRows(){
  for(const el of document.querySelectorAll('.stageRow')){
   const can=!(el.dataset.online&&mode==='client');
-  el.innerHTML='<span>맵</span>'+[-1,...STAGES.map((_,i)=>i)].map(i=>'<button class="stg'+(i===stageSel?' on':'')+'" data-i="'+i+'"'+(can?'':' disabled')+'>'+(i<0?'🎲 랜덤':STAGES[i].name)+'</button>').join('')+(can?'':'<small>방장이 골라요</small>');
+  const n=stageCount();
+  el.innerHTML='<span>맵'+(n>=3?' (3~4인용)':'')+'</span>'+[-1,...STAGES.map((_,i)=>i).filter(i=>stageOk(i,n))].map(i=>'<button class="stg'+(i===stageSel||(i<0&&stageSel>=0&&!stageOk(stageSel,n))?' on':'')+'" data-i="'+i+'"'+(can?'':' disabled')+'>'+(i<0?'🎲 랜덤':STAGES[i].name)+'</button>').join('')+(can?'':'<small>방장이 골라요</small>');
   for(const b of el.querySelectorAll('button'))b.onclick=()=>{stageSel=+b.dataset.i;localStorage.setItem('pxStage',stageSel);sfx('ui');drawStageRows();if(mode==='host'&&el.dataset.online)NET.broadcastLobby()};
  }
 }
@@ -365,6 +369,7 @@ function openLobby(){
  renderLobby();drawStageRows();
 }
 function renderLobby(){
+ drawStageRows();
  const me=NET.players.find(p=>p.id===meId);
  for(const e of $('lobbyCards').children)e.classList.toggle('picked',!!me&&e.dataset.ch===me.ch);
  $('lobbyList').innerHTML=[0,1,2,3].map(s=>{const p=NET.players.find(p=>p.slot===s);return '<li style="border-color:'+SLOT_COL[s]+'">'+(p?'<b style="color:'+SLOT_COL[s]+'">'+(s+1)+'P</b> '+p.name+(p.id===meId?' (나)':'')+(p.id===0?' 👑':'')+'<span>'+CHARS[p.ch].name+'</span><div class="rd '+(p.ready?'on':'')+'">'+(p.ready?'✔ 준비 완료':'준비 중…')+'</div>':'<i>빈 자리</i>')+'</li>'}).join('');

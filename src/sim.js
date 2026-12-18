@@ -1,10 +1,16 @@
 // ===== 게임 시뮬레이션 (방장/로컬에서만 돌아감) =====
 const W=800,H=450;
 // 맵 목록. main=본 무대(벽 붙기 가능), plats=아래에서 뚫고 올라갈 수 있는 발판
+// th=배경 테마(0 노을,1 얼음,2 벚꽃,3 사막,4 도시), s=맵 크기 배율(1.5면 화면이 1.5배 넓게 보임, 3~4인용 big:1)
 const STAGES=[
- {name:'노을 신전',main:{x0:150,x1:650,y:340,b:410},plats:[{x0:212,x1:342,y:262},{x0:458,x1:588,y:262},{x0:340,x1:460,y:186}],blast:{l:-110,r:910,t:-210,b:590}},
- {name:'얼음 호수',main:{x0:120,x1:680,y:350,b:405},plats:[{x0:190,x1:310,y:272},{x0:490,x1:610,y:272}],blast:{l:-110,r:910,t:-210,b:590}},
- {name:'벚꽃 성',main:{x0:215,x1:585,y:330,b:420},plats:[{x0:95,x1:205,y:262},{x0:595,x1:705,y:262},{x0:335,x1:465,y:200}],blast:{l:-110,r:910,t:-210,b:590}}
+ {name:'노을 신전',th:0,main:{x0:150,x1:650,y:340,b:410},plats:[{x0:212,x1:342,y:262},{x0:458,x1:588,y:262},{x0:340,x1:460,y:186}],blast:{l:-110,r:910,t:-210,b:590}},
+ {name:'얼음 호수',th:1,main:{x0:120,x1:680,y:350,b:405},plats:[{x0:190,x1:310,y:272},{x0:490,x1:610,y:272}],blast:{l:-110,r:910,t:-210,b:590}},
+ {name:'벚꽃 성',th:2,main:{x0:215,x1:585,y:330,b:420},plats:[{x0:95,x1:205,y:262},{x0:595,x1:705,y:262},{x0:335,x1:465,y:200}],blast:{l:-110,r:910,t:-210,b:590}},
+ {name:'사막 오아시스',th:3,main:{x0:170,x1:630,y:345,b:410},plats:[{x0:200,x1:320,y:275},{x0:345,x1:455,y:210},{x0:480,x1:600,y:275}],blast:{l:-110,r:910,t:-210,b:590}},
+ {name:'네온 시티 옥상',th:4,main:{x0:140,x1:660,y:335,b:400},plats:[{x0:170,x1:270,y:255},{x0:530,x1:630,y:255},{x0:300,x1:500,y:185}],blast:{l:-110,r:910,t:-210,b:590}},
+ {name:'노을 대신전',th:0,s:1.5,big:1,main:{x0:200,x1:1000,y:510,b:600},plats:[{x0:290,x1:470,y:410},{x0:730,x1:910,y:410},{x0:510,x1:690,y:320},{x0:80,x1:200,y:450},{x0:1000,x1:1120,y:450}],blast:{l:-165,r:1365,t:-315,b:885}},
+ {name:'얼음 대빙하',th:1,s:1.5,big:1,main:{x0:170,x1:1030,y:525,b:605},plats:[{x0:240,x1:400,y:420},{x0:800,x1:960,y:420},{x0:450,x1:750,y:335},{x0:540,x1:660,y:245}],blast:{l:-165,r:1365,t:-315,b:885}},
+ {name:'사막 대피라미드',th:3,s:1.5,big:1,main:{x0:230,x1:970,y:500,b:590},plats:[{x0:310,x1:520,y:415},{x0:680,x1:890,y:415},{x0:420,x1:780,y:330},{x0:530,x1:670,y:245}],blast:{l:-165,r:1365,t:-315,b:885}}
 ];
 let STAGE=STAGES[0];
 function setStage(i){STAGE=STAGES[i]||STAGES[0]}
@@ -29,8 +35,8 @@ function placeFighters(G){
  G.fighters.forEach((F,i)=>{
   const C=CHARS[F.ch];
   F.x=STAGE.main.x0+60+i*((STAGE.main.x1-STAGE.main.x0-120)/Math.max(1,n-1));
-  if(n===1)F.x=W/2;
-  F.y=STAGE.main.y;F.vx=F.vy=0;F.face=F.x<W/2?1:-1;F.gr=true;F.jumps=C.jumps-1;
+  const cx=(STAGE.main.x0+STAGE.main.x1)/2;if(n===1)F.x=cx;
+  F.y=STAGE.main.y;F.vx=F.vy=0;F.face=F.x<cx?1:-1;F.gr=true;F.jumps=C.jumps-1;
   F.dmg=0;F.buff=0;F.pow=0;F.st='idle';F.mv=null;F.mf=0;F.stun=0;F.inv=0;F.dead=0;F.score=0;F.lastBy=-1;F.airUp=0;F.tum=0;
  });
  G.projs=[];
@@ -51,7 +57,6 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
   dmg*=0.5;G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'})}}
  T.dmg+=dmg;
- if(T.buff>0){T.buff--;G.events.push({e:'txt',x:T.x,y:T.y-62,s:'강화 -1',c:'#ff8a3c'})} // 람무아이 강화는 맞을 때마다 1번씩 사라짐
  // 필살기를 맞히면 (미트볼 같은 투사체 포함) 공중 점프 1번과 ↑기술을 다시 쓸 수 있음
  if((A.st==='move'&&A.mv==='sp'&&melee)||hb.k==='meatball'){A.jumps=Math.max(A.jumps,1);A.airUp=0}
  const pct=T.dmg/CT.hp*100;
@@ -161,7 +166,7 @@ function wallCheck(F,dir,h){
 function koCheck(G,F){
  const b=STAGE.blast;
  if(F.x<b.l||F.x>b.r||F.y<b.t||F.y>b.b){
-  const ex=Math.max(0,Math.min(W,F.x)),ey=Math.max(0,Math.min(H,F.y-20));
+  const sc=STAGE.s||1,ex=Math.max(0,Math.min(W*sc,F.x)),ey=Math.max(0,Math.min(H*sc,F.y-20));
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
   const A=F.lastBy>=0&&G.frame-F.lastT<480?G.fighters.find(o=>o.id===F.lastBy&&o!==F):null;
   if(A)A.score+=1;else F.score-=1; // 혼자 떨어지면 -1 (마이너스까지 내려감)
@@ -171,7 +176,7 @@ function koCheck(G,F){
 function respawn(F){
  F.buff=0;F.pow=0;
  const C=CHAR(F);
- F.x=W/2+(F.slot%2?-36:36)*(F.slot>>1?2:1);F.y=50;F.vx=0;F.vy=0;F.st='air';F.gr=false;F.inv=120;F.dmg=0;F.jumps=C.jumps-1;F.airUp=0;F.wj=0;F.wt=0;F.wl=0;F.mv=null;F.an=0;
+ const sc=STAGE.s||1;F.x=(STAGE.main.x0+STAGE.main.x1)/2+(F.slot%2?-36:36)*(F.slot>>1?2:1)*sc;F.y=STAGE.main.y-290*sc;F.vx=0;F.vy=0;F.st='air';F.gr=false;F.inv=120;F.dmg=0;F.jumps=C.jumps-1;F.airUp=0;F.wj=0;F.wt=0;F.wl=0;F.mv=null;F.an=0;
 }
 
 function stepFighter(G,F,inp){

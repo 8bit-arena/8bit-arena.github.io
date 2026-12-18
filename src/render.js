@@ -350,8 +350,8 @@ function drawMeatball(ctx,x,y,r,spin){
 // --- 배경 ---
 let BG=null;
 function makeBG(){
- const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- const th=Math.max(0,STAGES.indexOf(STAGE));
+ let c=document.createElement('canvas');c.width=W;c.height=H;let g=c.getContext('2d');
+ const th=STAGE.th||0;
  let s=7+th*13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
  let pal;
  if(th===1){ // 얼음 호수: 밤하늘 + 오로라 + 눈 덮인 산 + 침엽수
@@ -384,6 +384,26 @@ function makeBG(){
   for(let i=0;i<60;i++){g.fillStyle=rnd()>0.5?'#ffb8d0':'#fff0f6';g.fillRect(rnd()*W|0,rnd()*H|0,2,1)}
   g.fillStyle='#8a5a70';g.fillRect(0,388,W,H-388);
   pal={top:'#c8a868',top2:'#a08048',edge:'#b03030',wallA:'#8a8478',wallB:'#7a7468',brick:'#5a5448',rim:'#a8a090',grass:'#e8c880',plat:'#3a2a2a',plat2:'#b03030',platLine:'#1a1010'};
+ }else if(th===3){ // 사막: 뜨거운 하늘 + 큰 해 + 피라미드 + 모래 언덕 + 야자수
+  const sky=['#f8c060','#f8b458','#f4a450','#f09448','#e88440','#e07438','#d86430'];
+  g.fillStyle=sky[sky.length-1];g.fillRect(0,0,W,H);for(let i=0;i<sky.length;i++){g.fillStyle=sky[i];g.fillRect(0,i*43,W,44)}
+  disc(g,610,110,46,'#fff0b0');disc(g,610,110,40,'#fff8d8');
+  for(const [px0,pw,ph,cl] of [[60,220,130,'#c88a48'],[300,170,100,'#b87a40'],[520,260,150,'#c88a48']]){for(let y=0;y<ph;y++){const w=Math.round(pw/2*(y/ph));g.fillStyle=y%10<1?'#a86a38':cl;g.fillRect(px0+pw/2-w,380-ph+y,w*2,1)}g.fillStyle='#e0a860';for(let y=0;y<ph;y++){const w=Math.round(pw/2*(y/ph));g.fillRect(px0+pw/2-w,380-ph+y,Math.max(1,w*0.5),1)}}
+  g.fillStyle='#e8b060';for(let x=0;x<W;x++){const h=30+Math.sin(x*0.011)*16+Math.sin(x*0.04)*5;g.fillRect(x,392-h,1,h+80)}
+  g.fillStyle='#d89a50';for(let x=0;x<W;x++){const h=18+Math.sin(x*0.02+2)*10;g.fillRect(x,412-h,1,h+60)}
+  for(const tx of [40,720]){g.fillStyle='#5a3a20';for(let i=0;i<50;i++)g.fillRect(tx+Math.round(Math.sin(i*0.05)*6),340+i,4,1);g.fillStyle='#3a8a3a';for(let k=0;k<5;k++){const a=-2.6+k*0.55;for(let r=0;r<26;r++)g.fillRect(tx+2+Math.round(Math.cos(a)*r),340+Math.round(Math.sin(a)*r*0.7+r*r*0.012),3,2)}}
+  pal={top:'#f0d090',top2:'#d8b070',edge:'#c89858',wallA:'#c08850',wallB:'#b07c48',brick:'#906038',rim:'#d8a868',grass:'#f8e0a0',plat:'#e0b870',plat2:'#b88a48',platLine:'#8a6030'};
+ }else if(th===4){ // 네온 시티: 보랏빛 밤하늘 + 빌딩 숲 + 불 켜진 창문 + 네온 간판
+  const sky=['#120a28','#1a0e36','#221244','#2a1650','#341a5c','#3e1e66','#4a2270'];
+  g.fillStyle=sky[sky.length-1];g.fillRect(0,0,W,H);for(let i=0;i<sky.length;i++){g.fillStyle=sky[i];g.fillRect(0,i*43,W,44)}
+  for(let i=0;i<70;i++){g.fillStyle='#d8c8ff';g.fillRect(rnd()*W|0,rnd()*140|0,1,1)}
+  disc(g,120,80,22,'#f0e8ff');disc(g,128,74,20,'#221244');
+  for(const [layer,base,cl,win] of [[0,300,'#2a1a48','#6a5a9a'],[1,360,'#1a1030','#ffd870']]){let x=-10;while(x<W){const w=40+rnd()*60|0,h=(layer?80:140)+rnd()*(layer?90:110)|0;g.fillStyle=cl;g.fillRect(x,base-h+(layer?60:0),w,h+200);
+    for(let wy=base-h+(layer?66:8);wy<base+(layer?60:0)-6;wy+=9)for(let wx=x+5;wx<x+w-5;wx+=8)if(rnd()<0.45){g.fillStyle=win;g.fillRect(wx,wy,3,4)}
+    if(layer&&rnd()<0.35){const nc=['#ff3c8a','#3cf0ff','#ffe03c'][rnd()*3|0];g.fillStyle=nc;g.fillRect(x+6,base-h+50,w-12,3);g.fillRect(x+6,base-h+50,3,12)}
+    x+=w+2}}
+  g.fillStyle='#0e0820';g.fillRect(0,400,W,H-400);
+  pal={top:'#8a8a9a',top2:'#6a6a7a',edge:'#3cf0ff',wallA:'#4a4a5a',wallB:'#40404e',brick:'#30303c',rim:'#6a6a7a',grass:'#ff3c8a',plat:'#9a9aae',plat2:'#6a6a80',platLine:'#3cf0ff'};
  }else{ // 노을 신전
   const sky=['#2a1b4a','#3b2460','#5a2f72','#86407a','#b85a70','#e07a5f','#f2a65a'];
   g.fillStyle=sky[sky.length-1];g.fillRect(0,0,W,H);for(let i=0;i<sky.length;i++){g.fillStyle=sky[i];g.fillRect(0,i*43,W,44)}
@@ -397,6 +417,8 @@ function makeBG(){
   g.fillRect(0,378,W,H-378);
   pal={top:'#4caf50',top2:'#2e7d32',edge:'#8a7a9a',wallA:'#6a5a7a',wallB:'#5a4a6a',brick:'#4a3a5a',rim:'#8a7a9a',grass:'#66c26a',plat:'#b07840',plat2:'#7a4e28',platLine:'#5a3a20'};
  }
+ // 큰 맵(3~4인용): 배경 풍경을 맵 배율만큼 키운 뒤 그 위에 무대를 그림
+ const SC=STAGE.s||1;if(SC!==1){const big=document.createElement('canvas');big.width=Math.round(W*SC);big.height=Math.round(H*SC);const bg=big.getContext('2d');bg.imageSmoothingEnabled=false;bg.drawImage(c,0,0,big.width,big.height);c=big;g=bg}
  // 본 무대: 윗면 + 매달릴 수 있는 곧은 절벽 벽 + 아래로 좁아지는 바위
  const m=STAGE.main;
  g.fillStyle=OL;g.fillRect(m.x0-1,m.y-1,m.x1-m.x0+2,m.b-m.y+2);
@@ -438,7 +460,7 @@ function onEvent(ev,view){
    const ang=Math.atan2(-ev.dy||0,-ev.dx||0);
    for(let i=0;i<40;i++){const a=ang+(Math.random()-0.5)*1.2,s=3+Math.random()*7;FX.parts.push({x:ev.x,y:ev.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:40,ml:40,c:['#ffffff','#ffe066','#ff6040','#ff3080'][i%4],s:3})}
    FX.parts.push({x:ev.x,y:ev.y,beam:1,a:ang,life:30,ml:30,c:'#ffffff'});
-   FX.texts.push({x:Math.max(40,Math.min(W-40,ev.x)),y:Math.max(30,Math.min(H-60,ev.y)),s:'KO!',c:'#ff5050',life:70,vy:-0.3,sz:22});
+   FX.texts.push({x:Math.max(40,Math.min(W*(STAGE.s||1)-40,ev.x)),y:Math.max(30,Math.min(H*(STAGE.s||1)-60,ev.y)),s:'KO!',c:'#ff5050',life:70,vy:-0.3,sz:22});
    sfx('ko');break}
   case 'jump':burst(ev.x,ev.y,5,['#e8d8c8'],1.2,14,2,-0.02);sfx('jump');break;
   case 'djump':FX.parts.push({x:ev.x,y:ev.y,ring:1,r:2,life:12,ml:12,c:'#ffffff'});sfx('jump');break;
@@ -485,15 +507,20 @@ function isActive(F){if(F.st!=='move')return false;const M=CHARS[F.ch].moves[F.m
 
 // --- 전체 그리기 ---
 let HAT_OUT=new Set();
-function render(ctx,view,meId){
+let WC=null;
+function render(ctx0,view,meId){
  HAT_OUT=new Set(view.p.filter(P=>P.k==='hat').map(P=>P.own));
  if(!BG||BG.stage!==STAGE)makeBG();
- ctx.imageSmoothingEnabled=false;
+ // 큰 맵은 넓은 세계 캔버스에 그린 뒤 화면 크기로 줄여서 보여줌
+ const SC=STAGE.s||1,WW=W*SC,WH=H*SC;
+ if(SC!==1&&(!WC||WC.width!==Math.round(WW))){WC=document.createElement('canvas');WC.width=Math.round(WW);WC.height=Math.round(WH)}
+ const ctx=SC!==1?WC.getContext('2d'):ctx0;
+ ctx.imageSmoothingEnabled=false;ctx0.imageSmoothingEnabled=false;
  ctx.save();
  const sx=FX.shake?Math.round((Math.random()-0.5)*FX.shake):0,sy=FX.shake?Math.round((Math.random()-0.5)*FX.shake):0;
  ctx.translate(sx,sy);
  ctx.drawImage(BG,0,0);
- if(FX.spFlash){ctx.fillStyle='rgba(10,0,20,'+(0.55*Math.min(1,FX.spFlash.t/12))+')';ctx.fillRect(-20,-20,W+40,H+40)}
+ if(FX.spFlash){ctx.fillStyle='rgba(10,0,20,'+(0.55*Math.min(1,FX.spFlash.t/12))+')';ctx.fillRect(-20,-20,WW+40,WH+40)}
  // 투사체
  for(const P of view.p){
   if(P.k==='pizza'){const a=P.spin;disc(ctx,P.x,P.y,7,OL);disc(ctx,P.x,P.y,6,'#f0b040');disc(ctx,P.x,P.y,4,'#e05a2a');for(let i=0;i<3;i++)rect(ctx,P.x+Math.cos(a+i*2.1)*2.5-1,P.y+Math.sin(a+i*2.1)*2.5-1,2,2,'#a01818')}
@@ -567,11 +594,13 @@ function render(ctx,view,meId){
  }
  for(const t of FX.texts){ctx.font=t.sz+'px Galmuri11, monospace';ctx.textAlign='center';ctx.fillStyle=OL;ctx.fillText(t.s,Math.round(t.x)+1,Math.round(t.y)+1);ctx.fillStyle=t.c;ctx.globalAlpha=Math.min(1,t.life/15);ctx.fillText(t.s,Math.round(t.x),Math.round(t.y));ctx.globalAlpha=1}
  ctx.restore();
+ if(SC!==1){ctx0.imageSmoothingEnabled=true;ctx0.drawImage(WC,0,0,W,H);ctx0.imageSmoothingEnabled=false}
+ {const ctx=ctx0;
  // 화면 밖 표시
  for(const F of view.f){
   if(F.st==='dead'||F.gone)continue;
-  if(F.x<0||F.x>W||F.y<0||F.y>H+10){
-   const ex=Math.max(14,Math.min(W-14,F.x)),ey=Math.max(14,Math.min(H-60,F.y-20));
+  if(F.x<0||F.x>WW||F.y<0||F.y>WH+10){
+   const ex=Math.max(14,Math.min(W-14,F.x/SC)),ey=Math.max(14,Math.min(H-60,(F.y-20)/SC));
    disc(ctx,ex,ey,11,OL);disc(ctx,ex,ey,10,SLOT_COL[F.slot]);disc(ctx,ex,ey,8,'#2a1b4a');
    const mini={...F,x:ex,y:ey+7};ctx.save();ctx.beginPath();ctx.arc(ex,ey,8,0,7);ctx.clip();drawFighter(ctx,mini,{pose:P({})});ctx.restore();
   }
@@ -579,6 +608,7 @@ function render(ctx,view,meId){
  if(FX.flash>0){ctx.fillStyle='rgba(255,255,255,'+(FX.flash/10)+')';ctx.fillRect(0,0,W,H)}
  if(FX.spFlash)drawSpBanner(ctx,view);
  drawHUD(ctx,view,meId);
+ }
 }
 // 필살기 게이지가 가득 차면 몸 주위로 넘실거리는 노란 오라
 // 캐릭터 실루엣을 노랗게 칠해 여러 방향으로 살짝 밀어 겹쳐 그림 → 몸 모양을 따라 끊김 없이 일렁임
