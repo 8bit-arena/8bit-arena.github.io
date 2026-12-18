@@ -63,11 +63,14 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const r=ang*Math.PI/180;
  T.vx=Math.cos(r)*kb*dirX;T.vy=-Math.sin(r)*kb;
  if(T.vy<-0.5)T.gr=false;
+ // 연속으로 맞는 횟수 (같은 사람에게 기절 중이거나 막 풀린 직후 또 맞으면 +1)
+ T.cmb=(T.lastBy===A.id&&(T.st==='hit'||G.frame-T.lastT<24))?(T.cmb||0)+1:0;
  T.st='hit';T.mv=null;T.mf=0;T.an=0;
  // 기절 시간: 체력이 줄수록 서서히 늘지만 최대 40프레임(0.67초)까지만
  T.stun=Math.max(8,Math.min(40,Math.round(6+kb*1.3+pct*0.12)));
- // 이득 프레임: 직접 때린 기술이 맞으면 때린 쪽의 남은 후딜(맞히면 절반)보다 맞은 쪽이 더 오래 묶임
- if(melee&&A.st==='move'&&!hb.lock){const M=CA.moves[A.mv];if(M&&!M.hits.some(h=>h.lock)){const la=M.hits.reduce((a,h)=>Math.max(a,h.f1),0),rem=Math.max(0,la-A.mf)+Math.max(0,M.len-Math.max(A.mf,la))*0.5;T.stun=Math.max(T.stun,Math.min(50,Math.ceil(rem)+8))}}
+ const dec=Math.max(0.5,1-0.15*T.cmb);T.stun=Math.max(6,Math.round(T.stun*dec)); // 연속으로 맞을수록 기절이 짧아짐
+ // 이득 프레임: 첫 타는 때린 쪽이 4프레임 이득, 연속으로 맞힐수록 3프레임씩 줄고 기절도 짧아짐 (무한 콤보 방지)
+ if(melee&&A.st==='move'&&!hb.lock){const M=CA.moves[A.mv];if(M&&!M.hits.some(h=>h.lock)){const la=M.hits.reduce((a,h)=>Math.max(a,h.f1),0),rem=Math.max(0,la-A.mf)+Math.max(0,M.len-Math.max(A.mf,la))*0.5;const adv=4-3*T.cmb;if(kb<9)T.stun=Math.max(6,Math.min(T.stun,Math.ceil(rem)+adv))}}
  T.jumps=Math.max(T.jumps,1);T.airUp=0; // 맞으면 공중 점프 1회와 복귀기를 돌려줌
  // 연타 필살기: 첫 타가 맞으면 상대를 붙잡아 마무리까지 확정
  if(hb.lock){T.lock={by:A.id,mv:A.mv,dx:hb.lock[0],dy:hb.lock[1]};T.vx=T.vy=0;T.stun=999;T.tum=0}
@@ -103,7 +106,8 @@ function landCheck(F,prevY){
  const m=STAGE.main;
  if(F.x>=m.x0-6&&F.x<=m.x1+6&&prevY<=m.y+0.01&&F.y>=m.y){F.y=m.y;return true}
  if(F.drop>0)return false;
- for(const p of STAGE.plats)if(F.x>=p.x0&&F.x<=p.x1&&prevY<=p.y+0.01&&F.y>=p.y){F.y=p.y;return true}
+ if(F.hD)return false; // 공중에서 ↓를 누르고 있으면 발판을 그냥 통과
+for(const p of STAGE.plats)if(F.x>=p.x0&&F.x<=p.x1&&prevY<=p.y+0.01&&F.y>=p.y){F.y=p.y;return true}
  return false;
 }
 function onGround(F){
@@ -169,6 +173,7 @@ function stepFighter(G,F,inp){
  const C=CHAR(F),h=inp.held,p=inp.pressed;
  if(F.gone)return;
  if(F.st==='dead'){if(--F.dead<=0)respawn(F);return}
+ F.hD=!!(h&IN.D)&&F.st==='air';
  if(F.inv>0)F.inv--;
  F.an++;
  const act=G.phase==='fight';
