@@ -50,6 +50,8 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
   dmg*=0.5;G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'})}}
  T.dmg+=dmg;
+ // 필살기를 맞히면 (미트볼 같은 투사체 포함) 공중 점프 1번과 ↑기술을 다시 쓸 수 있음
+ if((A.st==='move'&&A.mv==='sp'&&melee)||hb.k==='meatball'){A.jumps=Math.max(A.jumps,1);A.airUp=0}
  const pct=T.dmg/CT.hp*100;
  // 체력이 줄수록 넉백이 가파르게 커짐 (체력이 적을 때 마무리가 잘 되게)
  const r100=Math.min(pct,130)/100;
@@ -190,7 +192,7 @@ function stepFighter(G,F,inp){
   if(M.fx)M.fx(F,F.mf,G);
   if(!F.gr&&act)F.vx+=dir*0.15;
   physics(G,F,GRAV,0);
-  if(F.gr)F.vx*=0.88;else F.vx*=0.99;
+  if(F.gr||Math.abs(F.vx)>C.spd*1.1)F.vx*=0.88;else F.vx*=0.99; // 공중 돌진도 땅에서와 같은 거리만 가게
   const mx=C.spd*1.0;if(!F.gr&&Math.abs(F.vx)>Math.max(mx,10))F.vx*=0.95;
   for(const hb of M.hits)if(F.mf>=hb.f0&&F.mf<=hb.f1)checkHits(G,F,F,hbRect(F,hb),hb,F.face,hb.g);
   // 연타 필살기: 첫 타가 빗나가면 후속타 없이 후딜레이

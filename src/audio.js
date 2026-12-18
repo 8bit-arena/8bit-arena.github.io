@@ -2,7 +2,7 @@
 let AC=null,MUTE=false;
 function ldVol(k,d){const v=parseInt(typeof localStorage!=='undefined'?localStorage.getItem(k):'',10);return isNaN(v)?d:Math.max(0,Math.min(100,Math.round(v/5)*5))}
 let VOL_BGM=ldVol('pxVolBgm',40),VOL_SFX=ldVol('pxVolSfx',100);
-function setVol(kind,v){v=Math.max(0,Math.min(100,Math.round(v/5)*5));if(kind==='bgm'){VOL_BGM=v;if(BGM)BGM.volume=v/100;bgmUpdate()}else VOL_SFX=v;try{localStorage.setItem(kind==='bgm'?'pxVolBgm':'pxVolSfx',v)}catch(e){}return v}
+function setVol(kind,v){v=Math.max(0,Math.min(100,Math.round(v/5)*5));if(kind==='bgm'){VOL_BGM=v;if(BGM)BGM.volume=v/100;if(BAT)BAT.volume=v/100;bgmUpdate()}else VOL_SFX=v;try{localStorage.setItem(kind==='bgm'?'pxVolBgm':'pxVolSfx',v)}catch(e){}return v}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();loadSounds()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 // 녹음된 효과음 (sounds 폴더). 못 불러오면 합성음으로 대신함
 const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill'};
@@ -10,12 +10,19 @@ function loadSounds(){if(!AC||loadSounds.done)return;loadSounds.done=1;
  for(const k in SND_FILES)fetch('sounds/'+SND_FILES[k]+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SND[k]=buf}).catch(()=>{})}
 function playS(k,vol){const a=ac();if(!a)return true;if(MUTE||!VOL_SFX)return true;if(!SND[k])return false;
  const s=a.createBufferSource(),g=a.createGain();s.buffer=SND[k];g.gain.value=(vol||1)*VOL_SFX/100;s.connect(g);g.connect(a.destination);s.start();return true}
-// 로비/대기실 배경 음악 (반복)
-const BGM=typeof Audio!=='undefined'?new Audio('sounds/lobby_bgm.mp3'):null;if(BGM){BGM.loop=true;BGM.volume=VOL_BGM/100;BGM.preload='auto'}
-let bgmWant=false;
-function bgmUpdate(want){if(want!==undefined)bgmWant=want;if(!BGM)return;if(bgmWant&&!MUTE&&VOL_BGM>0){const p=BGM.play();if(p&&p.catch)p.catch(()=>sndTip(true))}else{BGM.pause();sndTip(false)}}
+// 로비/대기실 배경 음악 (반복) + 게임 중 전투 음악 (랜덤, 끝나면 다시 랜덤)
+const HAS_AUDIO=typeof Audio!=='undefined';
+const BGM=HAS_AUDIO?new Audio('sounds/lobby_bgm.mp3'):null;if(BGM){BGM.loop=true;BGM.volume=VOL_BGM/100;BGM.preload='auto'}
+const BAT_N=5,BAT=HAS_AUDIO?new Audio():null;let batLast=-1;
+function batNext(){if(!BAT)return;let i=Math.floor(Math.random()*BAT_N);if(BAT_N>1&&i===batLast)i=(i+1+Math.floor(Math.random()*(BAT_N-1)))%BAT_N;batLast=i;BAT.src='sounds/battle_bgm'+(i+1)+'.mp3';BAT.volume=VOL_BGM/100}
+if(BAT){BAT.addEventListener('ended',()=>{batNext();bgmUpdate()})}
+let bgmWant=false; // false | 'lobby'(true) | 'battle'
+function bgmUpdate(want){if(want!==undefined){const w=want===true?'lobby':want;if(w==='battle'&&bgmWant!=='battle')batNext();bgmWant=w}
+ if(!BGM)return;const on=!MUTE&&VOL_BGM>0,cur=bgmWant==='battle'?BAT:bgmWant?BGM:null;
+ for(const el of [BGM,BAT])if(el&&el!==cur&&!el.paused)el.pause();
+ if(cur&&on){const p=cur.play();if(p&&p.catch)p.catch(()=>sndTip(true))}else{if(cur)cur.pause();sndTip(false)}}
 function sndTip(on){const e=typeof document!=='undefined'&&document.getElementById('sndTip');if(e)e.classList.toggle('on',!!on)}
-if(BGM)BGM.addEventListener('playing',()=>sndTip(false));
+for(const el of [BGM,BAT])if(el)el.addEventListener('playing',()=>sndTip(false));
 if(typeof window!=='undefined'){const kick=()=>{sndTip(false);ac();bgmUpdate()};addEventListener('pointerdown',kick);addEventListener('keydown',kick);addEventListener('touchstart',kick)}
 function tone(type,f0,f1,dur,vol,delay){
  const a=ac();if(!a||MUTE||!VOL_SFX)return;vol*=VOL_SFX/100;const t=a.currentTime+(delay||0);

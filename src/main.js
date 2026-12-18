@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.9.2';
+const VERSION='0.9.3';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -42,7 +42,7 @@ function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=Math.
 addEventListener('resize',fit);fit();
 
 // ---------- 화면 전환 ----------
-function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);bgmUpdate(id!=='game')} // 게임 화면 말고는 로비 음악
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);bgmUpdate(id==='game'?'battle':'lobby')} // 게임 화면은 전투 음악, 나머지는 로비 음악
 function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||2500)}
 const myName=()=>($('name').value.trim()||'플레이어').slice(0,10);
 $('name').value=localStorage.getItem('pxName')||'';
