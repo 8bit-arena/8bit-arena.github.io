@@ -30,7 +30,7 @@ const CHARS={
    2:{name:'엉덩이 박치기',len:32,tip:'hip',
       kf:[K(0),K(4,{flip:1,lean:20,fa1:-20,fa2:-40,ba1:-30,ba2:-60,fl1:40,fl2:-10,bl1:-10,bl2:-30}),K(9,Object.assign({},B_BUTT,{lean:35})),K(10,B_BUTT),K(18,B_BUTT),K(32)],
       hits:[HB(10,15,-2,-30,28,22,11,5.5,10,38)],
-      fx:(F,f,G)=>{if(f===10){F.vx=5*F.face;G.events.push({e:'txt',x:F.x+F.face*16,y:F.y-34,s:'뿌웅!',c:'#ffd23c'})}}},
+      fx:(F,f,G)=>{if(f===10){F.vx=11*F.face;G.events.push({e:'txt',x:F.x+F.face*16,y:F.y-34,s:'뿌웅!',c:'#ffd23c'})}}},
    3:{name:'스파게티 채찍',len:34,tip:'fh',prop:'noodle',
       kf:[K(0),K(10,{lean:-15,fa1:-150,fa2:-175}),K(12,{lean:18,fa1:95,fa2:95}),K(18,{lean:18,fa1:95,fa2:95}),K(34)],
       hits:[HB(11,16,16,-36,58,14,8,4.5,7.5,28)]},
