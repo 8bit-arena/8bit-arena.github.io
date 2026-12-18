@@ -133,11 +133,11 @@ const CHARS={
       fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}if(f>48){F.vx*=0.85;F.vy=Math.min(F.vy,1.2)}}}
   }},
  sergei:{cheer:'하라쇼!',
-  name:'세르게이',from:'러시아',desc:'시베리아 벌목꾼 출신 상남자. 웬만한 공격은 몸으로 받아내며 밀고 들어간다. 느리지만 한 방이 가장 세다.',
+  name:'세르게이',from:'러시아',desc:'붉은 별 털모자를 쓴 옛 소련 군인 출신 상남자. 웬만한 공격은 몸으로 받아내며 밀고 들어간다. 느리지만 한 방이 가장 세다.',
   jump:9,jumps:2,hurt:{w:26,h:44},
   bars:{hp:10,atk:10,def:5,spd:3},
   body:{thigh:9,shin:8,torso:16,uarm:9,farm:9,headR:6,limbW:6,legW:6,torsoW:15},
-  col:{skin:'#f0c8a8',top:'#f4f4f4',topAcc:'#2a4aa0',armU:'#f0c8a8',armL:'#f0c8a8',legU:'#4a5a3a',legL:'#4a5a3a',hand:'#f0c8a8',foot:'#2a2a2a',hair:'#c89a5a',main:'#4aa8e8'},
+  col:{skin:'#f0c8a8',top:'#5e6b3c',topAcc:'#c82020',armU:'#5e6b3c',armL:'#5e6b3c',legU:'#4a5530',legL:'#1c1c1c',hand:'#f0c8a8',foot:'#141414',hair:'#b08850',main:'#4aa8e8'},
   moves:{
    // 곰 훅: 어깨를 크게 뒤로 젖혔다가 옆으로 후려치는 묵직한 훅
    1:{name:'곰 훅',len:34,tip:'fh',

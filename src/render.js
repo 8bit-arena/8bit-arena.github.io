@@ -149,9 +149,13 @@ function drawFighter(ctx,F,opt){
  }else if(F.ch==='andrew'){
   disc(ctx,mid.x+dir*1,mid.y-1,2,flash?'#fff':'#ffffff');
   seg(ctx,W.hip.x,W.hip.y,W.hip.x+(W.neck.x-W.hip.x)*0.15,W.hip.y+(W.neck.y-W.hip.y)*0.15,b.torsoW,flash?'#fff':'#5a3a20');
- }else if(F.ch==='sergei'){ // 줄무늬 러닝셔츠
-  for(let i=1;i<=4;i++){const t=i/5,x=W.hip.x+(W.neck.x-W.hip.x)*t,y=W.hip.y+(W.neck.y-W.hip.y)*t;seg(ctx,x-dir*6,y,x+dir*6,y,2,flash?'#fff':c.topAcc)}
-  seg(ctx,W.hip.x,W.hip.y,W.hip.x+(W.neck.x-W.hip.x)*0.1,W.hip.y+(W.neck.y-W.hip.y)*0.1,b.torsoW,flash?'#fff':'#3a2a1a');
+ }else if(F.ch==='sergei'){ // 소련 군복: 가슴 주머니 + 붉은 깃 + 가죽 허리띠와 별 버클 + 어깨띠
+  const at=t=>({x:W.hip.x+(W.neck.x-W.hip.x)*t,y:W.hip.y+(W.neck.y-W.hip.y)*t});
+  const pk=at(0.66);rect(ctx,pk.x+dir*1-(dir<0?5:0),pk.y-1,5,4,flash?'#fff':'#4a5630');rect(ctx,pk.x+dir*1-(dir<0?5:0),pk.y-1,5,1,flash?'#fff':'#3a4424');
+  seg(ctx,W.neck.x-dir*3,W.neck.y+2,W.neck.x+dir*4,W.neck.y+2,3,flash?'#fff':c.topAcc);
+  const s1=at(0.95),s2=at(0.12);seg(ctx,s1.x-dir*5,s1.y,s2.x+dir*5,s2.y,2,flash?'#fff':'#6a4422');
+  const bl=at(0.12);seg(ctx,bl.x-dir*8,bl.y,bl.x+dir*8,bl.y,5,OL);seg(ctx,bl.x-dir*7,bl.y,bl.x+dir*7,bl.y,3,flash?'#fff':'#6a4422');
+  rect(ctx,bl.x+dir*2-2,bl.y-2,4,4,flash?'#fff':'#e8c040');rect(ctx,bl.x+dir*2-1,bl.y-1,2,2,flash?'#fff':'#c82020');
  }else if(F.ch==='kimura'){ // 붉은 허리띠 + 칼집
   const bx=W.hip.x+(W.neck.x-W.hip.x)*0.18,by=W.hip.y+(W.neck.y-W.hip.y)*0.18;
   seg(ctx,bx-dir*5,by,bx+dir*5,by,3,flash?'#fff':c.topAcc);
@@ -191,9 +195,11 @@ function drawFighter(ctx,F,opt){
   px(1,-3,4,1,'#2a1a10');px(2,-2,2,2,'#111');px(5,-1,3,3,'#e09a6a');px(0,2,8,2,'#2a1a10');px(-1,3,3,1,'#2a1a10');px(6,3,2,1,'#2a1a10');
  }else if(F.ch==='andrew'){
   px(-6,-hr-2,11,4,OL);px(-5,-hr-1,10,3,'#d03030');px(-10,-hr+1,6,2,'#a01f1f');px(-5,-2,2,4,c.hair);px(1,-3,4,1,c.hair);px(2,-1,2,2,'#111');px(3,3,2,1,'#8a5030');
- }else if(F.ch==='sergei'){ // 털모자(귀덮개) + 덥수룩한 수염
-  px(-7,-hr-4,14,6,OL);px(-6,-hr-3,12,5,'#7a5030');px(-6,-hr-4,12,2,'#9a6a40');px(-8,-hr+1,4,7,OL);px(-7,-hr+1,3,6,'#7a5030');
-  px(-4,1,11,6,OL);px(-3,1,10,5,c.hair);px(1,-3,4,1,'#5a3a1a');px(2,-1,2,2,'#111');px(5,0,2,2,'#e09a7a');
+ }else if(F.ch==='sergei'){ // 소련 우샨카(털모자, 귀덮개 내림) + 붉은 별 + 짧은 콧수염과 턱수염 그림자
+  px(-9,-hr-6,17,9,OL);px(-8,-hr-5,15,7,'#8a7a64');px(-8,-hr-5,15,2,'#a89880');px(-8,-hr-1,15,2,'#6e604c');
+  px(-10,-hr+1,5,10,OL);px(-9,-hr+1,4,9,'#8a7a64');px(-9,-hr+6,4,3,'#6e604c');
+  px(2,-hr-4,5,5,OL);px(3,-hr-3,3,3,'#d82828');px(4,-hr-4,1,1,'#d82828');
+  px(1,-3,4,1,'#5a3a1a');px(2,-1,2,2,'#111');px(5,0,2,2,'#e09a7a');px(1,3,7,1,c.hair);px(0,4,8,3,'#d8b090');px(2,6,5,1,'#c09878');
  }else if(F.ch==='kimura'){ // 상투 + 머리띠
   px(-5,-hr-1,10,3,c.hair);px(-6,-hr+1,4,6,c.hair);px(-3,-hr-4,4,3,c.hair);px(-8,-hr-3,4,2,c.hair);
   px(-6,-hr+1,12,2,'#e8e2d0');px(-9,-hr+2,4,1,'#e8e2d0');px(1,-2,4,1,'#151515');px(2,-1,2,2,'#111');px(3,3,2,1,'#a06a50');
