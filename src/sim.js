@@ -51,6 +51,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
   dmg*=0.5;G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'})}}
  T.dmg+=dmg;
+ if(T.buff>0){T.buff--;G.events.push({e:'txt',x:T.x,y:T.y-62,s:'강화 -1',c:'#ff8a3c'})} // 람무아이 강화는 맞을 때마다 1번씩 사라짐
  // 필살기를 맞히면 (미트볼 같은 투사체 포함) 공중 점프 1번과 ↑기술을 다시 쓸 수 있음
  if((A.st==='move'&&A.mv==='sp'&&melee)||hb.k==='meatball'){A.jumps=Math.max(A.jumps,1);A.airUp=0}
  const pct=T.dmg/CT.hp*100;
