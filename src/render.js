@@ -231,7 +231,8 @@ function drawFighter(ctx,F,opt){
  }else if(F.ch==='rodrigo'){ // 짧은 스포츠머리 + 굵은 눈썹 + 콧수염
   px(-6,-hr-1,12,3,c.hair);px(-6,-hr+1,3,4,c.hair);px(0,-3,6,2,c.hair);px(2,-1,2,2,'#111');px(1,2,7,2,c.hair);px(6,0,2,2,'#c07a50');px(-3,1,2,3,'#a86a40');
  }else if(F.ch==='george'){ // 실크해트 + 콧수염 + 외알 안경
-  if(!HAT_OUT.has(F.id)){px(-6,-hr-1,13,2,OL);px(-4,-hr-10,9,10,OL);px(-3,-hr-9,7,8,'#16161c');px(-3,-hr-3,7,2,'#7a1a1a');px(-5,-hr,11,1,'#16161c');}
+  if(F.id===undefined||!HAT_OUT.has(F.id)){px(-6,-hr-1,13,2,OL);px(-4,-hr-10,9,10,OL);px(-3,-hr-9,7,8,'#16161c');px(-3,-hr-3,7,2,'#7a1a1a');px(-5,-hr,11,1,'#16161c');}
+  else{px(-6,-hr-1,12,3,c.hair);px(-4,-hr-2,8,1,c.hair)} // 모자를 던진 동안은 가르마 탄 머리가 보임
   px(-6,-hr+1,3,4,c.hair);px(1,-3,4,1,c.hair);px(2,-1,2,2,'#111');px(1,2,7,2,c.hair);px(7,1,1,2,c.hair);
   if(!flash){ctx.strokeStyle='#e8c860';ctx.lineWidth=1;ctx.beginPath();ctx.arc(hx+dir*3,hy,2.5,0,7);ctx.stroke();rect(ctx,dir>0?hx+3:hx-4,hy+2,1,5,'#e8c860')}
  }else if(F.ch==='cleo'){ // 단발 흑발 + 황금 머리띠와 코브라 장식 + 진한 눈화장

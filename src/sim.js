@@ -46,7 +46,7 @@ function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb
 function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const CA=CHAR(A),CT=CHAR(T);
  let dmg=hb.dmg*CA.atk/CT.def;
- const pw=melee&&A.pow&&A.st==='move';if(pw)dmg*=1.4; // 람무아이로 강해진 공격
+ const pw=melee&&A.pow&&A.st==='move';if(pw)dmg*=2; // 람무아이로 강해진 공격: 데미지 2배
  // 버팀(세르게이 돌진 등): 맞으면 끊기지만 피해가 절반
  if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
   dmg*=0.5;G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'})}}
@@ -309,7 +309,7 @@ function snapshot(G){
  const r=v=>Math.round(v*10)/10;
  return {sg:G.stage,fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
   f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0})),
-  p:G.projs.map(P=>({id:P.id,k:P.k,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx)})),
+  p:G.projs.map(P=>({id:P.id,k:P.k,own:P.own,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx)})),
   ev:G.events};
 }
 function viewOf(G){ // 로컬/방장도 같은 모양으로 그림
