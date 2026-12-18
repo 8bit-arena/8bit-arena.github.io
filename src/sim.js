@@ -69,8 +69,8 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  // 기절 시간: 체력이 줄수록 서서히 늘지만 최대 40프레임(0.67초)까지만
  T.stun=Math.max(8,Math.min(40,Math.round(6+kb*1.3+pct*0.12)));
  const dec=Math.max(0.5,1-0.15*T.cmb);T.stun=Math.max(6,Math.round(T.stun*dec)); // 연속으로 맞을수록 기절이 짧아짐
- // 이득 프레임: 첫 타는 때린 쪽이 4프레임 이득, 연속으로 맞힐수록 3프레임씩 줄고 기절도 짧아짐 (무한 콤보 방지)
- if(melee&&A.st==='move'&&!hb.lock){const M=CA.moves[A.mv];if(M&&!M.hits.some(h=>h.lock)){const la=M.hits.reduce((a,h)=>Math.max(a,h.f1),0),rem=Math.max(0,la-A.mf)+Math.max(0,M.len-Math.max(A.mf,la))*0.5;const adv=4-3*T.cmb;if(kb<9)T.stun=Math.max(6,Math.min(T.stun,Math.ceil(rem)+adv))}}
+ // 이득 프레임: 평타 2대까지는 때린 쪽 이득, 3대째부터는 맞은 쪽이 먼저 풀림 (무한 콤보 방지)
+ if(melee&&A.st==='move'&&!hb.lock){const M=CA.moves[A.mv];if(M&&!M.hits.some(h=>h.lock)){const la=M.hits.reduce((a,h)=>Math.max(a,h.f1),0),rem=Math.max(0,la-A.mf)+Math.max(0,M.len-Math.max(A.mf,la))*0.5;const adv=[5,4,0,-3,-5][Math.min(T.cmb,4)];if(kb<9)T.stun=Math.max(6,Math.min(T.stun,Math.ceil(rem)+adv))}}
  T.jumps=Math.max(T.jumps,1);T.airUp=0; // 맞으면 공중 점프 1회와 복귀기를 돌려줌
  // 연타 필살기: 첫 타가 맞으면 상대를 붙잡아 마무리까지 확정
  if(hb.lock){T.lock={by:A.id,mv:A.mv,dx:hb.lock[0],dy:hb.lock[1]};T.vx=T.vy=0;T.stun=999;T.tum=0}
