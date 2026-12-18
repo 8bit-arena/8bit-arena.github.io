@@ -384,8 +384,8 @@ const CHARS={
   name:'로드리고',from:'스페인',desc:'무패의 종합격투기 챔피언. 붙잡히면 끝이다. 잡고, 메치고, 내리꽂는 잡기의 달인.',
   jump:9.2,jumps:2,hurt:{w:28,h:46},
   bars:{hp:8,atk:8,def:7,spd:5},
-  body:{thigh:9,shin:8,torso:17,uarm:10,farm:9,headR:6,limbW:7,legW:7,torsoW:17},
-  col:{skin:'#d89a6a',top:'#d89a6a',topAcc:'#f0c030',armU:'#d89a6a',armL:'#d89a6a',legU:'#c81e28',legL:'#d89a6a',hand:'#1a1a1a',foot:'#c88a5a',hair:'#1a1010',main:'#e8a020'},
+  body:{thigh:9,shin:8,torso:17,uarm:10,farm:9,headR:6,limbW:7,legW:7,torsoW:17,pants:0.22},
+  col:{waist:'#d8a020',skin:'#d89a6a',top:'#d89a6a',topAcc:'#f0c030',armU:'#d89a6a',armL:'#d89a6a',legU:'#c81e28',legL:'#d89a6a',hand:'#1a1a1a',foot:'#c88a5a',hair:'#1a1010',main:'#e8a020'},
   moves:{
    // 클린치 니킥: 상대 목을 붙잡고 무릎 두 번, 그리고 밀쳐냄 (놓치면 짧은 빈틈)
    1:{name:'클린치 니킥',len:40,tip:'fk',
@@ -589,8 +589,8 @@ khalid:{cheer:'마샬라~!',
   name:'솜차이',from:'태국',desc:'방콕의 무에타이 챔피언. 주먹, 팔꿈치, 무릎, 정강이까지 여덟 개의 무기를 쓴다. 경기 전 의식 춤으로 힘을 끌어올린다.',
   jump:9.8,jumps:2,hurt:{w:20,h:52}, // 가장 키가 큰 캐릭터
   bars:{hp:6,atk:9,def:5,spd:8},
-  body:{thigh:11,shin:11,torso:17,uarm:10,farm:9,headR:5,limbW:5,legW:5,torsoW:13},
-  col:{skin:'#c8885a',top:'#c8885a',topAcc:'#d82020',armU:'#c8885a',armL:'#c8885a',legU:'#1e3ca8',legL:'#c8885a',hand:'#d82020',foot:'#c8885a',hair:'#111111',main:'#ff5a3c'},
+  body:{thigh:11,shin:11,torso:17,uarm:10,farm:9,headR:5,limbW:5,legW:5,torsoW:13,pants:0.22},
+  col:{waist:'#e8c040',skin:'#c8885a',top:'#c8885a',topAcc:'#d82020',armU:'#c8885a',armL:'#c8885a',legU:'#1e3ca8',legL:'#c8885a',hand:'#d82020',foot:'#c8885a',hair:'#111111',main:'#ff5a3c'},
   moves:{
    // 팔꿈치 베기: 팔을 접어 팔꿈치 끝으로 짧고 날카롭게 가로 베기 (아주 빠르고 짧음)
    1:{name:'팔꿈치 베기',len:18,tip:'fe',
@@ -1215,8 +1215,18 @@ function drawFighter(ctx,F,opt){
  limb(W.sh,W.be,W.bh,b.limbW,b.limbW,dk('armU'),dk('armL'));hand(W.bh,1);
  limb(W.hip,W.bk,W.bf,b.legW,b.legW,dk('legU'),dk('legL'));foot('b',W.bf,p.bl2,1);
  // 몸통
+ if(b.pants){ // 바지 입은 맨몸 캐릭터: 몸통 아래쪽을 바지 모양(허리에서 엉덩이로 살짝 좁아지는 사다리꼴)으로 그려 몸통과 한 덩어리로
+  const ax=W.neck.x-W.hip.x,ay=W.neck.y-W.hip.y,al=Math.hypot(ax,ay)||1,ux=ax/al,uy=ay/al,nx=-uy,ny=ux,hw=b.torsoW/2;
+  const at=t=>({x:W.hip.x+ax*t,y:W.hip.y+ay*t}),wa=at(b.pants),lo={x:W.hip.x-ux*4,y:W.hip.y-uy*4};
+  const quad=(e,cl)=>{ctx.fillStyle=cl;ctx.beginPath();ctx.moveTo(wa.x+nx*(hw+e),wa.y+ny*(hw+e));ctx.lineTo(wa.x-nx*(hw+e),wa.y-ny*(hw+e));ctx.lineTo(lo.x-nx*(hw-1+e)-ux*e,lo.y-ny*(hw-1+e)-uy*e);ctx.lineTo(lo.x+nx*(hw-1+e)-ux*e,lo.y+ny*(hw-1+e)-uy*e);ctx.closePath();ctx.fill()};
+  const tb=at(Math.min(0.6,b.pants+(hw-1)/al)); // 몸통(맨살)의 아래 끝이 바지 허리선에 딱 맞게
+  seg(ctx,tb.x,tb.y,W.neck.x,W.neck.y,b.torsoW+2,OL);quad(1,OL);
+  seg(ctx,tb.x,tb.y,W.neck.x,W.neck.y,b.torsoW,col('top'));quad(0,col('legU'));
+  const wb=at(b.pants);ctx.fillStyle=flash?'#fff':(c.waist||c.legU);ctx.beginPath();ctx.moveTo(wb.x+nx*hw,wb.y+ny*hw);ctx.lineTo(wb.x-nx*hw,wb.y-ny*hw);ctx.lineTo(wb.x-nx*hw-ux*3,wb.y-ny*hw-uy*3);ctx.lineTo(wb.x+nx*hw-ux*3,wb.y+ny*hw-uy*3);ctx.fill();
+ }else{
  seg(ctx,W.hip.x,W.hip.y,W.neck.x,W.neck.y,b.torsoW+2,OL);
  seg(ctx,W.hip.x,W.hip.y,W.neck.x,W.neck.y,b.torsoW,col('top'));
+ }
  const mid={x:(W.hip.x+W.neck.x)/2,y:(W.hip.y+W.neck.y)/2};
  if(F.ch==='benito'){
   if(p.butt){disc(ctx,W.hip.x-dir*4,W.hip.y-1,8,OL);disc(ctx,W.hip.x-dir*4,W.hip.y-1,7,col('legU'));rect(ctx,W.hip.x-dir*4,W.hip.y-6,1,9,dk('legU'))}
@@ -1242,9 +1252,7 @@ function drawFighter(ctx,F,opt){
  }else if(F.ch==='rodrigo'){ // 맨몸 + 가슴 근육선 + 챔피언 벨트
   const t1=0.62,x1=W.hip.x+(W.neck.x-W.hip.x)*t1,y1=W.hip.y+(W.neck.y-W.hip.y)*t1;
   seg(ctx,x1-dir*6,y1,x1+dir*6,y1+1,1,flash?'#fff':'#a86a40');seg(ctx,x1+dir*0,y1-4,x1+dir*0,y1+2,1,flash?'#fff':'#a86a40');
-  const bx=W.hip.x+(W.neck.x-W.hip.x)*0.14,by=W.hip.y+(W.neck.y-W.hip.y)*0.14;
-  seg(ctx,W.hip.x,W.hip.y+1,bx,by,b.torsoW,flash?'#fff':c.legU); // 트렁크 윗부분
-  seg(ctx,bx-dir*9,by,bx+dir*9,by,6,OL);seg(ctx,bx-dir*8,by,bx+dir*8,by,4,flash?'#fff':'#d8a020');
+  const bx=W.hip.x+(W.neck.x-W.hip.x)*0.21,by=W.hip.y+(W.neck.y-W.hip.y)*0.21; // 챔피언 벨트 버클 (벨트 띠는 바지 허리에)
   disc(ctx,bx+dir*2,by,4,OL);disc(ctx,bx+dir*2,by,3,flash?'#fff':'#fff0a0');rect(ctx,bx+dir*2-1,by-1,2,2,flash?'#fff':'#c81e28');
  }else if(F.ch==='george'){ // 연미복: 흰 셔츠 앞섶 + 빨간 나비넥타이 + 뒤로 늘어진 연미복 꼬리
   const tx=W.hip.x-dir*3,ty=W.hip.y;seg(ctx,tx,ty-2,tx-dir*7,ty+10,5,OL);seg(ctx,tx,ty-2,tx-dir*7,ty+10,3,flash?'#fff':c.top);
@@ -1261,8 +1269,6 @@ function drawFighter(ctx,F,opt){
   const at=t=>({x:W.hip.x+(W.neck.x-W.hip.x)*t,y:W.hip.y+(W.neck.y-W.hip.y)*t});
   for(const t of [0.3,0.45]){const q=at(t);rect(ctx,q.x-3,q.y,2,1,flash?'#fff':'#a86a40');rect(ctx,q.x+1,q.y,2,1,flash?'#fff':'#a86a40')}
   const q=at(0.66);seg(ctx,q.x-dir*5,q.y,q.x+dir*5,q.y+1,1,flash?'#fff':'#a86a40');
-  const pt=at(0.16);seg(ctx,W.hip.x,W.hip.y+1,pt.x,pt.y,b.torsoW,flash?'#fff':c.legU);rect(ctx,W.hip.x-dir*2-1,W.hip.y-2,3,3,flash?'#fff':'#f4f4f4'); // 무에타이 바지 윗부분
-  const bl=at(0.17);seg(ctx,bl.x-dir*7,bl.y,bl.x+dir*7,bl.y,4,flash?'#fff':'#e8c040');
  }else if(F.ch==='harin'){
   const bx=W.hip.x+(W.neck.x-W.hip.x)*0.22,by=W.hip.y+(W.neck.y-W.hip.y)*0.22;
   seg(ctx,bx-dir*4,by,bx+dir*4,by,2,flash?'#fff':'#111');seg(ctx,bx+dir*2,by,bx+dir*4,by+5,2,flash?'#fff':'#111');

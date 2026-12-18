@@ -224,8 +224,8 @@ const CHARS={
   name:'로드리고',from:'스페인',desc:'무패의 종합격투기 챔피언. 붙잡히면 끝이다. 잡고, 메치고, 내리꽂는 잡기의 달인.',
   jump:9.2,jumps:2,hurt:{w:28,h:46},
   bars:{hp:8,atk:8,def:7,spd:5},
-  body:{thigh:9,shin:8,torso:17,uarm:10,farm:9,headR:6,limbW:7,legW:7,torsoW:17},
-  col:{skin:'#d89a6a',top:'#d89a6a',topAcc:'#f0c030',armU:'#d89a6a',armL:'#d89a6a',legU:'#c81e28',legL:'#d89a6a',hand:'#1a1a1a',foot:'#c88a5a',hair:'#1a1010',main:'#e8a020'},
+  body:{thigh:9,shin:8,torso:17,uarm:10,farm:9,headR:6,limbW:7,legW:7,torsoW:17,pants:0.22},
+  col:{waist:'#d8a020',skin:'#d89a6a',top:'#d89a6a',topAcc:'#f0c030',armU:'#d89a6a',armL:'#d89a6a',legU:'#c81e28',legL:'#d89a6a',hand:'#1a1a1a',foot:'#c88a5a',hair:'#1a1010',main:'#e8a020'},
   moves:{
    // 클린치 니킥: 상대 목을 붙잡고 무릎 두 번, 그리고 밀쳐냄 (놓치면 짧은 빈틈)
    1:{name:'클린치 니킥',len:40,tip:'fk',
@@ -429,8 +429,8 @@ khalid:{cheer:'마샬라~!',
   name:'솜차이',from:'태국',desc:'방콕의 무에타이 챔피언. 주먹, 팔꿈치, 무릎, 정강이까지 여덟 개의 무기를 쓴다. 경기 전 의식 춤으로 힘을 끌어올린다.',
   jump:9.8,jumps:2,hurt:{w:20,h:52}, // 가장 키가 큰 캐릭터
   bars:{hp:6,atk:9,def:5,spd:8},
-  body:{thigh:11,shin:11,torso:17,uarm:10,farm:9,headR:5,limbW:5,legW:5,torsoW:13},
-  col:{skin:'#c8885a',top:'#c8885a',topAcc:'#d82020',armU:'#c8885a',armL:'#c8885a',legU:'#1e3ca8',legL:'#c8885a',hand:'#d82020',foot:'#c8885a',hair:'#111111',main:'#ff5a3c'},
+  body:{thigh:11,shin:11,torso:17,uarm:10,farm:9,headR:5,limbW:5,legW:5,torsoW:13,pants:0.22},
+  col:{waist:'#e8c040',skin:'#c8885a',top:'#c8885a',topAcc:'#d82020',armU:'#c8885a',armL:'#c8885a',legU:'#1e3ca8',legL:'#c8885a',hand:'#d82020',foot:'#c8885a',hair:'#111111',main:'#ff5a3c'},
   moves:{
    // 팔꿈치 베기: 팔을 접어 팔꿈치 끝으로 짧고 날카롭게 가로 베기 (아주 빠르고 짧음)
    1:{name:'팔꿈치 베기',len:18,tip:'fe',
