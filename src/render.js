@@ -509,7 +509,7 @@ function drawHUD(ctx,view,meId){
  let b=null,c='#ffffff';
  if(view.ph==='intro'){b=view.pt<70?'ROUND '+view.rd:'FIGHT!';c=view.pt<70?'#ffffff':'#ffd23c'}
  else if(view.ph==='fight'&&view.pt<30){b='FIGHT!';c='#ffd23c'}
- else if(view.ph==='outro'){const w=view.f.find(f=>f.id===view.rwn);b=view.pt<60?'TIME!':(w?(w.name+' 라운드 승리!'):'무승부!');c=view.pt<60?'#ff6060':'#ffd23c'}
+ else if(view.ph==='outro'){const w=view.f.find(f=>f.id===view.rwn);const fin=view.f.some(f=>!f.gone&&f.score>=WIN_SCORE);b=view.pt<60?(fin?'5점 달성!':'TIME!'):(w?(w.name+' 라운드 승리!'):'무승부!');c=view.pt<60?'#ff6060':'#ffd23c'}
  if(b){
   const sc=view.ph==='intro'&&view.pt>=70?1+Math.max(0,(80-view.pt))*0.05:1;
   ctx.save();ctx.translate(W/2,H/2-20);ctx.scale(sc,sc);

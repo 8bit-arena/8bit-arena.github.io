@@ -93,7 +93,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row volRow"><label>🎵 배경음악 <input type="range" id="volBgm" min="0" max="100" step="5"> <b id="volBgmT">40%</b></label><label>💥 효과음 <input type="range" id="volSfx" min="0" max="100" step="5"> <b id="volSfxT">100%</b></label></div>
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
-  화면 밖으로 날아가면 <b>-1점</b>, 날려보낸 사람은 <b>+1점</b>. 라운드(90초)가 끝났을 때 점수가 가장 높은 사람이 라운드 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
+  상대를 화면 밖으로 날려보내면 <b>+1점</b> (날아가도 점수는 안 깎여요). <b>5점을 먼저 낸 사람</b>이 라운드 승리, 90초가 다 되면 점수가 가장 높은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
   공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요.<br><br>
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
   &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>
@@ -145,7 +145,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.9</div>
+<div class="ver">v0.9.1</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -471,7 +471,7 @@ let STAGE=STAGES[0];
 function setStage(i){STAGE=STAGES[i]||STAGES[0]}
 const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
-const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2;
+const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,WIN_SCORE=5;
 // 입력 비트
 const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024,EM:2048};
 
@@ -614,7 +614,6 @@ function koCheck(G,F){
  if(F.x<b.l||F.x>b.r||F.y<b.t||F.y>b.b){
   const ex=Math.max(0,Math.min(W,F.x)),ey=Math.max(0,Math.min(H,F.y-20));
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
-  F.score=Math.max(0,F.score-1); // 점수는 0 아래로 안 내려감
   if(F.lastBy>=0&&G.frame-F.lastT<480){const A=G.fighters.find(o=>o.id===F.lastBy);if(A&&A!==F)A.score+=1}
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
@@ -725,7 +724,7 @@ function step(G,inputs){
  if(G.phase==='fight'){
   G.timer--;
   const alive=G.fighters.filter(f=>!f.gone);
-  if(G.timer<=0||alive.length<2)endRound(G);
+  if(G.timer<=0||alive.length<2||alive.some(f=>f.score>=WIN_SCORE))endRound(G);
  }
  if(G.phase==='outro'&&G.pt>=OUTRO){
   const best=Math.max(...Object.values(G.roundWins));
@@ -1320,7 +1319,7 @@ function drawHUD(ctx,view,meId){
  let b=null,c='#ffffff';
  if(view.ph==='intro'){b=view.pt<70?'ROUND '+view.rd:'FIGHT!';c=view.pt<70?'#ffffff':'#ffd23c'}
  else if(view.ph==='fight'&&view.pt<30){b='FIGHT!';c='#ffd23c'}
- else if(view.ph==='outro'){const w=view.f.find(f=>f.id===view.rwn);b=view.pt<60?'TIME!':(w?(w.name+' 라운드 승리!'):'무승부!');c=view.pt<60?'#ff6060':'#ffd23c'}
+ else if(view.ph==='outro'){const w=view.f.find(f=>f.id===view.rwn);const fin=view.f.some(f=>!f.gone&&f.score>=WIN_SCORE);b=view.pt<60?(fin?'5점 달성!':'TIME!'):(w?(w.name+' 라운드 승리!'):'무승부!');c=view.pt<60?'#ff6060':'#ffd23c'}
  if(b){
   const sc=view.ph==='intro'&&view.pt>=70?1+Math.max(0,(80-view.pt))*0.05:1;
   ctx.save();ctx.translate(W/2,H/2-20);ctx.scale(sc,sc);
@@ -1441,7 +1440,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.9';
+const VERSION='0.9.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client

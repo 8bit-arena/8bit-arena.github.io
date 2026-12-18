@@ -10,7 +10,7 @@ let STAGE=STAGES[0];
 function setStage(i){STAGE=STAGES[i]||STAGES[0]}
 const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
-const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2;
+const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,WIN_SCORE=5;
 // 입력 비트
 const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024,EM:2048};
 
@@ -153,7 +153,6 @@ function koCheck(G,F){
  if(F.x<b.l||F.x>b.r||F.y<b.t||F.y>b.b){
   const ex=Math.max(0,Math.min(W,F.x)),ey=Math.max(0,Math.min(H,F.y-20));
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
-  F.score=Math.max(0,F.score-1); // 점수는 0 아래로 안 내려감
   if(F.lastBy>=0&&G.frame-F.lastT<480){const A=G.fighters.find(o=>o.id===F.lastBy);if(A&&A!==F)A.score+=1}
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
@@ -264,7 +263,7 @@ function step(G,inputs){
  if(G.phase==='fight'){
   G.timer--;
   const alive=G.fighters.filter(f=>!f.gone);
-  if(G.timer<=0||alive.length<2)endRound(G);
+  if(G.timer<=0||alive.length<2||alive.some(f=>f.score>=WIN_SCORE))endRound(G);
  }
  if(G.phase==='outro'&&G.pt>=OUTRO){
   const best=Math.max(...Object.values(G.roundWins));
