@@ -154,10 +154,10 @@ const CHARS={
       hits:[HB(7,22,4,-42,26,34,11,7,10,30)],
       fx:(F,f,G)=>{if(f>=6&&f<=20){F.vx=6.5*F.face}if(f===6)G.events.push({e:'txt',x:F.x,y:F.y-56,s:'우라!',c:'#4aa8e8'})}},
    // 잡아 던지기: 머리부터 솟구치며 박치기(공중 상대만 맞음). 가장 높이 올라간 순간 두 팔로 상대를 붙잡아
-   // 머리 위에서 한 바퀴 돌린 뒤 아래로 내리꽂음 (잡기도 공중 상대만, 착지 전 1번)
+   // 머리 위에서 한 바퀴 돌린 뒤 아래로 내리꽂음 (잡기는 점프 높이 절반부터, 공중 상대만, 착지 전 1번)
    4:{name:'잡아 던지기',len:50,tip:'head',up:1,
       kf:[K(0),K(4,{lean:20,fa1:-40,fa2:-20,ba1:-50,ba2:-30,fl1:60,fl2:-40,bl1:-20,bl2:-60}),K(7,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(14,{lean:-5,head:-15,fa1:-140,fa2:-160,ba1:-130,ba2:-150,fl1:5,fl2:-5,bl1:-5,bl2:-5}),K(18,{lean:-5,head:-10,fa1:160,fa2:140,ba1:150,ba2:130,fl1:20,fl2:-20,bl1:-10,bl2:-30}),K(24,{lean:-5,head:-10,fa1:160,fa2:175,ba1:150,ba2:170,fl1:20,fl2:-20,bl1:-10,bl2:-30}),K(30,{lean:30,head:10,fa1:60,fa2:40,ba1:50,ba2:30,fl1:40,fl2:-40,bl1:-20,bl2:-50}),K(38,{lean:30,head:10,fa1:60,fa2:40,ba1:50,ba2:30,fl1:40,fl2:-40,bl1:-20,bl2:-50}),K(50,{fl1:30,fl2:-20})],
-      hits:[HB(5,14,-12,-62,34,26,8,5,7,85,{ao:1}),HB(18,24,-16,-70,42,36,4,3,0,85,{ao:1,g:1,lock:[6,-58]})],
+      hits:[HB(5,8,-12,-62,34,26,8,5,7,85,{ao:1}),HB(9,24,-16,-70,42,36,4,3,0,85,{ao:1,g:1,lock:[6,-58]})], // 잡기는 점프 높이 절반쯤(9프레임)부터
       fx:(F,f,G)=>{
         if(f===1)F.gf=0;
         if(f===5){F.vy=-8;F.vx=1.2*F.face;F.gr=false}
@@ -241,10 +241,10 @@ const CHARS={
    // 테이크다운 태클: 낮게 파고들어 다리를 붙잡고 그대로 밀고 가서 바닥에 메침 (상대가 튀어 오름)
    2:{name:'테이크다운',len:50,tip:'sh',
       kf:[K(0),K(4,{lean:60,head:20,fa1:70,fa2:40,ba1:60,ba2:30,fl1:70,fl2:-40,bl1:-60,bl2:-80}),K(14,{lean:60,head:20,fa1:70,fa2:40,ba1:60,ba2:30,fl1:70,fl2:-40,bl1:-60,bl2:-80}),K(24,{lean:55,head:15,fa1:120,fa2:100,ba1:110,ba2:100,fl1:60,fl2:-30,bl1:-60,bl2:-70}),K(28,{lean:70,head:20,fa1:20,fa2:10,ba1:10,ba2:0,fl1:80,fl2:-60,bl1:-50,bl2:-90}),K(36,{lean:70,head:20,fa1:20,fa2:10,ba1:10,ba2:0,fl1:80,fl2:-60,bl1:-50,bl2:-90}),K(50)],
-      whiff:{at:15,lag:20},
-      hits:[HB(5,14,2,-30,30,30,2,0,0,0,{lock:[20,-4]})],
+      whiff:{at:16,lag:20},
+      hits:[HB(5,15,2,-30,38,30,2,0,0,0,{lock:[20,-4]})],
       fx:(F,f,G)=>{
-        if(f===4&&F.gr)F.vx=9*F.face;
+        if(f===4&&F.gr)F.vx=10*F.face;
         const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);
         if(!T){if(f>4&&f<15)F.vx*=0.95;return}
         if(f<27){F.vx=2.5*F.face;T.lock.dy=-4-Math.max(0,f-18)*3}
@@ -264,11 +264,25 @@ const CHARS={
         if(f===34){T.lock=null;T.x=F.x+F.face*22;applyHit(G,F,T,{dmg:13,kb:9,kbg:13,ang:24},F.face,T.x,T.y-20);
           G.events.push({e:'txt',x:F.x,y:F.y-62,s:'날아가라!',c:'#e8a020'})}
       }},
-   // 플라잉 니: 도움닫기 없이 솟구치며 무릎으로 올려침 (복귀기, 착지 전 1번)
-   4:{name:'플라잉 니',len:40,tip:'fk',up:1,
-      kf:[K(0),K(3,{lean:25,fl1:60,fl2:-50,bl1:-30,bl2:-60,fa1:-40,fa2:-20,ba1:-30,ba2:-10}),K(6,{lean:-10,head:-10,fl1:140,fl2:-40,bl1:-20,bl2:-30,fa1:-60,fa2:-30,ba1:150,ba2:160}),K(16,{lean:-10,head:-10,fl1:140,fl2:-40,bl1:-20,bl2:-30,fa1:-60,fa2:-30,ba1:150,ba2:160}),K(40,{fl1:30,fl2:-20})],
-      hits:[HB(4,12,0,-54,34,40,11,7,10,75)],
-      fx:(F,f)=>{if(f===4){F.vy=-9.5;F.vx=2.8*F.face;F.gr=false}}},
+   // 스카이 슬램: 두 팔을 번쩍 들고 수직으로 솟구쳐 머리 위 상대를 붙잡은 뒤, 같이 떨어지며 바닥에 내리꽂음
+   // (복귀기, 착지 전 1번. 바닥이 없으면 잠시 뒤 아래로 던져버림)
+   4:{name:'스카이 슬램',len:56,tip:'fh',up:1,
+      kf:[K(0),K(3,{lean:25,fl1:60,fl2:-50,bl1:-30,bl2:-60,fa1:40,fa2:20,ba1:30,ba2:10}),K(6,{lean:-6,head:-15,fa1:170,fa2:178,ba1:160,ba2:175,fl1:20,fl2:-10,bl1:-10,bl2:-20}),K(16,{lean:-6,head:-15,fa1:170,fa2:178,ba1:160,ba2:175,fl1:20,fl2:-10,bl1:-10,bl2:-20}),K(22,{lean:30,head:10,fa1:120,fa2:100,ba1:110,ba2:90,fl1:40,fl2:-40,bl1:-30,bl2:-50}),K(40,{lean:30,head:10,fa1:120,fa2:100,ba1:110,ba2:90,fl1:40,fl2:-40,bl1:-30,bl2:-50}),K(44,{lean:55,head:20,fa1:60,fa2:20,ba1:50,ba2:10,fl1:80,fl2:-60,bl1:-40,bl2:-90}),K(50,{lean:55,head:20,fa1:60,fa2:20,ba1:50,ba2:10,fl1:80,fl2:-60,bl1:-40,bl2:-90}),K(56)],
+      hits:[HB(4,16,-12,-84,44,54,3,0,0,0,{lock:[6,-58]})],
+      fx:(F,f,G)=>{
+        if(f===1)F.gf=0;
+        if(f===4){F.vy=-10.5;F.vx=1.2*F.face;F.gr=false}
+        if(f>4&&f<16)F.vx*=0.9;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if(!F.gf){F.gf=f;F.vy=Math.min(F.vy,-2);G.events.push({e:'txt',x:F.x,y:F.y-70,s:'잡았다!',c:'#e8a020'})}
+        const k=f-F.gf;
+        if(k<8){T.lock.dx=6+k*1.2;T.lock.dy=-58+k*3;F.vy=Math.min(F.vy,0.5);F.mf=Math.min(F.mf,20)}
+        else{F.vy=Math.max(F.vy,9);F.vx=1.5*F.face;T.lock.dx=18;T.lock.dy=-20;F.mf=Math.min(F.mf,40);
+          if(F.gr||k>=34){T.lock=null;T.x=F.x+F.face*18;T.y=F.y-(F.gr?0:20);F.mf=44;F.vx=0;
+            applyHit(G,F,T,F.gr?{dmg:13,kb:7.5,kbg:11,ang:80}:{dmg:11,kb:8,kbg:12,ang:-80},F.face,T.x,T.y-8);
+            G.events.push({e:'shake',p:F.gr?10:6});if(F.gr){G.events.push({e:'wave',x:T.x,y:F.y,r:70,c:'#ffd070'});G.events.push({e:'land',x:T.x,y:F.y,p:3})}
+            G.events.push({e:'txt',x:F.x,y:F.y-60,s:'슬램!',c:'#e8a020'})}}
+      }},
    // 타이틀 매치: 달려들어 붙잡으면 뒤로 한 번, 앞으로 한 번 메친 뒤 높이 뛰어올라 챔피언 파워밤으로 마무리
    sp:{name:'타이틀 매치',len:110,tip:'fh',inv:[16,96],
       kf:[K(0),K(4,{lean:40,head:10,fa1:90,fa2:100,ba1:80,ba2:95,fl1:60,fl2:-30,bl1:-50,bl2:-70}),K(14,{lean:40,head:10,fa1:90,fa2:100,ba1:80,ba2:95,fl1:60,fl2:-30,bl1:-50,bl2:-70}),K(20,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(30,{lean:-50,head:-20,fa1:220,fa2:220,ba1:215,ba2:220,fl1:40,fl2:-30,bl1:-10,bl2:-40}),K(36,{lean:-10,fa1:165,fa2:175,ba1:160,ba2:175,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(44,{lean:40,fa1:80,fa2:40,ba1:70,ba2:30,fl1:60,fl2:-40,bl1:-40,bl2:-60}),K(50,{lean:-5,fa1:170,fa2:178,ba1:165,ba2:178,fl1:40,fl2:-50,bl1:-20,bl2:-60}),K(94,{lean:-5,fa1:170,fa2:178,ba1:165,ba2:178,fl1:40,fl2:-50,bl1:-20,bl2:-60}),K(98,{lean:50,head:15,fa1:60,fa2:10,ba1:50,ba2:10,fl1:80,fl2:-60,bl1:-40,bl2:-90}),K(110)],
@@ -293,9 +307,92 @@ const CHARS={
           applyHit(G,F,T,{dmg:20,kb:10,kbg:14,ang:62},F.face,T.x,F.y-10);
           G.events.push({e:'shake',p:12});G.events.push({e:'wave',x:F.x,y:F.y,r:90,c:'#ffd070'})}
       }}
+  }},
+ george:{cheer:'치어리오~!',
+  name:'죠지',from:'영국',desc:'런던의 우산 신사. 실크해트와 장우산이 트레이드마크. 우아한 펜싱 솜씨로 멀리서 찌르고, 우산을 펴서 하늘을 난다.',
+  jump:9.6,jumps:2,hurt:{w:20,h:44},
+  bars:{hp:6,atk:7,def:7,spd:8},
+  body:{thigh:9,shin:9,torso:15,uarm:8,farm:8,headR:5,limbW:4,legW:4,torsoW:11},
+  col:{skin:'#f4d4b8',top:'#1e2438',topAcc:'#ffffff',armU:'#1e2438',armL:'#1e2438',legU:'#5a5a66',legL:'#5a5a66',hand:'#f4f4f4',foot:'#111111',hair:'#8a6a4a',main:'#3a6ad8'},
+  moves:{
+   // 우산 찌르기: 펜싱 자세로 장우산을 쭉 뻗어 찌름 (빠르고 사거리 김, 넉백 약함)
+   1:{name:'우산 찌르기',len:24,tip:'blade',prop:'umbrella',
+      kf:[K(0),K(3,{lean:-5,fa1:60,fa2:40,ba1:-110,ba2:-160,fl1:40,fl2:-10,bl1:-30,bl2:-30}),K(5,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(11,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(24)],
+      hits:[HB(4,8,8,-38,64,12,6,3.5,5,35)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=2.5*F.face}},
+   // 우산 갈고리: 우산 손잡이로 상대 발목을 걸어 앞으로 끌어당긴 뒤 살짝 띄움 (놓치면 짧은 빈틈)
+   2:{name:'우산 갈고리',len:40,tip:'blade',prop:'umbrella',
+      kf:[K(0),K(4,{lean:15,fa1:60,fa2:70,ba1:-30,ba2:-10}),K(6,{lean:28,fa1:100,fa2:110,ba1:-40,ba2:-20,fl1:55,fl2:-20,bl1:-40,bl2:-40}),K(10,{lean:28,fa1:100,fa2:110,ba1:-40,ba2:-20,fl1:55,fl2:-20,bl1:-40,bl2:-40}),K(20,{lean:-15,fa1:30,fa2:60,ba1:-30,ba2:-20,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(24,{lean:10,fa1:130,fa2:160,ba1:-20,ba2:-10}),K(40)],
+      whiff:{at:10,lag:14},
+      hits:[HB(5,9,10,-28,64,24,2,0,0,0,{lock:[54,-2]})],
+      fx:(F,f,G)=>{
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if(f>=10&&f<20)T.lock.dx=Math.max(18,54-(f-9)*3.6);
+        if(f===22){T.lock=null;applyHit(G,F,T,{dmg:7,kb:5,kbg:7,ang:85},F.face,T.x,T.y-10);G.events.push({e:'txt',x:F.x,y:F.y-58,s:'이리 오시게!',c:'#3a6ad8'})}
+      }},
+   // 펜싱 돌진: 우산 끝을 앞세우고 미끄러지듯 쭉 돌진하며 찌름
+   3:{name:'펜싱 돌진',len:40,tip:'blade',prop:'umbrella',
+      kf:[K(0),K(4,{lean:-5,fa1:60,fa2:40,ba1:-110,ba2:-160,fl1:40,fl2:-10,bl1:-30,bl2:-30}),K(6,{lean:30,fa1:94,fa2:90,ba1:-120,ba2:-165,fl1:80,fl2:-5,bl1:-50,bl2:-20}),K(18,{lean:30,fa1:94,fa2:90,ba1:-120,ba2:-165,fl1:80,fl2:-5,bl1:-50,bl2:-20}),K(26,{lean:10}),K(40)],
+      hits:[HB(6,16,10,-40,52,16,10,6.5,9,35)],
+      fx:(F,f)=>{if(f===5)F.vx=8*F.face;if(f>5&&f<=18)F.vx*=0.92}},
+   // 우산 활강: 우산을 활짝 펴서 위로 솟구치며 우산으로 올려치고, 그 뒤엔 천천히 내려옴 (복귀기, 착지 전 1번)
+   4:{name:'우산 활강',len:56,tip:'fh',prop:'umbrellaUp',up:1,
+      kf:[K(0),K(3,{lean:10,fa1:120,fa2:150,ba1:-20,ba2:-10,fl1:40,fl2:-30,bl1:-20,bl2:-40}),K(6,{lean:-4,head:-10,fa1:172,fa2:178,ba1:-30,ba2:-20,fl1:30,fl2:-30,bl1:-10,bl2:-30}),K(56,{lean:-4,head:-10,fa1:172,fa2:178,ba1:-30,ba2:-20,fl1:30,fl2:-30,bl1:-10,bl2:-30})],
+      hits:[HB(4,14,-22,-86,44,30,9,6.5,9,88)],
+      fx:(F,f)=>{if(f===4){F.vy=-9.5;F.vx=1*F.face;F.gr=false}if(f>16&&!F.gr)F.vy=Math.min(F.vy,1.4);if(F.gr&&f>16)F.mf=Math.max(F.mf,52)}},
+   // 신사의 품격: 첫 찌르기가 맞으면 쉴 새 없이 우산으로 연속 찌르기, 마지막에 우산을 활짝 펴서 바람으로 날려버림
+   sp:{name:'신사의 품격',len:100,tip:'blade',prop:'umbrella',inv:[0,12],rain:1,
+      kf:[K(0),K(3,{lean:-5,fa1:60,fa2:40,ba1:-110,ba2:-160,fl1:40,fl2:-10,bl1:-30,bl2:-30}),K(5,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(12,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(16,{lean:5,fa1:60,fa2:30,ba1:-110,ba2:-160,fl1:55,fl2:-15,bl1:-35,bl2:-35}),K(18,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(21,{lean:5,fa1:60,fa2:30,ba1:-110,ba2:-160,fl1:55,fl2:-15,bl1:-35,bl2:-35}),K(23,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(26,{lean:5,fa1:60,fa2:30,ba1:-110,ba2:-160,fl1:55,fl2:-15,bl1:-35,bl2:-35}),K(28,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(31,{lean:5,fa1:60,fa2:30,ba1:-110,ba2:-160,fl1:55,fl2:-15,bl1:-35,bl2:-35}),K(33,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(36,{lean:5,fa1:60,fa2:30,ba1:-110,ba2:-160,fl1:55,fl2:-15,bl1:-35,bl2:-35}),K(38,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(41,{lean:5,fa1:60,fa2:30,ba1:-110,ba2:-160,fl1:55,fl2:-15,bl1:-35,bl2:-35}),K(43,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(46,{lean:5,fa1:60,fa2:30,ba1:-110,ba2:-160,fl1:55,fl2:-15,bl1:-35,bl2:-35}),K(48,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(51,{lean:5,fa1:60,fa2:30,ba1:-110,ba2:-160,fl1:55,fl2:-15,bl1:-35,bl2:-35}),K(53,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(56,{lean:5,fa1:60,fa2:30,ba1:-110,ba2:-160,fl1:55,fl2:-15,bl1:-35,bl2:-35}),K(58,{lean:22,fa1:94,fa2:90,ba1:-110,ba2:-160,fl1:70,fl2:-10,bl1:-40,bl2:-30}),K(62,{lean:-10,fa1:60,fa2:30,ba1:-60,ba2:-90,fl1:30,bl1:-30}),K(66,{lean:30,fa1:96,fa2:92,ba1:-110,ba2:-160,fl1:80,fl2:-5,bl1:-50,bl2:-20}),K(78,{lean:30,fa1:96,fa2:92,ba1:-110,ba2:-160,fl1:80,fl2:-5,bl1:-50,bl2:-20}),K(100)],
+      whiff:{at:14,lag:60},
+      hits:[HB(4,12,8,-40,58,20,3,0,0,0,{g:1,lock:[30,-4]})],
+      fx:(F,f,G)=>{
+        if(f===3&&F.gr)F.vx=3*F.face;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if(f>=18&&f<=54&&(f-18)%6===0)applyHit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0,lock:[30,-4]},F.face,T.x,T.y-24);
+        if(f===40)G.events.push({e:'txt',x:F.x,y:F.y-62,s:'실례하겠소!',c:'#3a6ad8'});
+        if(f===66){T.lock=null;applyHit(G,F,T,{dmg:16,kb:9.5,kbg:13,ang:38},F.face,T.x,T.y-24);
+          G.events.push({e:'shake',p:10});G.events.push({e:'wave',x:F.x+F.face*30,y:F.y,r:80,c:'#a8c8ff'})}
+      }}
+  }},
+ cleo:{cheer:'파라오의 축복을!',
+  name:'클레오파트라',from:'이집트',desc:'나일강의 여왕. 코브라와 황금 스카라브를 부리고 사막의 모래로 피라미드를 세운다. 빠르고 영리하지만 몸이 약하다.',
+  jump:10,jumps:2,hurt:{w:18,h:42},
+  bars:{hp:5,atk:8,def:6,spd:9},
+  body:{thigh:9,shin:9,torso:14,uarm:8,farm:7,headR:5,limbW:4,legW:5,torsoW:11},
+  col:{skin:'#c8905a',top:'#f4f0e4',topAcc:'#e8b830',armU:'#c8905a',armL:'#c8905a',legU:'#f4f0e4',legL:'#c8905a',hand:'#c8905a',foot:'#e8b830',hair:'#111111',main:'#e8b830'},
+  moves:{
+   // 코브라 채찍: 팔에 감긴 코브라가 앞으로 쭉 튀어나가 물어뜯음 (빠르고 사거리 김)
+   1:{name:'코브라 채찍',len:26,tip:'fh',prop:'cobra',
+      kf:[K(0),K(3,{lean:-5,fa1:40,fa2:80,ba1:-20,ba2:30}),K(6,{lean:15,fa1:92,fa2:90,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-30,bl2:-30}),K(13,{lean:15,fa1:92,fa2:90,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-30,bl2:-30}),K(26)],
+      hits:[HB(6,9,10,-36,58,14,6,3.5,5,30)]},
+   // 스카라브 소환: 황금 쇠똥구리를 바닥에 풀어 앞으로 기어가게 함. 맞으면 살짝 뜸 (한 명 맞히면 사라짐)
+   2:{name:'스카라브 소환',len:34,
+      kf:[K(0),K(6,{lean:45,head:10,fa1:120,fa2:160,ba1:30,ba2:60,fl1:80,fl2:-80,bl1:-20,bl2:-90}),K(10,{lean:50,head:10,fa1:30,fa2:20,ba1:30,ba2:60,fl1:80,fl2:-80,bl1:-20,bl2:-90}),K(18,{lean:50,head:10,fa1:30,fa2:20,ba1:30,ba2:60,fl1:80,fl2:-80,bl1:-20,bl2:-90}),K(34)],
+      hits:[],fx:(F,f,G)=>{if(f===10)spawnProj(G,F,{k:'scarab',dx:16,dy:-6,vx:3.6,vy:0,gr:0.5,life:90,r:6,dmg:7,kb:4,kbg:7,ang:72,roll:1})}},
+   // 피라미드 솟기: 손을 들어 올리면 앞쪽 땅에서 피라미드가 솟아올라 상대를 위로 띄움
+   3:{name:'피라미드 솟기',len:42,prop:'pyramid',
+      kf:[K(0),K(6,{lean:-5,fa1:60,fa2:120,ba1:50,ba2:110,fl1:30,bl1:-30}),K(10,{lean:-12,head:-8,fa1:130,fa2:160,ba1:120,ba2:150,fl1:30,bl1:-30}),K(24,{lean:-12,head:-8,fa1:130,fa2:160,ba1:120,ba2:150,fl1:30,bl1:-30}),K(42)],
+      hits:[HB(10,16,34,-40,44,40,10,6,9,84)],fx:(F,f,G)=>{if(f===10)G.events.push({e:'land',x:F.x+F.face*56,y:F.y,p:3})}},
+   // 태양신의 상승: 황금 태양빛에 휩싸여 솟구치며 여러 번 때림 (복귀기, 착지 전 1번)
+   4:{name:'태양신의 상승',len:44,tip:'head',up:1,sun:1,
+      kf:[K(0),K(3,{lean:20,fl1:60,fl2:-50,bl1:-30,bl2:-60,fa1:30,fa2:10,ba1:20,ba2:10}),K(6,{lean:-5,head:-15,fa1:150,fa2:200,ba1:150,ba2:200,fl1:10,fl2:-5,bl1:-10,bl2:-10}),K(24,{lean:-5,head:-15,fa1:150,fa2:200,ba1:150,ba2:200,fl1:10,fl2:-5,bl1:-10,bl2:-10}),K(44,{fl1:30,fl2:-20})],
+      hits:[HB(4,17,-20,-60,40,64,2,2,1,90,{re:5}),HB(18,22,-20,-72,40,40,6,6,9,88,{g:1})],
+      fx:(F,f)=>{if(f===4){F.vy=-10;F.vx=1.5*F.face;F.gr=false}}},
+   // 미라의 저주: 붕대를 멀리 쏘아 상대를 휘감아 끌어오고, 미라로 만든 뒤 모래 폭풍으로 날려버림
+   sp:{name:'미라의 저주',len:104,tip:'fh',prop:'bandage',inv:[0,14],sand:1,
+      kf:[K(0),K(3,{lean:-8,fa1:40,fa2:80,ba1:-20,ba2:30}),K(6,{lean:15,fa1:92,fa2:90,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-30,bl2:-30}),K(16,{lean:15,fa1:92,fa2:90,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-30,bl2:-30}),K(30,{lean:-20,fa1:40,fa2:70,ba1:-40,ba2:-20,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(36,{lean:-5,head:-10,fa1:150,fa2:200,ba1:150,ba2:200}),K(72,{lean:-5,head:-10,fa1:170,fa2:200,ba1:170,ba2:200}),K(78,{lean:25,fa1:96,fa2:92,ba1:90,ba2:88,fl1:60,fl2:-20,bl1:-40,bl2:-40}),K(88,{lean:25,fa1:96,fa2:92,ba1:90,ba2:88,fl1:60,fl2:-20,bl1:-40,bl2:-40}),K(104)],
+      whiff:{at:16,lag:60},
+      hits:[HB(4,14,10,-40,100,22,2,0,0,0,{g:1,lock:[100,-4]})],
+      fx:(F,f,G)=>{
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if(f>=16&&f<30){T.lock.dx=Math.max(24,T.lock.dx-6)}
+        if(f===32)G.events.push({e:'txt',x:F.x,y:F.y-62,s:'미라가 되어라!',c:'#e8b830'});
+        if(f>=36&&f<=72&&(f-36)%8===0)applyHit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0,lock:[24,-4]},F.face,T.x,T.y-24);
+        if(f===78){T.lock=null;applyHit(G,F,T,{dmg:16,kb:9.5,kbg:13,ang:52},F.face,T.x,T.y-24);
+          G.events.push({e:'shake',p:10});G.events.push({e:'wave',x:F.x+F.face*24,y:F.y,r:90,c:'#f0d080'})}
+      }}
   }}
 };
-const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo'];
+const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo','george','cleo'];
 // 스탯은 포인트(1~10칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
 const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;

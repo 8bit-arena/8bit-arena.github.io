@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.9.6';
+const VERSION='1.0';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client

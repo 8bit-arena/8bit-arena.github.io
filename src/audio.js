@@ -3,7 +3,7 @@ let AC=null,MUTE=false;
 function ldVol(k,d){const v=parseInt(typeof localStorage!=='undefined'?localStorage.getItem(k):'',10);return isNaN(v)?d:Math.max(0,Math.min(100,Math.round(v/5)*5))}
 let VOL_BGM=ldVol('pxVolBgm',40),VOL_SFX=ldVol('pxVolSfx',100);
 const LOBBY_K=0.55,SFX_K=0.7; // 로비 음악과 효과음 기본 크기 (바 100%일 때 실제 크기 비율)
-function setVol(kind,v){v=Math.max(0,Math.min(100,Math.round(v/5)*5));if(kind==='bgm'){VOL_BGM=v;if(BGM)BGM.volume=v/100*LOBBY_K;if(BAT)BAT.volume=v/100;bgmUpdate()}else VOL_SFX=v;try{localStorage.setItem(kind==='bgm'?'pxVolBgm':'pxVolSfx',v)}catch(e){}return v}
+function setVol(kind,v){v=Math.max(0,Math.min(100,Math.round(v/5)*5));if(kind==='bgm'){VOL_BGM=v;if(BGM)BGM.volume=v/100*LOBBY_K;if(BAT)BAT.volume=v/100*LOBBY_K*0.5;bgmUpdate()}else VOL_SFX=v;try{localStorage.setItem(kind==='bgm'?'pxVolBgm':'pxVolSfx',v)}catch(e){}return v}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();loadSounds()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 // 녹음된 효과음 (sounds 폴더). 못 불러오면 합성음으로 대신함
 const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill'};
@@ -15,7 +15,7 @@ function playS(k,vol){const a=ac();if(!a)return true;if(MUTE||!VOL_SFX)return tr
 const HAS_AUDIO=typeof Audio!=='undefined';
 const BGM=HAS_AUDIO?new Audio('sounds/lobby_bgm.mp3'):null;if(BGM){BGM.loop=true;BGM.volume=VOL_BGM/100*LOBBY_K;BGM.preload='auto'}
 const BAT_N=5,BAT=HAS_AUDIO?new Audio():null;let batLast=-1;
-function batNext(){if(!BAT)return;let i=Math.floor(Math.random()*BAT_N);if(BAT_N>1&&i===batLast)i=(i+1+Math.floor(Math.random()*(BAT_N-1)))%BAT_N;batLast=i;BAT.src='sounds/battle_bgm'+(i+1)+'.mp3';BAT.volume=VOL_BGM/100}
+function batNext(){if(!BAT)return;let i=Math.floor(Math.random()*BAT_N);if(BAT_N>1&&i===batLast)i=(i+1+Math.floor(Math.random()*(BAT_N-1)))%BAT_N;batLast=i;BAT.src='sounds/battle_bgm'+(i+1)+'.mp3';BAT.volume=VOL_BGM/100*LOBBY_K*0.5} // 게임 중 음악은 로비 음악의 절반 크기
 if(BAT){BAT.addEventListener('ended',()=>{batNext();bgmUpdate()})}
 let bgmWant=false; // false | 'lobby'(true) | 'battle'
 function bgmUpdate(want){if(want!==undefined){const w=want===true?'lobby':want;if(w==='battle'&&bgmWant!=='battle')batNext();bgmWant=w}
@@ -47,7 +47,7 @@ function sfx(k,p){
   case 'sp':if(playS('sp'))break;tone('sawtooth',200,900,0.35,0.1);tone('square',300,1200,0.35,0.06,0.05);break;
   case 'fight':if(playS('fight'))break;tone('square',523,523,0.1,0.08);tone('square',784,784,0.18,0.08,0.1);break;
   case 'attack':if(now-(sfx.la||0)<40)return;sfx.la=now;if(!playS('attack',0.6))noise(0.05,0.12,3000);break;
-  case 'ready':if(!playS('ready'))tone('square',523,1046,0.15,0.08);break;
+  case 'ready':if(!playS('ready',0.5))tone('square',523,1046,0.15,0.04);break;
   case 'ui':tone('square',660,880,0.05,0.05);break;
  }
 }
