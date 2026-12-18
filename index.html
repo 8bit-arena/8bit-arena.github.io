@@ -154,7 +154,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.0.3</div>
+<div class="ver">v1.1</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -550,8 +550,80 @@ const CHARS={
           G.events.push({e:'shake',p:10});G.events.push({e:'wave',x:F.x+F.face*24,y:F.y,r:90,c:'#f0d080'})}
       }}
   }}
+,
+khalid:{cheer:'마샬라~!',
+  name:'칼리드',from:'사우디아라비아',desc:'사막의 석유 재벌. 직접 싸우기보다 돈과 부하(?)를 부른다. 송골매, 슈퍼카, 헬기까지 동원하는 재력이 무기.',
+  jump:9,jumps:2,hurt:{w:24,h:44},
+  bars:{hp:8,atk:7,def:8,spd:5},
+  body:{thigh:8,shin:9,torso:15,uarm:8,farm:8,headR:6,limbW:5,legW:6,torsoW:13},
+  col:{skin:'#c89060',top:'#f8f8f2',topAcc:'#e8c040',armU:'#f8f8f2',armL:'#f8f8f2',legU:'#f8f8f2',legL:'#f0f0ea',hand:'#c89060',foot:'#6a4a2a',hair:'#1a1a1a',main:'#e8c040'},
+  moves:{
+   // 돈다발 싸대기: 두툼한 돈다발로 상대 뺨을 후려침. 지폐가 흩날림 (빠름)
+   1:{name:'돈다발 싸대기',len:22,tip:'fh',prop:'cash',cash:1,
+      kf:[K(0),K(3,{lean:-8,fa1:-40,fa2:20,ba1:20,ba2:60}),K(5,{lean:12,fa1:100,fa2:125,ba1:-10,ba2:20,fl1:30,fl2:-8,bl1:-25,bl2:-14}),K(10,{lean:12,fa1:100,fa2:125,ba1:-10,ba2:20,fl1:30,fl2:-8,bl1:-25,bl2:-14}),K(22)],
+      hits:[HB(4,7,4,-46,40,22,6,3.5,5,40)],fx:(F,f)=>{if(f===3&&F.gr)F.vx=2*F.face}},
+   // 송골매 부르기: 팔을 들면 하늘에서 송골매가 내리꽂히듯 앞쪽으로 날아와 낮게 스치고 다시 솟아오름 (뚫고 지나감)
+   2:{name:'송골매 부르기',len:36,
+      kf:[K(0),K(4,{lean:-5,head:-15,fa1:150,fa2:170,ba1:20,ba2:60}),K(20,{lean:-5,head:-15,fa1:150,fa2:170,ba1:20,ba2:60}),K(26,{lean:10,fa1:100,fa2:95,ba1:10,ba2:40}),K(36)],
+      hits:[],fx:(F,f,G)=>{if(f===8)spawnProj(G,F,{k:'falcon',dx:-6,dy:-100,vx:5.5,vy:5,gr:-0.2,life:52,r:10,dmg:8,kb:5,kbg:8,ang:55})}},
+   // 슈퍼카 호출: 휴대폰으로 전화하면 황금 슈퍼카가 뒤에서 달려와 앞으로 쭉 지나가며 들이받음 (느리지만 멀리까지)
+   3:{name:'슈퍼카 호출',len:46,prop:'phone',
+      kf:[K(0),K(3,{head:5,fa1:20,fa2:175,ba1:20,ba2:60}),K(16,{head:5,fa1:20,fa2:175,ba1:20,ba2:60}),K(20,{lean:-10,fa1:110,fa2:110,ba1:20,ba2:60}),K(34,{lean:-10,fa1:110,fa2:110,ba1:20,ba2:60}),K(46)],
+      hits:[],fx:(F,f,G)=>{if(f===16)spawnProj(G,F,{k:'car',dx:-60,dy:-12,vx:10,vy:0,gr:0,life:44,r:13,dmg:12,kb:7.5,kbg:10,ang:35})}},
+   // 헬기 탈출: 머리 위에 개인 헬기가 나타나 줄사다리를 잡고 위로 끌려 올라감. 회전 날개가 위쪽을 여러 번 때림 (복귀기, 착지 전 1번)
+   4:{name:'헬기 탈출',len:50,prop:'heli',up:1,
+      kf:[K(0),K(4,{lean:-4,head:-10,fa1:172,fa2:178,ba1:165,ba2:178,fl1:30,fl2:-30,bl1:-10,bl2:-30}),K(34,{lean:-4,head:-10,fa1:172,fa2:178,ba1:165,ba2:178,fl1:30,fl2:-30,bl1:-10,bl2:-30}),K(50)],
+      hits:[HB(6,26,-28,-98,56,20,2,2,2,85,{re:5}),HB(27,31,-28,-102,56,26,6,6,9,80,{g:1})],
+      fx:(F,f)=>{if(f>=6&&f<=26){F.vy=-4.8;F.gr=false;F.vx*=0.9}}},
+   // 오일 머니 레인: 하늘에서 금화를 비처럼 쏟아붓고, 마지막에 거대한 금괴를 떨어뜨림 (앞쪽 넓은 범위, 여러 명 맞음)
+   sp:{name:'오일 머니 레인',len:84,inv:[0,20],cash:1,
+      kf:[K(0),K(6,{lean:-10,head:-15,fa1:165,fa2:200,ba1:150,ba2:200}),K(12,{lean:-6,head:-15,fa1:140,fa2:150,ba1:170,ba2:210}),K(18,{lean:-10,head:-15,fa1:165,fa2:200,ba1:150,ba2:200}),K(24,{lean:-6,head:-15,fa1:140,fa2:150,ba1:170,ba2:210}),K(30,{lean:-10,head:-15,fa1:165,fa2:200,ba1:150,ba2:200}),K(56,{lean:-10,head:-15,fa1:165,fa2:200,ba1:150,ba2:200}),K(60,{lean:12,fa1:100,fa2:95,ba1:20,ba2:60}),K(72,{lean:12,fa1:100,fa2:95,ba1:20,ba2:60}),K(84)],
+      hits:[],fx:(F,f,G)=>{
+        const D=[40,130,80,170,20,110,150,60,190,95,30,140];
+        if(f>=10&&f<54&&(f-10)%4===0){const i=(f-10)/4;spawnProj(G,F,{k:'coin',dx:D[i],dy:-170-(i%3)*20,vx:0,vy:3,gr:0.22,life:70,r:6,dmg:3,kb:3,kbg:3,ang:75})}
+        if(f===12)G.events.push({e:'txt',x:F.x,y:F.y-64,s:'돈 받아라!',c:'#e8c040'});
+        if(f===58)spawnProj(G,F,{k:'goldbar',dx:100,dy:-210,vx:0,vy:4,gr:0.35,life:70,r:15,dmg:15,kb:9,kbg:12,ang:62});
+      }}
+  }},
+ somchai:{cheer:'촉디~!',
+  name:'솜차이',from:'태국',desc:'방콕의 무에타이 챔피언. 주먹, 팔꿈치, 무릎, 정강이까지 여덟 개의 무기를 쓴다. 경기 전 의식 춤으로 힘을 끌어올린다.',
+  jump:9.8,jumps:2,hurt:{w:20,h:52}, // 가장 키가 큰 캐릭터
+  bars:{hp:6,atk:9,def:5,spd:8},
+  body:{thigh:11,shin:11,torso:17,uarm:10,farm:9,headR:5,limbW:5,legW:5,torsoW:13},
+  col:{skin:'#c8885a',top:'#c8885a',topAcc:'#d82020',armU:'#c8885a',armL:'#c8885a',legU:'#1e3ca8',legL:'#c8885a',hand:'#d82020',foot:'#c8885a',hair:'#111111',main:'#ff5a3c'},
+  moves:{
+   // 팔꿈치 베기: 팔을 접어 팔꿈치 끝으로 짧고 날카롭게 가로 베기 (아주 빠르고 짧음)
+   1:{name:'팔꿈치 베기',len:18,tip:'fe',
+      kf:[K(0),K(2,{lean:-5,fa1:60,fa2:170,ba1:30,ba2:155}),K(4,{lean:25,fa1:105,fa2:-110,ba1:40,ba2:160,fl1:36,fl2:-8,bl1:-30,bl2:-14}),K(9,{lean:25,fa1:105,fa2:-110,ba1:40,ba2:160,fl1:36,fl2:-8,bl1:-30,bl2:-14}),K(18)],
+      hits:[HB(3,6,2,-58,36,22,6,3,4.5,40)],fx:(F,f)=>{if(f===2&&F.gr)F.vx=2*F.face}},
+   // 로우킥: 정강이로 상대 다리를 후려 넘어뜨림. 땅 위의 상대만 맞고, 맞은 상대는 다리가 풀려 살짝 뜸
+   2:{name:'로우킥',len:30,tip:'ff',
+      kf:[K(0),K(4,{lean:-15,fl1:40,fl2:30,bl1:-15,bl2:-15,fa1:60,fa2:160,ba1:50,ba2:150}),K(7,{lean:-25,fl1:88,fl2:78,bl1:-5,bl2:-10,fa1:-30,fa2:-10,ba1:60,ba2:150}),K(12,{lean:-25,fl1:88,fl2:78,bl1:-5,bl2:-10,fa1:-30,fa2:-10,ba1:60,ba2:150}),K(30)],
+      hits:[HB(6,9,4,-24,52,24,8,4,6,82,{gnd:1})]},
+   // 람무아이: 경기 전 의식 춤을 추며 기를 모음. 끝까지 추면 다음 공격 2번이 강해짐 (빈틈 큼)
+   3:{name:'람무아이',len:48,
+      kf:[K(0),K(6,{lean:-5,fa1:120,fa2:100,ba1:-100,ba2:-80,fl1:90,fl2:0,bl1:-10,bl2:-10}),K(14,{lean:-5,fa1:120,fa2:100,ba1:-100,ba2:-80,fl1:90,fl2:0,bl1:-10,bl2:-10}),K(20,{lean:15,head:10,fa1:150,fa2:210,ba1:150,ba2:210,fl1:16,bl1:-16}),K(28,{lean:15,head:10,fa1:150,fa2:210,ba1:150,ba2:210,fl1:16,bl1:-16}),K(32,{lean:-10,head:-15,fa1:170,fa2:178,ba1:165,ba2:178,fl1:20,bl1:-20}),K(40,{lean:-10,head:-15,fa1:170,fa2:178,ba1:165,ba2:178,fl1:20,bl1:-20}),K(48)],
+      hits:[],fx:(F,f,G)=>{if(f===32){F.buff=2;G.events.push({e:'txt',x:F.x,y:F.y-60,s:'기합!',c:'#ff5a3c'});G.events.push({e:'wave',x:F.x,y:F.y,r:40,c:'#ffd040'})}}},
+   // 카오 로이: 무릎을 세우고 위로 날아오르며 올려친 뒤, 가장 높은 곳에서 팔꿈치로 내려찍음 (공중 상대는 아래로 꽂힘, 착지 전 1번)
+   4:{name:'카오 로이',len:46,tip:'fk',up:1,
+      kf:[K(0),K(3,{lean:22,fl1:60,fl2:-50,bl1:-30,bl2:-60,fa1:40,fa2:160,ba1:30,ba2:150}),K(6,{lean:-12,fa1:150,fa2:200,ba1:140,ba2:200,fl1:125,fl2:-30,bl1:-10,bl2:-10}),K(12,{lean:-12,fa1:150,fa2:200,ba1:140,ba2:200,fl1:125,fl2:-30,bl1:-10,bl2:-10}),K(16,{lean:30,head:10,fa1:160,fa2:20,ba1:60,ba2:150,fl1:40,fl2:-30,bl1:-20,bl2:-40}),K(22,{lean:30,head:10,fa1:160,fa2:20,ba1:60,ba2:150,fl1:40,fl2:-30,bl1:-20,bl2:-40}),K(46)],
+      hits:[HB(4,10,0,-70,34,56,9,6,9,82),HB(16,20,4,-40,40,34,8,6,8,-65,{g:1})],
+      fx:(F,f)=>{if(f===4){F.vy=-10;F.vx=1.8*F.face;F.gr=false}}},
+   // 여덟 무기의 예술: 밀어차기가 맞으면 주먹 둘, 팔꿈치 둘, 무릎 둘, 미들킥까지 여덟 무기를 모두 꽂고 하이킥으로 마무리
+   sp:{name:'여덟 무기의 예술',len:110,tip:'ff',inv:[0,12],fire:0,
+      kf:[K(0),K(4,{lean:-18,fl1:95,fl2:92,bl1:-10,bl2:-10,fa1:60,fa2:150,ba1:40,ba2:140}),K(12,{lean:-18,fl1:95,fl2:92,bl1:-10,bl2:-10,fa1:60,fa2:150,ba1:40,ba2:140}),K(16,{lean:5,fa1:40,fa2:160,ba1:30,ba2:155,fl1:22,fl2:-6,bl1:-22,bl2:-12}),K(18,{lean:12,fa1:92,fa2:90,ba1:30,ba2:155,fl1:30,fl2:-8,bl1:-28,bl2:-14}),K(22,{lean:5,fa1:40,fa2:160,ba1:30,ba2:155,fl1:22,fl2:-6,bl1:-22,bl2:-12}),K(26,{lean:20,fa1:40,fa2:160,ba1:92,ba2:90,fl1:30,fl2:-8,bl1:-30,bl2:-14}),K(30,{lean:5,fa1:40,fa2:160,ba1:30,ba2:155,fl1:22,fl2:-6,bl1:-22,bl2:-12}),K(34,{lean:25,fa1:105,fa2:-110,ba1:40,ba2:160,fl1:36,fl2:-8,bl1:-30,bl2:-14}),K(38,{lean:5,fa1:40,fa2:160,ba1:30,ba2:155,fl1:22,fl2:-6,bl1:-22,bl2:-12}),K(42,{lean:25,fa1:40,fa2:160,ba1:105,ba2:-110,fl1:36,fl2:-8,bl1:-30,bl2:-14}),K(47,{lean:5,fa1:40,fa2:160,ba1:30,ba2:155,fl1:22,fl2:-6,bl1:-22,bl2:-12}),K(52,{lean:-12,fa1:150,fa2:200,ba1:140,ba2:200,fl1:125,fl2:-30,bl1:-10,bl2:-10}),K(57,{lean:5,fa1:40,fa2:160,ba1:30,ba2:155,fl1:22,fl2:-6,bl1:-22,bl2:-12}),K(62,{lean:-12,fa1:150,fa2:200,ba1:140,ba2:200,fl1:125,fl2:-30,bl1:-10,bl2:-10}),K(68,{lean:5,fa1:40,fa2:160,ba1:30,ba2:155,fl1:22,fl2:-6,bl1:-22,bl2:-12}),K(74,{lean:-30,fl1:110,fl2:112,bl1:-8,bl2:-8,fa1:-40,fa2:-20,ba1:60,ba2:150}),K(80,{lean:5,fa1:40,fa2:160,ba1:30,ba2:155,fl1:22,fl2:-6,bl1:-22,bl2:-12,lean:15}),K(86,{lean:-40,fl1:135,fl2:130,bl1:-5,bl2:-5,fa1:-60,fa2:-30,ba1:70,ba2:150}),K(96,{lean:-40,fl1:135,fl2:130,bl1:-5,bl2:-5,fa1:-60,fa2:-30,ba1:70,ba2:150}),K(110)],
+      whiff:{at:12,lag:60},
+      hits:[HB(4,10,6,-46,56,30,3,0,0,0,{g:1,lock:[28,-4]})],
+      fx:(F,f,G)=>{
+        if(f===3&&F.gr)F.vx=3*F.face;
+        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
+        if([18,26,34,42,52,62,74].includes(f))applyHit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0,lock:[28,-4]},F.face,T.x,T.y-24);
+        if(f===40)G.events.push({e:'txt',x:F.x,y:F.y-62,s:'무에타이!',c:'#ff5a3c'});
+        if(f===86){T.lock=null;applyHit(G,F,T,{dmg:16,kb:9.5,kbg:13,ang:50},F.face,T.x,T.y-30);G.events.push({e:'shake',p:10})}
+      }}
+  }}
 };
-const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo','george','cleo'];
+const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo','george','cleo','khalid','somchai'];
 // 스탯은 포인트(1~10칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
 const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
@@ -605,6 +677,16 @@ const MOVE_INFO={
   4:'황금 날개를 펼쳐 두 번 날갯짓하며 솟구칩니다. 날갯짓마다 머리 위를 넓게 후려치는 복귀기예요.',
   sp:'붕대를 멀리 쏘아 상대를 휘감아 끌어오고, 미라로 만든 뒤 모래 폭풍으로 날려버립니다. 붕대가 빗나가면 큰 빈틈이 생겨요.'}
 };
+MOVE_INFO.khalid={1:'두툼한 돈다발로 상대 뺨을 후려칩니다. 지폐가 흩날리는 빠른 기본기예요.',
+ 2:'팔을 들어 송골매를 부릅니다. 송골매가 하늘에서 앞쪽으로 내리꽂히듯 날아와 낮게 스치고 다시 솟아오르며, 지나가는 길의 상대를 모두 때려요.',
+ 3:'휴대폰으로 전화하면 잠시 뒤 황금 슈퍼카가 뒤에서 달려와 앞으로 쭉 지나갑니다. 느리지만 멀리까지 닿고 세게 날려요.',
+ 4:'머리 위에 개인 헬기가 나타나 줄사다리를 잡고 위로 끌려 올라갑니다. 회전 날개가 위쪽 상대를 여러 번 때리는 복귀기예요.',
+ sp:'하늘에서 금화를 비처럼 쏟아붓고, 마지막에 거대한 금괴를 떨어뜨립니다. 앞쪽 넓은 범위를 덮어서 여러 명을 한꺼번에 맞힐 수 있어요.'};
+MOVE_INFO.somchai={1:'팔을 접어 팔꿈치 끝으로 짧고 날카롭게 벱니다. 아주 빠르지만 사거리가 짧아요.',
+ 2:'정강이로 상대 다리를 후려칩니다. 땅 위의 상대만 맞고, 맞은 상대는 다리가 풀려 살짝 떠요.',
+ 3:'경기 전 의식 춤을 춥니다. 끝까지 추면 몸에 기가 돌고, 다음 공격 2번이 더 아프고 더 멀리 날려요. 춤추는 동안은 빈틈이 커요.',
+ 4:'무릎을 세우고 위로 날아오르며 올려친 뒤, 가장 높은 곳에서 팔꿈치로 내려찍습니다. 공중의 상대는 아래로 꽂혀요. 착지 전에 한 번 쓸 수 있어요.',
+ sp:'밀어차기가 맞으면 주먹 둘, 팔꿈치 둘, 무릎 둘, 미들킥까지 여덟 무기를 모두 꽂고 하이킥으로 마무리합니다. 밀어차기가 빗나가면 큰 빈틈이 생겨요.'};
 
 // ---- sim.js ----
 // ===== 게임 시뮬레이션 (방장/로컬에서만 돌아감) =====
@@ -640,7 +722,7 @@ function placeFighters(G){
   F.x=STAGE.main.x0+60+i*((STAGE.main.x1-STAGE.main.x0-120)/Math.max(1,n-1));
   if(n===1)F.x=W/2;
   F.y=STAGE.main.y;F.vx=F.vy=0;F.face=F.x<W/2?1:-1;F.gr=true;F.jumps=C.jumps-1;
-  F.dmg=0;F.st='idle';F.mv=null;F.mf=0;F.stun=0;F.inv=0;F.dead=0;F.score=0;F.lastBy=-1;F.airUp=0;F.tum=0;
+  F.dmg=0;F.buff=0;F.pow=0;F.st='idle';F.mv=null;F.mf=0;F.stun=0;F.inv=0;F.dead=0;F.score=0;F.lastBy=-1;F.airUp=0;F.tum=0;
  });
  G.projs=[];
 }
@@ -655,6 +737,7 @@ function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb
 function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const CA=CHAR(A),CT=CHAR(T);
  let dmg=hb.dmg*CA.atk/CT.def;
+ const pw=melee&&A.pow&&A.st==='move';if(pw)dmg*=1.4; // 람무아이로 강해진 공격
  // 버팀(세르게이 돌진 등): 맞으면 끊기지만 피해가 절반
  if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
   dmg*=0.5;G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'})}}
@@ -666,6 +749,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const r100=Math.min(pct,130)/100;
  let kb=(hb.kb+hb.kbg*r100*(1+0.7*r100))/CT.wt;
  if(pct>=100)kb*=1.3;
+ if(pw)kb*=1.15;
  let ang=hb.ang;
  if(hb.air!==undefined&&A.mvAir)ang=hb.air;
  if(ang<0&&T.gr)ang=Math.abs(ang)*0.6;
@@ -708,6 +792,7 @@ function startMove(G,F,id){
  if(M.up){const b=1<<id;if(F.airUp&b)return;if(!F.gr)F.airUp|=b} // 공중에서 착지 전 1번만
  if(id==='sp'){F.gauge=0;G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
  F.st='move';F.mv=id;F.mf=0;F.hitMap={};F.an=0;
+ if(F.buff>0&&id!=='3'){F.pow=1;F.buff--}else F.pow=0; // 솜차이 람무아이: 강해진 공격
  if(id!=='sp')G.events.push({e:'atk',id:F.id});
 }
 function landCheck(F,prevY){
@@ -774,6 +859,7 @@ function koCheck(G,F){
  }
 }
 function respawn(F){
+ F.buff=0;F.pow=0;
  const C=CHAR(F);
  F.x=W/2+(F.slot%2?-36:36)*(F.slot>>1?2:1);F.y=50;F.vx=0;F.vy=0;F.st='air';F.gr=false;F.inv=120;F.dmg=0;F.jumps=C.jumps-1;F.airUp=0;F.wj=0;F.wt=0;F.wl=0;F.mv=null;F.an=0;
 }
@@ -864,12 +950,12 @@ function stepProjs(G){
    if(P.x>=m.x0&&P.x<=m.x1&&P.y+P.r>=m.y&&P.y+P.r-P.vy<=m.y+1){P.y=m.y-P.r;P.vy=P.vy>2?-P.vy*0.35:0}
   }
   // 피자는 본 무대(바닥/옆벽)에 닿으면 터짐 - 땅을 통과하지 않음
-  if(P.k==='pizza'){const m=STAGE.main;if(P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:1});continue}}
+  if(P.k==='pizza'||P.k==='coin'||P.k==='goldbar'){const m=STAGE.main;if(P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:P.k==='goldbar'?3:1});if(P.k==='goldbar'){G.events.push({e:'shake',p:8});G.events.push({e:'wave',x:P.x,y:m.y,r:50,c:'#ffd040'})}continue}}
   const A=G.fighters.find(f=>f.id===P.own);
   if(P.boom&&A){ // 부메랑: 잠깐 날아간 뒤 주인에게 되돌아옴, 주인 손에 닿으면 사라짐
    P.age++;if(P.age>14){const tx=A.x,ty=A.y-30;P.vx+=Math.sign(tx-P.x)*0.6;P.vx=Math.max(-7,Math.min(7,P.vx));P.vy=(ty-P.y)*0.1;
     if(Math.abs(tx-P.x)<14&&Math.abs(ty-P.y)<26){P.life=0;continue}}else P.vx*=0.96}
-  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash'||P.k==='scarab')&&Object.keys(P.hitMap).length)P.life=0}
+  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash'||P.k==='scarab'||P.k==='coin')&&Object.keys(P.hitMap).length)P.life=0}
   if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
  }
  G.projs=G.projs.filter(P=>P.life>0);
@@ -913,7 +999,7 @@ function endRound(G){
 function snapshot(G){
  const r=v=>Math.round(v*10)/10;
  return {sg:G.stage,fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
-  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl})),
+  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0})),
   p:G.projs.map(P=>({id:P.id,k:P.k,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx)})),
   ev:G.events};
 }
@@ -1049,6 +1135,14 @@ function emotePose(ch,a){
   const k=q>0;
   return P({lean:0,head:k?8:-8,fa1:k?90:-90,fa2:k?180:0,ba1:k?-90:90,ba2:k?0:180,fl1:16+s*14,fl2:-6,bl1:-16+s*14,bl2:-10});
  }
+ if(ch==='khalid'){ // 돈 뿌리기: 양손을 번갈아 머리 위로 휘저으며 지폐를 뿌리고 어깨를 들썩임
+  return P({lean:-4+s*3,head:-8,fa1:150+s*25,fa2:200+s*20,ba1:150-s*25,ba2:200-s*20,fl1:14,fl2:-4,bl1:-14,bl2:-10});
+ }
+ if(ch==='somchai'){ // 와이크루: 두 손 모아 합장하며 인사, 이어서 한 발 들고 새처럼 팔을 펼치는 의식 춤
+  const beat=Math.floor(a/45)%2;
+  if(beat)return P({lean:-5+s*4,fa1:120+s*10,fa2:100,ba1:-100,ba2:-80,fl1:90,fl2:0,bl1:-10,bl2:-10});
+  return P({lean:20+Math.max(0,s)*15,head:10,fa1:150,fa2:210,ba1:150,ba2:210,fl1:16,fl2:-6,bl1:-16,bl2:-10});
+ }
  return P({fa1:160+s*20,fa2:170,ba1:160-s*20,ba2:170});
 }
 function poseOf(F,t){
@@ -1157,7 +1251,15 @@ function drawFighter(ctx,F,opt){
   disc(ctx,W.neck.x,W.neck.y+3,6,OL);disc(ctx,W.neck.x,W.neck.y+3,5,flash?'#fff':c.topAcc);disc(ctx,W.neck.x,W.neck.y+3,2,flash?'#fff':'#2a8ab8');
   const bx=W.hip.x+(W.neck.x-W.hip.x)*0.12,by=W.hip.y+(W.neck.y-W.hip.y)*0.12;
   seg(ctx,bx-dir*6,by,bx+dir*6,by,3,flash?'#fff':c.topAcc);seg(ctx,bx+dir*1,by,bx+dir*2,by+10,3,OL);seg(ctx,bx+dir*1,by,bx+dir*2,by+10,1,flash?'#fff':'#2a8ab8');
-}else if(F.ch==='harin'){
+ }else if(F.ch==='khalid'){ // 하얀 토브 + 금목걸이
+  seg(ctx,W.neck.x-dir*4,W.neck.y+2,W.neck.x+dir*4,W.neck.y+5,2,flash?'#fff':c.topAcc);disc(ctx,W.neck.x+dir*4,W.neck.y+6,2,flash?'#fff':c.topAcc);
+  const mx=(W.hip.x+W.neck.x)/2;seg(ctx,mx+dir*2,W.neck.y+3,W.hip.x+dir*2,W.hip.y,1,flash?'#fff':'#d8d8d0');
+ }else if(F.ch==='somchai'){ // 맨몸 + 복근 + 금색 허리띠의 파란 무에타이 바지
+  const at=t=>({x:W.hip.x+(W.neck.x-W.hip.x)*t,y:W.hip.y+(W.neck.y-W.hip.y)*t});
+  for(const t of [0.3,0.45]){const q=at(t);rect(ctx,q.x-3,q.y,2,1,flash?'#fff':'#a86a40');rect(ctx,q.x+1,q.y,2,1,flash?'#fff':'#a86a40')}
+  const q=at(0.66);seg(ctx,q.x-dir*5,q.y,q.x+dir*5,q.y+1,1,flash?'#fff':'#a86a40');
+  const bl=at(0.06);seg(ctx,bl.x-dir*7,bl.y,bl.x+dir*7,bl.y,4,flash?'#fff':'#e8c040');
+ }else if(F.ch==='harin'){
   const bx=W.hip.x+(W.neck.x-W.hip.x)*0.22,by=W.hip.y+(W.neck.y-W.hip.y)*0.22;
   seg(ctx,bx-dir*4,by,bx+dir*4,by,2,flash?'#fff':'#111');seg(ctx,bx+dir*2,by,bx+dir*4,by+5,2,flash?'#fff':'#111');
   seg(ctx,W.neck.x,W.neck.y+1,W.neck.x+dir*3,W.neck.y+5,2,flash?'#fff':'#111');
@@ -1194,12 +1296,29 @@ function drawFighter(ctx,F,opt){
   px(-6,-hr-1,12,4,c.hair);px(-7,-hr+1,6,10,c.hair);px(3,-hr+1,3,3,c.hair);
   px(-6,-hr+1,12,2,'#e8b830');px(5,-hr-2,2,4,'#e8b830');px(6,-hr-3,2,2,'#2a8ab8');
   px(1,-2,5,1,'#111');px(2,-1,2,2,'#111');px(6,-1,1,1,'#111');px(3,3,2,1,'#a8402a');
-}else if(F.ch==='harin'){
+ }else if(F.ch==='khalid'){ // 붉은 체크 슈마그 + 검은 아갈 + 선글라스 + 수염
+  px(-8,-hr-3,15,6,OL);px(-7,-hr-2,13,5,'#f4f4f0');for(let i=0;i<13;i+=2)px(-7+i,-hr-2+(i%4?0:2),1,1,'#c82020');px(-7,-hr,13,1,'#c82020');
+  px(-11,-hr+1,6,13,OL);px(-10,-hr+1,5,12,'#f4f4f0');px(-10,-hr+3,5,1,'#c82020');px(-10,-hr+7,5,1,'#c82020');px(-8,-hr+1,1,12,'#c82020');
+  px(-7,-hr-4,13,2,'#111');
+  px(0,-3,8,3,'#111');px(5,-3,2,1,'#5a5a6a');px(-1,1,9,5,c.hair);px(2,1,5,1,'#c89060');px(6,0,2,2,'#b07848');
+ }else if(F.ch==='somchai'){ // 몽콘(머리띠) + 짧은 머리
+  px(-5,-hr-1,10,3,c.hair);px(-6,-hr+1,3,4,c.hair);
+  px(-6,-hr+1,12,2,'#f4f4f4');px(-3,-hr+1,1,2,'#d82020');px(1,-hr+1,1,2,'#d82020');px(4,-hr+1,1,2,'#d82020');px(-9,-hr+2,3,3,'#f4f4f4');
+  px(1,-3,4,1,c.hair);px(2,-1,2,2,'#111');px(3,3,2,1,'#8a4a30');
+ }else if(F.ch==='harin'){
   px(-5,-hr-1,10,4,c.hair);px(-6,-hr+1,4,6,c.hair);px(2,-hr+1,4,2,c.hair);px(-7,-3,2,2,'#e8508a');px(2,-1,2,2,'#111');px(3,3,1,1,'#c0606a');
  }
  // 앞다리, 앞팔
  limb(W.hip,W.fk,W.ff,b.legW,b.legW,col('legU'),col('legL'));foot('f',W.ff,p.fl2,0);
+ if(F.ch==='khalid'){ // 발목까지 내려오는 토브 자락
+  const lo=Math.max(W.fk.y,W.bk.y)+5,xs=[W.fk.x,W.bk.x,W.hip.x];const l=Math.min(...xs)-6,r=Math.max(...xs)+6;
+  ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(W.hip.x-8,W.hip.y-3);ctx.lineTo(W.hip.x+8,W.hip.y-3);ctx.lineTo(r+1,lo+1);ctx.lineTo(l-1,lo+1);ctx.fill();
+  ctx.fillStyle=flash?'#fff':c.top;ctx.beginPath();ctx.moveTo(W.hip.x-7,W.hip.y-3);ctx.lineTo(W.hip.x+7,W.hip.y-3);ctx.lineTo(r,lo);ctx.lineTo(l,lo);ctx.fill();
+ }
  limb(W.sh,W.fe,W.fh,b.limbW,b.limbW,col('armU'),col('armL'));hand(W.fh,0);
+ if(F.ch==='somchai'){const m=(a,b2)=>({x:(a.x+b2.x)/2,y:(a.y+b2.y)/2});const p1=m(W.sh,W.fe);disc(ctx,p1.x,p1.y,3,OL);disc(ctx,p1.x,p1.y,2,flash?'#fff':c.topAcc)}
+ if(F.ch==='khalid'&&!flash){rect(ctx,W.fh.x-2,W.fh.y-4,4,2,'#e8c040')}
+ if(F.buff>0||(F.pow&&F.st==='move')){const t=(F.an||0)*0.3;for(let i=0;i<3;i++){const a=t+i*2.1;disc(ctx,W.hip.x+Math.cos(a)*14,W.hip.y-14+Math.sin(a)*20,2,F.pow&&F.st==='move'?'#fff0a0':'#ff8a3c')}}
  // 소품
  drawProp(ctx,F,W,dir,flash);
  if(F.st==='emote'&&F.ch==='andrew'){const a=(F.an||0)*0.35,cx=W.fh.x,cy=W.fh.y-6;ctx.strokeStyle=OL;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*3,cy,14,4,0,0,7);ctx.stroke();ctx.strokeStyle='#d8a050';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*3,cy,14,4,0,0,7);ctx.stroke()}
@@ -1238,6 +1357,13 @@ function drawProp(ctx,F,W,dir,flash){
   for(let i=0;i<=len;i+=3)pts.push({x:ax+dir*i,y:ay+Math.sin(i*0.3+f)*2.5});
   for(const w of [[6,OL],[4,'#3a8a3a']]){qx=ax;qy=ay;for(const p of pts){seg(ctx,qx,qy,p.x,p.y,w[0],flash?'#fff':w[1]);qx=p.x;qy=p.y}}
   disc(ctx,qx,qy,5,OL);disc(ctx,qx,qy,4,flash?'#fff':'#3a8a3a');rect(ctx,qx+dir*1,qy-2,2,2,'#ffe040');rect(ctx,qx+dir*4-(dir<0?1:0),qy+1,2,1,'#e03030')}
+ if(M.prop==='cash'&&f<14){const x=W.fh.x,y=W.fh.y;rect(ctx,x-5,y-4,10,7,OL);rect(ctx,x-4,y-3,8,5,'#5aa85a');rect(ctx,x-1,y-3,2,5,'#e8e0a0');rect(ctx,x-4,y-1,8,1,'#3a883a')}
+ if(M.prop==='phone'&&f<20){rect(ctx,W.fh.x-2,W.fh.y-5,4,7,OL);rect(ctx,W.fh.x-1,W.fh.y-4,2,5,'#4a4a5a')}
+ if(M.prop==='heli'&&f>=4&&f<=40){const x=W.fh.x,y=W.fh.y-38,rw=Math.abs(Math.sin(f*1.3))*26+4;
+  seg(ctx,W.fh.x,W.fh.y,x,y+8,1,'#c8a060');for(let k=8;k<38;k+=6)seg(ctx,x-3,W.fh.y-k,x+3,W.fh.y-k,1,'#c8a060');
+  seg(ctx,x-dir*10,y,x-dir*26,y-3,4,OL);seg(ctx,x-dir*10,y,x-dir*26,y-3,2,'#e8c040');
+  disc(ctx,x,y,10,OL);disc(ctx,x,y,9,'#e8c040');disc(ctx,x+dir*4,y-2,4,'#8ad0f0');rect(ctx,x-1,y-13,2,4,OL);
+  seg(ctx,x-rw,y-13,x+rw,y-13,3,OL);seg(ctx,x-rw,y-13,x+rw,y-13,1,'#d8d8e0')}
  if(M.prop==='pyramid'&&f>=8&&f<=32){const h=f<14?(f-8)*7:f<=24?42:Math.max(0,42-(f-24)*6),x=F.x+dir*56,y=F.y;
   if(h>0){for(let i=0;i<h;i++){const w=Math.round((i/42)*22)+1;rect(ctx,x-w,y-h+i,w*2,1,i===0?OL:((i%6===0)?'#b88a30':'#e0b860'))}rect(ctx,x-23,y-1,46,2,OL)}}
  if(M.prop==='bandage'&&f>=4&&f<=88){
@@ -1393,6 +1519,7 @@ function updateFX(view){
  if(FX.spFlash&&--FX.spFlash.t<=0)FX.spFlash=null;
  // 불꽃/바람 파티클
  for(const F of view.f){
+  if(F.st==='emote'&&F.ch==='khalid'&&Math.random()<0.4)FX.parts.push({x:F.x+(Math.random()-0.5)*30,y:F.y-60,vx:(Math.random()-0.5)*1.5,vy:0.5+Math.random()*0.6,life:36,ml:36,c:['#5aa85a','#8ad08a'][Math.random()<0.5?0:1],s:3});
   if(F.st==='emote'&&!F.gone&&(F.an||0)%36===1)FX.texts.push({x:F.x+(Math.random()-0.5)*24,y:F.y-50,s:Math.random()<0.5?'♪':'♫',c:CHARS[F.ch].col.main,life:40,vy:-0.6,sz:12});
   if(F.st!=='move'||F.gone)continue;const M=CHARS[F.ch].moves[F.mv];if(!M)continue;
   if(M.fire&&F.mf>=3&&F.mf<60&&Math.random()<0.9)FX.parts.push({x:F.x+(Math.random()-0.5)*10+F.face*4,y:F.y-30-Math.random()*20,vx:(Math.random()-0.5)*0.8,vy:1+Math.random(),life:16,ml:16,c:['#ffe066','#ff9030','#ff4020'][Math.random()*3|0],s:3,g:0});
@@ -1401,6 +1528,7 @@ function updateFX(view){
   if(M.rain&&F.mf>=12&&F.mf<=70)for(let i=0;i<2;i++)FX.parts.push({x:F.x+(Math.random()-0.5)*160,y:F.y-110+Math.random()*20,vx:-0.4,vy:5+Math.random()*2,life:20,ml:20,c:'#8ab0ff',s:2});
   if(M.sand&&F.mf>=16&&F.mf<=90){const a=Math.random()*Math.PI*2,r=18+Math.random()*24;FX.parts.push({x:F.x+F.face*24+Math.cos(a)*r,y:F.y-22+Math.sin(a)*r*0.5,vx:-Math.sin(a)*2.2,vy:Math.cos(a)*0.8,life:14,ml:14,c:['#f0d080','#e0b860','#c8a050'][i3()],s:2})}
   if(M.sun&&F.mf>=4&&F.mf<=24){const a=Math.random()*Math.PI*2;FX.parts.push({x:F.x+Math.cos(a)*20,y:F.y-28+Math.sin(a)*26,vx:Math.cos(a)*0.8,vy:Math.sin(a)*0.8,life:12,ml:12,c:['#fff4a0','#ffd040','#ffa020'][i3()],s:2})}
+  if(M.cash&&F.mf>=3&&F.mf<=(F.mv==='sp'?56:14)&&Math.random()<0.7)FX.parts.push({x:F.x+F.face*(10+Math.random()*30)+(F.mv==='sp'?(Math.random()-0.5)*60:0),y:F.y-40-Math.random()*(F.mv==='sp'?60:10),vx:(Math.random()-0.5)*1.5,vy:0.4+Math.random()*0.8,life:30,ml:30,c:['#5aa85a','#8ad08a','#e8e0a0'][i3()],s:3});
   if(M.wind&&F.mf>=10&&F.mf<=50){const a=Math.random()*Math.PI*2;FX.parts.push({x:F.x+Math.cos(a)*22,y:F.y-22+Math.sin(a)*10,vx:-Math.sin(a)*2,vy:Math.cos(a)*0.6,life:12,ml:12,c:'#d8f0ff',s:2})}
  }
 }
@@ -1434,6 +1562,20 @@ function render(ctx,view,meId){
   else if(P.k==='hat'){const sq=Math.cos(P.spin*2.5);const w=Math.max(2,Math.abs(sq)*9);
    rect(ctx,P.x-11,P.y+3,22,4,OL);rect(ctx,P.x-10,P.y+4,20,2,'#16161c');rect(ctx,P.x-w/2-1,P.y-9,w+2,13,OL);rect(ctx,P.x-w/2,P.y-8,w,11,'#16161c');rect(ctx,P.x-w/2,P.y,w,2,'#7a1a1a');
    if(Math.random()<0.4)FX.parts.push({x:P.x,y:P.y,vx:-P.vx*0.2,vy:0,life:8,ml:8,c:'#a8b0c8',s:2})}
+  else if(P.k==='falcon'){const d=P.vx>=0?1:-1,w=Math.sin(P.spin*4);
+   ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(P.x-d*2,P.y);ctx.lineTo(P.x-d*10,P.y-10*w-2);ctx.lineTo(P.x+d*4,P.y-1);ctx.fill();
+   disc(ctx,P.x,P.y,5,OL);disc(ctx,P.x,P.y,4,'#8a5a30');disc(ctx,P.x+d*5,P.y-2,3,OL);disc(ctx,P.x+d*5,P.y-2,2,'#f0e8d8');rect(ctx,P.x+d*7-(d<0?2:0),P.y-2,3,2,'#ffc030');
+   seg(ctx,P.x-d*4,P.y+1,P.x-d*11,P.y+3,4,OL);seg(ctx,P.x-d*4,P.y+1,P.x-d*11,P.y+3,2,'#6a4020');
+   ctx.fillStyle='#a87040';ctx.beginPath();ctx.moveTo(P.x-d*1,P.y);ctx.lineTo(P.x-d*9,P.y-9*w-1);ctx.lineTo(P.x+d*3,P.y-1);ctx.fill()}
+  else if(P.k==='car'){const d=P.vx>=0?1:-1,x=P.x,y=P.y+4;
+   rect(ctx,x-17,y-7,34,10,OL);rect(ctx,x-16,y-6,32,8,'#e8c040');rect(ctx,x-8+d*0,y-12,15,6,OL);rect(ctx,x-7,y-11,13,5,'#e8c040');rect(ctx,x-5+d*2,y-10,8,3,'#8ad0f0');
+   rect(ctx,x+d*14-(d>0?1:0),y-5,2,2,'#fff8c0');rect(ctx,x-d*16-(d>0?0:1),y-5,2,2,'#e03030');
+   for(const k of [-10,10]){disc(ctx,x+k,y+3,4,OL);disc(ctx,x+k,y+3,3,'#222');disc(ctx,x+k,y+3,1,'#bbb')}
+   if(Math.random()<0.7)FX.parts.push({x:x-d*18,y:y,vx:-d*1.5,vy:-0.3,life:10,ml:10,c:'#c8c8c8',s:3})}
+  else if(P.k==='coin'){const w=Math.max(1,Math.abs(Math.cos(P.y*0.12))*5);rect(ctx,P.x-w-1,P.y-6,w*2+2,12,OL);rect(ctx,P.x-w,P.y-5,w*2,10,'#ffd040');rect(ctx,P.x-w,P.y-5,Math.max(1,w-1),3,'#fff0a0')}
+  else if(P.k==='goldbar'){ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(P.x-15,P.y+7);ctx.lineTo(P.x+15,P.y+7);ctx.lineTo(P.x+10,P.y-6);ctx.lineTo(P.x-10,P.y-6);ctx.fill();
+   ctx.fillStyle='#ffd040';ctx.beginPath();ctx.moveTo(P.x-13,P.y+6);ctx.lineTo(P.x+13,P.y+6);ctx.lineTo(P.x+9,P.y-5);ctx.lineTo(P.x-9,P.y-5);ctx.fill();rect(ctx,P.x-8,P.y-4,16,2,'#fff0a0');
+   if(Math.random()<0.5)FX.parts.push({x:P.x+(Math.random()-0.5)*20,y:P.y-8,vx:0,vy:-0.6,life:12,ml:12,c:'#fff0a0',s:2})}
   else if(P.k==='meatball'){drawMeatball(ctx,P.x,P.y,P.r,P.spin);if(Math.random()<0.5)FX.parts.push({x:P.x-Math.sign(P.vx)*P.r,y:P.y+P.r-2,vx:-Math.sign(P.vx)*1,vy:-0.5,life:14,ml:14,c:'#c83020',s:2})}
  }
  // 캐릭터
@@ -1694,7 +1836,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.0.3';
+const VERSION='1.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
