@@ -153,7 +153,8 @@ function koCheck(G,F){
  if(F.x<b.l||F.x>b.r||F.y<b.t||F.y>b.b){
   const ex=Math.max(0,Math.min(W,F.x)),ey=Math.max(0,Math.min(H,F.y-20));
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
-  if(F.lastBy>=0&&G.frame-F.lastT<480){const A=G.fighters.find(o=>o.id===F.lastBy);if(A&&A!==F)A.score+=1}
+  const A=F.lastBy>=0&&G.frame-F.lastT<480?G.fighters.find(o=>o.id===F.lastBy&&o!==F):null;
+  if(A)A.score+=1;else F.score=Math.max(0,F.score-1); // 혼자 떨어지면 -1 (0 아래로는 안 내려감)
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
 }
@@ -194,7 +195,8 @@ function stepFighter(G,F,inp){
   for(const hb of M.hits)if(F.mf>=hb.f0&&F.mf<=hb.f1)checkHits(G,F,F,hbRect(F,hb),hb,F.face,hb.g);
   // 연타 필살기: 첫 타가 빗나가면 후속타 없이 후딜레이
   if(M.whiff&&F.mf===M.whiff.at&&!Object.keys(F.hitMap).length){F.st='lag';F.lag=M.whiff.lag;F.an=0;F.inv=0;G.events.push({e:'txt',x:F.x,y:F.y-50,s:'헛침!',c:'#9ab0c8'})}
-  else if(F.mf>=M.len){F.st=F.gr?'idle':'air';F.mv=null}
+  else if(F.mf>=M.len){if(F.mv==='sp'&&!F.gr&&Object.keys(F.hitMap).length){F.jumps=Math.max(F.jumps,1);F.airUp=0} // 필살기 맞힌 뒤 공중이면 복귀용 점프 돌려줌
+   F.st=F.gr?'idle':'air';F.mv=null}
  }else if(F.st==='emote'){ // 세레머니 춤: 다른 키를 누르면 바로 멈춤
   physics(G,F,GRAV,0);F.vx*=0.7;
   if(--F.emT<=0||!F.gr||(act&&(h&~IN.EM)))F.st=F.gr?'idle':'air';

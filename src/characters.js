@@ -80,11 +80,11 @@ const CHARS={
    sp:{name:'버닝 승룡 콤보',len:112,tip:'fh',fire:1,inv:[16,70],
       kf:[K(0),K(3,{lean:30,fa1:90,fa2:90,ba1:-40,ba2:-20,fl1:60,fl2:-20,bl1:-50,bl2:-60}),K(14,{lean:30,fa1:90,fa2:90,ba1:-40,ba2:-20,fl1:60,fl2:-20,bl1:-50,bl2:-60}),K(16,A_CR),K(19,A_UP),K(30,A_UP),K(34,A_CR),K(37,A_UPB),K(50,A_UPB),K(54,A_CR),K(57,A_UP),K(82,A_UP),K(112,{fa1:120,fa2:140})],
       whiff:{at:16,lag:62},
-      hits:[HB(3,14,4,-42,32,32,5,3,0,30,{g:1,lock:[18,-6]}),HB(18,23,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(36,41,-6,-58,36,56,6,7.5,0,86,{g:3,lock:[18,-6]}),HB(56,63,-6,-62,38,60,18,9.5,13,70,{g:4})],
+      hits:[HB(3,14,4,-42,32,32,5,3,0,30,{g:1,lock:[18,-6]}),HB(18,23,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(36,41,-6,-58,36,56,6,7.5,0,86,{g:3,lock:[18,-6]}),HB(56,63,-6,-62,38,60,18,9.5,9,70,{g:4})],
       fx:(F,f)=>{
         if(f===3)F.vx=15*F.face;if(f>3&&f<=14){if(Object.keys(F.hitMap).length)F.vx*=0.5;else F.vx*=0.9;if(!F.gr)F.vy=Math.min(F.vy,0)}
-        if(f===18||f===36){F.vy=-8;F.vx=3.5*F.face;F.gr=false}
-        if(f===56){F.vy=-10;F.vx=4.5*F.face;F.gr=false}
+        if(f===18||f===36){F.vy=-6.5;F.vx=3.5*F.face;F.gr=false}
+        if(f===56){F.vy=-8;F.vx=4.5*F.face;F.gr=false}
         if(f>=18&&f<70)F.vy-=0.12}}
   }},
  harin:{cheer:'하트 뿅♡',
@@ -127,10 +127,10 @@ const CHARS={
           if(F.gr){F.mf=35;F.vx*=0.2;G.events.push({e:'shake',p:4});G.events.push({e:'land',x:F.x+F.face*14,y:F.y,p:2})}
           else{F.vy=8.5;F.vx=5*F.face}
         }}},
-   sp:{name:'회오리 연속 발차기',len:94,tip:'ff',inv:[0,12],wind:1,
-      kf:[K(0),K(8,{lean:-20,fl1:100,fl2:40,fa1:60,fa2:120}),K(10,Object.assign({},H_SPIN,{rot:0})),K(48,Object.assign({},H_SPIN,{rot:1440})),K(51,{lean:-30,fl1:40,fl2:0,bl1:-20,bl2:-20,rot:1440}),K(53,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(60,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(94,{rot:1440})],
+   sp:{name:'회오리 연속 발차기',len:72,tip:'ff',inv:[0,12],wind:1,
+      kf:[K(0),K(8,{lean:-20,fl1:100,fl2:40,fa1:60,fa2:120}),K(10,Object.assign({},H_SPIN,{rot:0})),K(48,Object.assign({},H_SPIN,{rot:1440})),K(51,{lean:-30,fl1:40,fl2:0,bl1:-20,bl2:-20,rot:1440}),K(53,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(60,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(72,{rot:1440})],
       whiff:{at:18,lag:62},hits:[HB(10,48,-22,-44,48,40,2,3.2,0,72,{g:1,re:6,lock:[18,-6]}),HB(52,57,-4,-48,38,32,11,9,12,40,{g:2})],
-      fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}}}
+      fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}if(f>48){F.vx*=0.85;F.vy=Math.min(F.vy,1.2)}}}
   }},
  sergei:{cheer:'하라쇼!',
   name:'세르게이',from:'러시아',desc:'시베리아 벌목꾼 출신 상남자. 웬만한 공격은 몸으로 받아내며 밀고 들어간다. 느리지만 한 방이 가장 세다.',

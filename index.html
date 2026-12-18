@@ -78,9 +78,11 @@ body.touch #quit{top:4px;right:auto;left:4px}
 @media (max-width:700px){#menu h1{font-size:38px}.card{width:46vw;max-width:210px;padding:5px}.card .ds{display:none}h2{font-size:16px}}
 .ver{position:fixed;left:8px;bottom:6px;font-size:11px;color:#6a5a7a}
 .volRow{gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px}.volRow label{display:flex;align-items:center;gap:6px}.volRow input{width:150px;accent-color:#fc3}.volRow b{min-width:42px;text-align:right}
+#sndTip{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;background:#ffd23c;color:#222;font-weight:bold;padding:8px 16px;border-radius:8px;box-shadow:0 3px 0 #a07800;pointer-events:none;animation:tipP 1.2s ease-in-out infinite}#sndTip.on{display:block}@keyframes tipP{50%{transform:translateX(-50%) scale(1.06)}}
 </style>
 </head>
 <body>
+<div id="sndTip">🔊 화면을 한 번 터치(클릭)하면 소리가 나요</div>
 <div class="screen" id="menu">
  <h1>8비트 아레나</h1>
  <div class="sub">날려버려라! 2D 픽셀 플랫폼 대전 · 최대 4명 온라인</div>
@@ -93,7 +95,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row volRow"><label>🎵 배경음악 <input type="range" id="volBgm" min="0" max="100" step="5"> <b id="volBgmT">40%</b></label><label>💥 효과음 <input type="range" id="volSfx" min="0" max="100" step="5"> <b id="volSfxT">100%</b></label></div>
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
-  상대를 화면 밖으로 날려보내면 <b>+1점</b> (날아가도 점수는 안 깎여요). <b>5점을 먼저 낸 사람</b>이 라운드 승리, 90초가 다 되면 점수가 가장 높은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
+  상대를 화면 밖으로 날려보내면 <b>+1점</b> (상대에게 날아가면 감점 없음, 혼자 떨어지면 <b>-1점</b>, 0점 아래로는 안 내려감). <b>5점을 먼저 낸 사람</b>이 라운드 승리, 90초가 다 되면 점수가 가장 높은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
   공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요.<br><br>
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
   &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>
@@ -145,7 +147,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v0.9.1</div>
+<div class="ver">v0.9.2</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -231,11 +233,11 @@ const CHARS={
    sp:{name:'버닝 승룡 콤보',len:112,tip:'fh',fire:1,inv:[16,70],
       kf:[K(0),K(3,{lean:30,fa1:90,fa2:90,ba1:-40,ba2:-20,fl1:60,fl2:-20,bl1:-50,bl2:-60}),K(14,{lean:30,fa1:90,fa2:90,ba1:-40,ba2:-20,fl1:60,fl2:-20,bl1:-50,bl2:-60}),K(16,A_CR),K(19,A_UP),K(30,A_UP),K(34,A_CR),K(37,A_UPB),K(50,A_UPB),K(54,A_CR),K(57,A_UP),K(82,A_UP),K(112,{fa1:120,fa2:140})],
       whiff:{at:16,lag:62},
-      hits:[HB(3,14,4,-42,32,32,5,3,0,30,{g:1,lock:[18,-6]}),HB(18,23,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(36,41,-6,-58,36,56,6,7.5,0,86,{g:3,lock:[18,-6]}),HB(56,63,-6,-62,38,60,18,9.5,13,70,{g:4})],
+      hits:[HB(3,14,4,-42,32,32,5,3,0,30,{g:1,lock:[18,-6]}),HB(18,23,-6,-58,36,56,6,7.5,0,86,{g:2,lock:[18,-6]}),HB(36,41,-6,-58,36,56,6,7.5,0,86,{g:3,lock:[18,-6]}),HB(56,63,-6,-62,38,60,18,9.5,9,70,{g:4})],
       fx:(F,f)=>{
         if(f===3)F.vx=15*F.face;if(f>3&&f<=14){if(Object.keys(F.hitMap).length)F.vx*=0.5;else F.vx*=0.9;if(!F.gr)F.vy=Math.min(F.vy,0)}
-        if(f===18||f===36){F.vy=-8;F.vx=3.5*F.face;F.gr=false}
-        if(f===56){F.vy=-10;F.vx=4.5*F.face;F.gr=false}
+        if(f===18||f===36){F.vy=-6.5;F.vx=3.5*F.face;F.gr=false}
+        if(f===56){F.vy=-8;F.vx=4.5*F.face;F.gr=false}
         if(f>=18&&f<70)F.vy-=0.12}}
   }},
  harin:{cheer:'하트 뿅♡',
@@ -278,10 +280,10 @@ const CHARS={
           if(F.gr){F.mf=35;F.vx*=0.2;G.events.push({e:'shake',p:4});G.events.push({e:'land',x:F.x+F.face*14,y:F.y,p:2})}
           else{F.vy=8.5;F.vx=5*F.face}
         }}},
-   sp:{name:'회오리 연속 발차기',len:94,tip:'ff',inv:[0,12],wind:1,
-      kf:[K(0),K(8,{lean:-20,fl1:100,fl2:40,fa1:60,fa2:120}),K(10,Object.assign({},H_SPIN,{rot:0})),K(48,Object.assign({},H_SPIN,{rot:1440})),K(51,{lean:-30,fl1:40,fl2:0,bl1:-20,bl2:-20,rot:1440}),K(53,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(60,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(94,{rot:1440})],
+   sp:{name:'회오리 연속 발차기',len:72,tip:'ff',inv:[0,12],wind:1,
+      kf:[K(0),K(8,{lean:-20,fl1:100,fl2:40,fa1:60,fa2:120}),K(10,Object.assign({},H_SPIN,{rot:0})),K(48,Object.assign({},H_SPIN,{rot:1440})),K(51,{lean:-30,fl1:40,fl2:0,bl1:-20,bl2:-20,rot:1440}),K(53,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(60,{lean:-42,fl1:118,fl2:122,bl1:-5,bl2:-5,fa1:-60,fa2:-40,ba1:-70,ba2:-60,rot:1440}),K(72,{rot:1440})],
       whiff:{at:18,lag:62},hits:[HB(10,48,-22,-44,48,40,2,3.2,0,72,{g:1,re:6,lock:[18,-6]}),HB(52,57,-4,-48,38,32,11,9,12,40,{g:2})],
-      fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}}}
+      fx:(F,f)=>{if(f>=10&&f<=48){F.vx=3.5*F.face;F.vy=-0.7;F.gr=false}if(f>48){F.vx*=0.85;F.vy=Math.min(F.vy,1.2)}}}
   }},
  sergei:{cheer:'하라쇼!',
   name:'세르게이',from:'러시아',desc:'시베리아 벌목꾼 출신 상남자. 웬만한 공격은 몸으로 받아내며 밀고 들어간다. 느리지만 한 방이 가장 세다.',
@@ -614,7 +616,8 @@ function koCheck(G,F){
  if(F.x<b.l||F.x>b.r||F.y<b.t||F.y>b.b){
   const ex=Math.max(0,Math.min(W,F.x)),ey=Math.max(0,Math.min(H,F.y-20));
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
-  if(F.lastBy>=0&&G.frame-F.lastT<480){const A=G.fighters.find(o=>o.id===F.lastBy);if(A&&A!==F)A.score+=1}
+  const A=F.lastBy>=0&&G.frame-F.lastT<480?G.fighters.find(o=>o.id===F.lastBy&&o!==F):null;
+  if(A)A.score+=1;else F.score=Math.max(0,F.score-1); // 혼자 떨어지면 -1 (0 아래로는 안 내려감)
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
 }
@@ -655,7 +658,8 @@ function stepFighter(G,F,inp){
   for(const hb of M.hits)if(F.mf>=hb.f0&&F.mf<=hb.f1)checkHits(G,F,F,hbRect(F,hb),hb,F.face,hb.g);
   // 연타 필살기: 첫 타가 빗나가면 후속타 없이 후딜레이
   if(M.whiff&&F.mf===M.whiff.at&&!Object.keys(F.hitMap).length){F.st='lag';F.lag=M.whiff.lag;F.an=0;F.inv=0;G.events.push({e:'txt',x:F.x,y:F.y-50,s:'헛침!',c:'#9ab0c8'})}
-  else if(F.mf>=M.len){F.st=F.gr?'idle':'air';F.mv=null}
+  else if(F.mf>=M.len){if(F.mv==='sp'&&!F.gr&&Object.keys(F.hitMap).length){F.jumps=Math.max(F.jumps,1);F.airUp=0} // 필살기 맞힌 뒤 공중이면 복귀용 점프 돌려줌
+   F.st=F.gr?'idle':'air';F.mv=null}
  }else if(F.st==='emote'){ // 세레머니 춤: 다른 키를 누르면 바로 멈춤
   physics(G,F,GRAV,0);F.vx*=0.7;
   if(--F.emT<=0||!F.gr||(act&&(h&~IN.EM)))F.st=F.gr?'idle':'air';
@@ -778,8 +782,10 @@ function playS(k,vol){const a=ac();if(!a)return true;if(MUTE||!VOL_SFX)return tr
 // 로비/대기실 배경 음악 (반복)
 const BGM=typeof Audio!=='undefined'?new Audio('sounds/lobby_bgm.mp3'):null;if(BGM){BGM.loop=true;BGM.volume=VOL_BGM/100;BGM.preload='auto'}
 let bgmWant=false;
-function bgmUpdate(want){if(want!==undefined)bgmWant=want;if(!BGM)return;if(bgmWant&&!MUTE&&VOL_BGM>0){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}else BGM.pause()}
-if(typeof window!=='undefined'){const kick=()=>bgmUpdate();addEventListener('pointerdown',kick);addEventListener('keydown',kick);addEventListener('touchstart',kick)}
+function bgmUpdate(want){if(want!==undefined)bgmWant=want;if(!BGM)return;if(bgmWant&&!MUTE&&VOL_BGM>0){const p=BGM.play();if(p&&p.catch)p.catch(()=>sndTip(true))}else{BGM.pause();sndTip(false)}}
+function sndTip(on){const e=typeof document!=='undefined'&&document.getElementById('sndTip');if(e)e.classList.toggle('on',!!on)}
+if(BGM)BGM.addEventListener('playing',()=>sndTip(false));
+if(typeof window!=='undefined'){const kick=()=>{sndTip(false);ac();bgmUpdate()};addEventListener('pointerdown',kick);addEventListener('keydown',kick);addEventListener('touchstart',kick)}
 function tone(type,f0,f1,dur,vol,delay){
  const a=ac();if(!a||MUTE||!VOL_SFX)return;vol*=VOL_SFX/100;const t=a.currentTime+(delay||0);
  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
@@ -1440,7 +1446,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='0.9.1';
+const VERSION='0.9.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client

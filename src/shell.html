@@ -78,9 +78,11 @@ body.touch #quit{top:4px;right:auto;left:4px}
 @media (max-width:700px){#menu h1{font-size:38px}.card{width:46vw;max-width:210px;padding:5px}.card .ds{display:none}h2{font-size:16px}}
 .ver{position:fixed;left:8px;bottom:6px;font-size:11px;color:#6a5a7a}
 .volRow{gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px}.volRow label{display:flex;align-items:center;gap:6px}.volRow input{width:150px;accent-color:#fc3}.volRow b{min-width:42px;text-align:right}
+#sndTip{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;background:#ffd23c;color:#222;font-weight:bold;padding:8px 16px;border-radius:8px;box-shadow:0 3px 0 #a07800;pointer-events:none;animation:tipP 1.2s ease-in-out infinite}#sndTip.on{display:block}@keyframes tipP{50%{transform:translateX(-50%) scale(1.06)}}
 </style>
 </head>
 <body>
+<div id="sndTip">🔊 화면을 한 번 터치(클릭)하면 소리가 나요</div>
 <div class="screen" id="menu">
  <h1>8비트 아레나</h1>
  <div class="sub">날려버려라! 2D 픽셀 플랫폼 대전 · 최대 4명 온라인</div>
@@ -93,7 +95,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row volRow"><label>🎵 배경음악 <input type="range" id="volBgm" min="0" max="100" step="5"> <b id="volBgmT">40%</b></label><label>💥 효과음 <input type="range" id="volSfx" min="0" max="100" step="5"> <b id="volSfxT">100%</b></label></div>
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
-  상대를 화면 밖으로 날려보내면 <b>+1점</b> (날아가도 점수는 안 깎여요). <b>5점을 먼저 낸 사람</b>이 라운드 승리, 90초가 다 되면 점수가 가장 높은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
+  상대를 화면 밖으로 날려보내면 <b>+1점</b> (상대에게 날아가면 감점 없음, 혼자 떨어지면 <b>-1점</b>, 0점 아래로는 안 내려감). <b>5점을 먼저 낸 사람</b>이 라운드 승리, 90초가 다 되면 점수가 가장 높은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
   공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요.<br><br>
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
   &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>

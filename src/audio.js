@@ -13,8 +13,10 @@ function playS(k,vol){const a=ac();if(!a)return true;if(MUTE||!VOL_SFX)return tr
 // 로비/대기실 배경 음악 (반복)
 const BGM=typeof Audio!=='undefined'?new Audio('sounds/lobby_bgm.mp3'):null;if(BGM){BGM.loop=true;BGM.volume=VOL_BGM/100;BGM.preload='auto'}
 let bgmWant=false;
-function bgmUpdate(want){if(want!==undefined)bgmWant=want;if(!BGM)return;if(bgmWant&&!MUTE&&VOL_BGM>0){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}else BGM.pause()}
-if(typeof window!=='undefined'){const kick=()=>bgmUpdate();addEventListener('pointerdown',kick);addEventListener('keydown',kick);addEventListener('touchstart',kick)}
+function bgmUpdate(want){if(want!==undefined)bgmWant=want;if(!BGM)return;if(bgmWant&&!MUTE&&VOL_BGM>0){const p=BGM.play();if(p&&p.catch)p.catch(()=>sndTip(true))}else{BGM.pause();sndTip(false)}}
+function sndTip(on){const e=typeof document!=='undefined'&&document.getElementById('sndTip');if(e)e.classList.toggle('on',!!on)}
+if(BGM)BGM.addEventListener('playing',()=>sndTip(false));
+if(typeof window!=='undefined'){const kick=()=>{sndTip(false);ac();bgmUpdate()};addEventListener('pointerdown',kick);addEventListener('keydown',kick);addEventListener('touchstart',kick)}
 function tone(type,f0,f1,dur,vol,delay){
  const a=ac();if(!a||MUTE||!VOL_SFX)return;vol*=VOL_SFX/100;const t=a.currentTime+(delay||0);
  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
