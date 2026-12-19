@@ -36,7 +36,7 @@ function movePlats(G){
 }
 const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
-const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,STOCKS=3; // 목숨 3개, 다 잃으면 탈락
+const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,STOCKS=3,GAUGE_MAX=200; // 필살기 게이지 2칸
 // 입력 비트
 const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024,EM:2048,IT:4096};
 
@@ -105,7 +105,7 @@ function itemControl(G,F,h,p,dir){ // 손에 아이템을 든 동안 공격 키 
  else{
   if(F.atkH>0&&F.icd<=0){const v=aimVec(F,0);if(Math.abs(v.x)>0.15)F.face=v.x>0?1:-1;
    spawnProj(G,F,{k:'bullet',dx:20,dy:-33,vx:0,vy:0,life:45,r:4,dmg:6,kb:2.5,kbg:4,ang:18});const B=G.projs[G.projs.length-1];B.x=F.x+v.x*20;B.y=F.y-33+v.y*20;B.vx=v.x*13;B.vy=v.y*13;
-   F.hold.ammo--;F.icd=14;G.events.push({e:'shot',x:B.x,y:B.y,d:F.face});if(F.hold.ammo<=0)F.hold=null}
+   F.hold.ammo--;F.icd=28;G.events.push({e:'shot',x:B.x,y:B.y,d:F.face});if(F.hold.ammo<=0)F.hold=null}
   F.atkH=0}
 }
 // 던지기: 준비하는 동안 제자리에 멈춤(공중이면 수직 낙하), 방향만 바꿀 수 있고 취소 불가. 오래 누를수록 빨리 날아감
@@ -124,7 +124,7 @@ function stepThrow(G,F,h,dir,act){
 }
 function useBag(G,F){ // 아이템칸 사용
  const k=F.bag;F.bag=null;
- if(k==='heal'){F.dmg=Math.max(0,F.dmg-40);G.events.push({e:'txt',x:F.x,y:F.y-60,s:'+40',c:'#60ff80'});G.events.push({e:'heal',x:F.x,y:F.y-30})}
+ if(k==='heal'){F.dmg=Math.max(0,F.dmg-20);G.events.push({e:'txt',x:F.x,y:F.y-60,s:'+20',c:'#60ff80'});G.events.push({e:'heal',x:F.x,y:F.y-30})}
  else if(k==='counter'){F.ctr=30;G.events.push({e:'txt',x:F.x,y:F.y-60,s:'에너지 쉴드!',c:'#7ad8ff'})}
 }
 function shieldStun(G,T,A){
@@ -144,7 +144,7 @@ function explode(G,P){ // 폭탄 폭발: 주변 모두(던진 사람 제외)
   applyHit(G,A||T,T,{dmg:16,kb:8,kbg:11,ang:55},dx>=0?1:-1,T.x,T.y-C.hurt.h/2,false)}
 }
 function spawnProj(G,F,o){
- G.projs.push({id:++G.pid,k:o.k,own:F.id,x:F.x+o.dx*F.face,y:F.y+o.dy,vx:o.vx*F.face,vy:o.vy,gr:o.gr||0,life:o.life,r:o.r,dmg:o.dmg,kb:o.kb,kbg:o.kbg,ang:o.ang,roll:o.roll||0,re:o.re||0,sp:F.st==='move'&&F.mv==='sp'?1:0,boom:o.boom||0,age:0,hitMap:{},spin:0});
+ G.projs.push({id:++G.pid,k:o.k,own:F.id,x:F.x+o.dx*F.face,y:F.y+o.dy,vx:o.vx*F.face,vy:o.vy,gr:o.gr||0,life:o.life,r:o.r,dmg:o.dmg,kb:o.kb,kbg:o.kbg,ang:o.ang,roll:o.roll||0,re:o.re||0,sp:F.st==='move'&&(F.mv==='sp'||F.mv==='sp2')?1:0,boom:o.boom||0,age:0,hitMap:{},spin:0});
 }
 const CHAR=F=>CHARS[F.ch];
 const hurtRect=F=>{const h=CHAR(F).hurt;return {x:F.x-h.w/2,y:F.y-h.h,w:h.w,h:h.h}};
@@ -161,10 +161,10 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  T.dmg+=dmg;
  T.shStun=0; // 쉴드 기절 중이면 한 대 맞는 순간 풀림 (기절 시간은 이번 타격 기준으로)
  // 필살기를 맞히면 (미트볼 같은 투사체 포함) 공중 점프 1번과 ↑기술을 다시 쓸 수 있음
- const fromSp=(melee!==false&&A.st==='move'&&A.mv==='sp')||!!hb.sp;
+ const fromSp=(melee!==false&&A.st==='move'&&(A.mv==='sp'||A.mv==='sp2'))||!!hb.sp;
  if(fromSp){A.jumps=Math.max(A.jumps,1);A.airUp=0}
  // 필살기 마무리타(붙잡는 타격이 아니고 날려보내는 타격)가 맞으면 후딜 없이 바로 행동 가능
- if(fromSp&&!hb.lock&&hb.k!=='coin'&&A.st==='move'&&A.mv==='sp')A.spDone=1;
+ if(fromSp&&!hb.lock&&hb.k!=='coin'&&A.st==='move'&&(A.mv==='sp'||A.mv==='sp2'))A.spDone=1;
  const pct=T.dmg/CT.hp*100;
  // 체력이 줄수록 넉백이 가파르게 커짐 (체력이 적을 때 마무리가 잘 되게)
  const r100=Math.min(pct,130)/100;
@@ -192,8 +192,8 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  else T.lock=null;
  T.tum=kb>9?1:0;T.face=-dirX||T.face;
  T.lastBy=A.id;T.lastT=G.frame;
- if(!fromSp)A.gauge=Math.min(100,A.gauge+dmg*1.3); // 필살기로 맞히면 게이지가 안 참
- T.gauge=Math.min(100,T.gauge+dmg*0.6);
+ if(!fromSp)A.gauge=Math.min(GAUGE_MAX,A.gauge+dmg*1.3); // 필살기로 맞히면 게이지가 안 참
+ T.gauge=Math.min(GAUGE_MAX,T.gauge+dmg*0.6);
  G.hitstop=Math.max(G.hitstop,Math.min(14,3+Math.floor(hb.dmg/2)));
  G.events.push({e:'hit',x:hx,y:hy,p:kb,d:dirX,dm:Math.round(dmg)});
 }
@@ -217,10 +217,11 @@ function startMove(G,F,id){
  const M=CHAR(F).moves[id];
  F.spDone=0;
  if(M.up){const b=1<<id;if(F.airUp&b)return;if(!F.gr)F.airUp|=b} // 공중에서 착지 전 1번만
- if(id==='sp'){F.gauge=0;G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
+ if(id==='sp'){F.gauge=Math.max(0,F.gauge-100);G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
+ if(id==='sp2'){F.gauge=0;G.events.push({e:'sp2',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,28)} // 강화 필살기
  F.st='move';F.mv=id;F.mf=0;F.hitMap={};F.an=0;
  if(F.buff>0&&!(F.ch==='somchai'&&id==='2')){F.pow=1;F.buff--}else F.pow=0; // 솜차이 람무아이: 강해진 공격
- if(id!=='sp')G.events.push({e:'atk',id:F.id});
+ if(id!=='sp'&&id!=='sp2')G.events.push({e:'atk',id:F.id});
 }
 function landCheck(F,prevY){
  if(F.vy<0)return false;
@@ -328,8 +329,8 @@ function stepFighter(G,F,inp){
   for(const hb of M.hits)if(F.mf>=hb.f0&&F.mf<=hb.f1)checkHits(G,F,F,hbRect(F,hb),hb,F.face,hb.g);
   // 연타 필살기: 첫 타가 빗나가면 후속타 없이 후딜레이
   if(M.whiff&&F.mf===M.whiff.at&&!Object.keys(F.hitMap).length){F.st='lag';F.lag=M.whiff.lag;F.an=0;F.inv=0;G.events.push({e:'txt',x:F.x,y:F.y-50,s:'헛침!',c:'#9ab0c8'})}
-  else if(F.mv==='sp'&&F.spDone){F.spDone=0;F.jumps=Math.max(F.jumps,1);F.airUp=0;F.st=F.gr?'idle':'air';F.mv=null}
-  else if(F.mf>=M.len){if(F.mv==='sp'&&!F.gr&&Object.keys(F.hitMap).length){F.jumps=Math.max(F.jumps,1);F.airUp=0} // 필살기 맞힌 뒤 공중이면 복귀용 점프 돌려줌
+  else if((F.mv==='sp'||F.mv==='sp2')&&F.spDone){F.spDone=0;F.jumps=Math.max(F.jumps,1);F.airUp=0;F.st=F.gr?'idle':'air';F.mv=null}
+  else if(F.mf>=M.len){if((F.mv==='sp'||F.mv==='sp2')&&!F.gr&&Object.keys(F.hitMap).length){F.jumps=Math.max(F.jumps,1);F.airUp=0} // 필살기 맞힌 뒤 공중이면 복귀용 점프 돌려줌
    F.st=F.gr?'idle':'air';F.mv=null}
  }else if(F.st==='emote'){ // 세레머니 춤: 다른 키를 누르면 바로 멈춤
   physics(G,F,GRAV,0);F.vx*=0.7;
@@ -358,7 +359,7 @@ function stepFighter(G,F,inp){
    if((h&IN.D)&&!F.gr){F.ff=1;if(p&IN.D)F.vy=Math.max(F.vy,5)}
    if((p&IN.IT)&&F.bag)useBag(G,F);
    if(F.hold)itemControl(G,F,h,p,dir); // 아이템을 들고 있으면 기술 대신 아이템
-   else if((p&IN.SP)&&F.gauge>=100){if(dir)F.face=dir;startMove(G,F,'sp')}
+   else if((p&IN.SP)&&F.gauge>=100){if(dir)F.face=dir;startMove(G,F,F.gauge>=GAUGE_MAX?'sp2':'sp')} // 게이지 2칸 꽉 차면 무조건 강화 필살기
    else if(p&IN.AT){ // 간단 조작: 공격 버튼 + 방향
     const id=(h&IN.U)?4:(h&IN.D)?2:dir?3:1;
     if(dir)F.face=dir;startMove(G,F,id);

@@ -524,3 +524,66 @@ MOVE_INFO.somchai={1:'팔을 접어 팔꿈치 끝으로 짧고 날카롭게 벱�
  3:'뒷발로 땅을 박차고 앞쪽 비스듬히 위로 날아오르며 옆차기를 길게 뻗은 채 날아갑니다. 멀리 있는 상대에게 단숨에 닿고, 공중에서도 쓸 수 있어요.',
  4:'무릎을 세우고 앞쪽 대각선 위로 날아오르며 올려친 뒤, 가장 높은 곳에서 팔꿈치로 내려찍습니다. 공중의 상대는 아래로 꽂혀요. 착지 전에 한 번 쓸 수 있어요.',
  sp:'밀어차기가 맞으면 상대는 그 자리에서 기절합니다. 솜차이가 다리를 크게 접었다가 상대 머리에 강력한 하이킥 한 방을 날려 크게 날려버려요. 밀어차기가 빗나가면 큰 빈틈이 생겨요.'};
+
+// ===== 강화 필살기 (필살기 게이지 2칸을 모두 쓰는 초필살기) =====
+// 공통 흐름: 순간 돌진 → 붙잡으면 연속 공격(상대 고정) → 화면이 번쩍이는 마무리 일격. 못 잡으면 큰 빈틈
+const SP2_POSE={
+ wind:{lean:-12,fa1:-60,fa2:-30,ba1:-40,ba2:-10,fl1:24,bl1:-24},
+ jab:{lean:12,fa1:92,fa2:92,ba1:30,ba2:120,fl1:22,bl1:-28},
+ cross:{lean:20,fa1:30,fa2:120,ba1:92,ba2:92,fl1:25,bl1:-38},
+ upper:{lean:-14,fa1:165,fa2:178,ba1:20,ba2:100,fl1:30,bl1:-30},
+ hikick:{lean:-28,fa1:40,fa2:100,ba1:-40,ba2:-20,fl1:150,fl2:0,bl1:-10},
+ midkick:{lean:-16,fa1:50,fa2:110,ba1:-30,ba2:-10,fl1:95,fl2:-5,bl1:-12},
+ knee:{lean:12,fa1:100,fa2:150,ba1:90,ba2:145,fl1:115,fl2:-20,bl1:-20,bl2:-10},
+ elbow:{lean:16,fa1:80,fa2:200,ba1:30,ba2:110,fl1:25,bl1:-30},
+ slashDn:{lean:22,fa1:110,fa2:100,ba1:100,ba2:95,fl1:35,bl1:-35},
+ slashUp:{lean:-16,fa1:170,fa2:180,ba1:165,ba2:175,fl1:25,bl1:-25},
+ thrust:{lean:14,fa1:90,fa2:90,ba1:-60,ba2:-30,fl1:40,bl1:-40},
+ bothUp:{lean:-12,head:-10,fa1:170,fa2:180,ba1:-170,ba2:-180,fl1:20,bl1:-20},
+ slam:{lean:38,fa1:80,fa2:40,ba1:70,ba2:30,fl1:40,fl2:-20,bl1:-30,bl2:-30},
+ butt:B_BUTT
+};
+function SUPER(o){
+ const kf=[K(0),K(4,SP2_POSE.wind),K(9,SP2_POSE[o.seq[0][1]])];
+ for(const [f,p] of o.seq){kf.push(K(f-3,SP2_POSE.wind));kf.push(K(f,SP2_POSE[p]));kf.push(K(f+2,SP2_POSE[p]))}
+ const fp=SP2_POSE[o.fin.p];kf.push(K(o.fin.f-7,SP2_POSE.wind));kf.push(K(o.fin.f,fp));kf.push(K(o.fin.f+12,fp));kf.push(K(o.len));
+ return {name:o.name,len:o.len,tip:o.tip||'fh',prop:o.prop,inv:[0,o.len-14],sp2:1,th:o.th,finF:o.fin.f,
+  kf,whiff:{at:16,lag:46},
+  hits:[HB(5,14,0,-52,64,52,3,0,0,0,{g:1,lock:[24,-2]})],
+  fx:(F,f,G)=>{
+   if(f===4){F.vx=9*F.face;G.events.push({e:'sth',th:o.th,x:F.x,y:F.y-30})}
+   if(f>4&&f<15)F.vx*=0.93;
+   const T=G.fighters.find(q=>q.lock&&q.lock.by===F.id);if(!T)return;
+   F.vx*=0.5;if(!F.gr)F.vy=Math.min(F.vy,-0.3);
+   for(const [hf,,tx] of o.seq)if(f===hf){applyHit(G,F,T,{dmg:4,kb:0,kbg:0,ang:0,lock:[24,-2]},F.face,T.x,T.y-26);G.events.push({e:'sth',th:o.th,x:T.x,y:T.y-26});if(tx)G.events.push({e:'txt',x:T.x,y:T.y-60,s:tx,c:'#ffffff'})}
+   if(f===o.fin.f){T.lock=null;if(o.fin.jump)F.vy=-o.fin.jump;
+    applyHit(G,F,T,{dmg:28,kb:12.5,kbg:17,ang:o.fin.ang},F.face,T.x,T.y-26);
+    G.events.push({e:'sfin',th:o.th,x:T.x,y:T.y-26,id:F.id,s:o.fin.txt});G.hitstop=Math.max(G.hitstop,26)}
+  }};
+}
+const SUPERS={
+ andrew:SUPER({name:'텍사스 메테오',th:'fire',len:80,seq:[[18,'jab'],[24,'cross'],[30,'jab'],[36,'cross','하!'],[44,'upper']],fin:{f:56,p:'upper',ang:82,jump:9,txt:'메테오!!'}}),
+ harin:SUPER({name:'백화난무',th:'wind',len:84,tip:'ff',seq:[[18,'midkick'],[24,'hikick'],[30,'midkick'],[36,'hikick','얍!'],[42,'midkick'],[48,'hikick']],fin:{f:60,p:'hikick',ang:42,txt:'백화난무!!'}}),
+ benito:SUPER({name:'맘마미아 대폭격',th:'cheese',len:84,seq:[[20,'slam','맘마!'],[28,'jab'],[34,'cross'],[42,'butt','뿌웅!']],fin:{f:58,p:'bothUp',ang:62,txt:'미아~!!'}}),
+ sergei:SUPER({name:'붉은 군단 대폭격',th:'ice',len:80,seq:[[20,'cross','우라!'],[30,'jab'],[40,'slam']],fin:{f:56,p:'upper',ang:76,txt:'우라아아!!'}}),
+ kimura:SUPER({name:'오의 · 천화일섬',th:'petal',len:84,tip:'blade',prop:'katana',seq:[[18,'slashDn'],[24,'slashUp'],[30,'slashDn'],[36,'slashUp'],[44,'thrust','베어라!']],fin:{f:58,p:'slashDn',ang:36,txt:'일섬!!'}}),
+ rodrigo:SUPER({name:'챔피언 벨트 러시',th:'gold',len:84,seq:[[18,'knee'],[25,'knee'],[32,'elbow'],[39,'cross','바모스!'],[46,'upper']],fin:{f:60,p:'slam',ang:70,txt:'챔피언!!'}}),
+ george:SUPER({name:'대영제국의 폭풍우',th:'storm',len:80,tip:'blade',prop:'umbrella',seq:[[16,'thrust'],[21,'thrust'],[26,'thrust'],[31,'thrust'],[36,'thrust','실례!'],[41,'thrust']],fin:{f:56,p:'slashUp',ang:72,txt:'갓 세이브!!'}}),
+ cleo:SUPER({name:'파라오의 심판',th:'sand',len:80,seq:[[20,'bothUp','엎드려라!'],[30,'slam'],[40,'bothUp']],fin:{f:56,p:'slam',ang:60,txt:'심판!!'}}),
+ khalid:SUPER({name:'석유왕의 황금 폭풍',th:'money',len:80,seq:[[18,'jab','$'],[24,'cross','$$'],[30,'jab'],[36,'cross'],[42,'elbow','$$$']],fin:{f:56,p:'bothUp',ang:52,txt:'잭팟!!'}}),
+ somchai:SUPER({name:'무에타이 킹 8연격',th:'muay',len:82,tip:'fk',seq:[[16,'jab'],[21,'elbow'],[26,'knee'],[31,'midkick'],[36,'elbow'],[41,'knee'],[46,'hikick','차이요!']],fin:{f:58,p:'knee',ang:50,jump:6,txt:'킹!!'}})
+};
+for(const ch in SUPERS)CHARS[ch].moves.sp2=SUPERS[ch];
+const SP2_INFO={
+ andrew:'불꽃 주먹 연타로 상대를 몰아친 뒤, 하늘 끝까지 솟구치는 거대한 승룡권으로 마무리합니다.',
+ harin:'바람을 두른 발차기를 쉬지 않고 퍼부은 뒤, 회오리 하이킥으로 멀리 날려버립니다.',
+ benito:'몸통 박치기와 주먹, 엉덩이 박치기를 섞어 정신없이 두들긴 뒤 치즈 폭발로 날려버립니다.',
+ sergei:'곰 같은 힘으로 상대를 두들기고 바닥에 내리꽂은 뒤, 얼음 폭풍과 함께 하늘로 올려칩니다.',
+ kimura:'순간 돌진으로 붙잡고 벚꽃이 흩날리는 연속 베기를 퍼부은 뒤, 마지막 일섬으로 베어 날립니다.',
+ rodrigo:'니킥, 팔꿈치, 주먹을 몰아친 뒤 챔피언의 일격으로 상대를 바닥째 날려버립니다.',
+ george:'장우산으로 번개처럼 여섯 번 찌른 뒤, 천둥 번개와 함께 위로 올려 날립니다.',
+ cleo:'파라오의 힘으로 상대를 들어 올렸다 내리치기를 반복한 뒤, 모래 폭풍의 심판을 내립니다.',
+ khalid:'돈다발 주먹을 연달아 꽂은 뒤, 금화가 쏟아지는 황금 폭발로 날려버립니다.',
+ somchai:'팔꿈치, 무릎, 발차기를 섞은 여덟 개의 무기로 몰아친 뒤, 날아오르는 무릎차기로 마무리합니다.'
+};
+for(const ch in SP2_INFO)if(MOVE_INFO[ch])MOVE_INFO[ch].sp2=SP2_INFO[ch]+' (필살기 게이지 2칸이 모두 차면 필살기 버튼으로 나가요)';
