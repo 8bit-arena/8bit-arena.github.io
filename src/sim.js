@@ -36,7 +36,7 @@ function movePlats(G){
 }
 const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
-const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,WIN_SCORE=5;
+const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,STOCKS=4; // 목숨 4개, 다 잃으면 탈락
 // 입력 비트
 const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024,EM:2048};
 
@@ -48,7 +48,7 @@ function newGame(players,stage){
  return G;
 }
 function newFighter(p){
- return {id:p.id,name:p.name,ch:p.ch,slot:p.slot,x:0,y:0,vx:0,vy:0,face:1,gr:true,jumps:0,dmg:0,gauge:0,st:'idle',mv:null,mf:0,stun:0,inv:0,score:0,lastBy:-1,lastT:-9999,dead:0,airUp:0,an:0,tum:0,drop:0,hitMap:{},mvAir:false,gone:false,prev:0,pend:0,held:0};
+ return {id:p.id,name:p.name,ch:p.ch,slot:p.slot,x:0,y:0,vx:0,vy:0,face:1,gr:true,jumps:0,dmg:0,gauge:0,st:'idle',mv:null,mf:0,stun:0,inv:0,score:0,stock:STOCKS,out:false,lastBy:-1,lastT:-9999,dead:0,airUp:0,an:0,tum:0,drop:0,hitMap:{},mvAir:false,gone:false,prev:0,pend:0,held:0};
 }
 function placeFighters(G){
  const n=G.fighters.length;
@@ -57,7 +57,7 @@ function placeFighters(G){
   F.x=STAGE.main.x0+60+i*((STAGE.main.x1-STAGE.main.x0-120)/Math.max(1,n-1));
   const cx=(STAGE.main.x0+STAGE.main.x1)/2;if(n===1)F.x=cx;
   F.y=STAGE.main.y;F.vx=F.vy=0;F.face=F.x<cx?1:-1;F.gr=true;F.jumps=C.jumps-1;
-  F.dmg=0;F.buff=0;F.pow=0;F.st='idle';F.mv=null;F.mf=0;F.stun=0;F.inv=0;F.dead=0;F.score=0;F.lastBy=-1;F.airUp=0;F.tum=0;
+  F.dmg=0;F.buff=0;F.pow=0;F.st='idle';F.mv=null;F.mf=0;F.stun=0;F.inv=0;F.dead=0;F.score=0;F.stock=STOCKS;F.out=false;F.lastBy=-1;F.airUp=0;F.tum=0;
  });
  G.projs=[];
 }
@@ -187,7 +187,8 @@ function koCheck(G,F){
   const sc=STAGE.s||1,ex=Math.max(0,Math.min(W*sc,F.x)),ey=Math.max(0,Math.min(H*sc,F.y-20));
   G.events.push({e:'ko',x:ex,y:ey,id:F.id,dx:F.x<b.l?-1:F.x>b.r?1:0,dy:F.y<b.t?-1:F.y>b.b?1:0});
   const A=F.lastBy>=0&&G.frame-F.lastT<480?G.fighters.find(o=>o.id===F.lastBy&&o!==F):null;
-  if(A)A.score+=1;else F.score-=1; // 혼자 떨어지면 -1 (마이너스까지 내려감)
+  if(A)A.score+=1; // 처치 기록(승부에는 안 씀)
+  F.stock=Math.max(0,F.stock-1);if(F.stock<=0)F.out=true; // 목숨 하나 잃음, 0이면 탈락
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
 }
@@ -200,7 +201,7 @@ function respawn(F){
 function stepFighter(G,F,inp){
  const C=CHAR(F),h=inp.held,p=inp.pressed;
  if(F.gone)return;
- if(F.st==='dead'){if(--F.dead<=0)respawn(F);return}
+ if(F.st==='dead'){if(F.out)return;if(--F.dead<=0)respawn(F);return}
  F.hD=!!(h&IN.D)&&F.st==='air';
  if(F.inv>0)F.inv--;
  F.an++;
@@ -302,8 +303,8 @@ function step(G,inputs){
  if(G.phase==='intro'&&G.pt>=INTRO){G.phase='fight';G.pt=0;G.events.push({e:'fight'})}
  if(G.phase==='fight'){
   G.timer--;
-  const alive=G.fighters.filter(f=>!f.gone);
-  if(G.timer<=0||alive.length<2||alive.some(f=>f.score>=WIN_SCORE))endRound(G);
+  const alive=G.fighters.filter(f=>!f.gone&&!f.out);
+  if(G.timer<=0||alive.length<2)endRound(G);
  }
  if(G.phase==='outro'&&G.pt>=OUTRO){
   const best=Math.max(...Object.values(G.roundWins));
@@ -316,14 +317,15 @@ function step(G,inputs){
 function endRound(G){
  G.phase='outro';G.pt=0;
  const alive=G.fighters.filter(f=>!f.gone);
- const top=Math.max(...alive.map(f=>f.score));
- const best=alive.filter(f=>f.score===top);
+ const top=Math.max(...alive.map(f=>f.stock)); // 남은 목숨이 가장 많은 사람
+ const best=alive.filter(f=>f.stock===top);
  let w=null;
  if(best.length===1)w=best[0];
  else{ // 동점이면 받은 피해가 적은 쪽
   const lo=Math.min(...best.map(f=>f.dmg/CHAR(f).hp));const b2=best.filter(f=>f.dmg/CHAR(f).hp===lo);if(b2.length===1)w=b2[0];
  }
  if(alive.length===1)w=alive[0];
+ const live=alive.filter(f=>!f.out);if(live.length===1)w=live[0];
  G.roundWinner=w?w.id:-1;
  if(w)G.roundWins[w.id]++;
  G.events.push({e:'roundEnd',w:G.roundWinner});
@@ -332,7 +334,7 @@ function endRound(G){
 function snapshot(G){
  const r=v=>Math.round(v*10)/10;
  return {sg:G.stage,fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
-  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0})),
+  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,stock:F.stock,out:F.out,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0})),
   p:G.projs.map(P=>({id:P.id,k:P.k,own:P.own,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx)})),
   ev:G.events};
 }

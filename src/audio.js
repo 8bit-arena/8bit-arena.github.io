@@ -6,9 +6,9 @@ const LOBBY_K=0.55,SFX_K=0.7; // 로비 음악과 효과음 기본 크기 (바 1
 function setVol(kind,v){v=Math.max(0,Math.min(100,Math.round(v/5)*5));if(kind==='bgm'){VOL_BGM=v;if(BGM)BGM.volume=v/100*LOBBY_K;if(BAT)BAT.volume=v/100*LOBBY_K*0.5;bgmUpdate()}else VOL_SFX=v;try{localStorage.setItem(kind==='bgm'?'pxVolBgm':'pxVolSfx',v)}catch(e){}return v}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();loadSounds()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 // 녹음된 효과음 (sounds 폴더). 못 불러오면 합성음으로 대신함
-const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill'};
+const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill',ui1:'ui_click1.wav',ui2:'ui_click2.wav'};
 function loadSounds(){if(!AC||loadSounds.done)return;loadSounds.done=1;
- for(const k in SND_FILES)fetch('sounds/'+SND_FILES[k]+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SND[k]=buf}).catch(()=>{})}
+ for(const k in SND_FILES)fetch('sounds/'+SND_FILES[k]+(SND_FILES[k].includes('.')?'':'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SND[k]=buf}).catch(()=>{})}
 function playS(k,vol){const a=ac();if(!a)return true;if(MUTE||!VOL_SFX)return true;if(!SND[k])return false;
  const s=a.createBufferSource(),g=a.createGain();s.buffer=SND[k];g.gain.value=(vol||1)*VOL_SFX/100*SFX_K;s.connect(g);g.connect(a.destination);s.start();return true}
 // 로비/대기실 배경 음악 (반복) + 게임 중 전투 음악 (랜덤, 끝나면 다시 랜덤)
@@ -48,6 +48,6 @@ function sfx(k,p){
   case 'fight':if(playS('fight'))break;tone('square',523,523,0.1,0.08);tone('square',784,784,0.18,0.08,0.1);break;
   case 'attack':if(now-(sfx.la||0)<40)return;sfx.la=now;if(!playS('attack',0.6))noise(0.05,0.12,3000);break;
   case 'ready':if(!playS('ready',0.5))tone('square',523,1046,0.15,0.04);break;
-  case 'ui':tone('square',660,880,0.05,0.05);break;
+  case 'ui':if(!playS(Math.random()<0.5?'ui1':'ui2'))tone('square',660,880,0.05,0.05);break; // 버튼 소리 2개 중 랜덤
  }
 }

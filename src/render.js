@@ -574,9 +574,10 @@ function render(ctx0,view,meId){
   for(let i=1;i<t2.length;i++){const a=t2[i-1],b=t2[i];const w=Math.max(1,Math.round(t2[i].l*0.9));seg(ctx,a.x,a.y,b.x,b.y,w,i>t2.length-3?'#ffffff':(CHARS[F.ch].col.main))}
   // 이름표
   const C=CHARS[F.ch],top=F.y-C.hurt.h-14;
-  const tag=(F.slot+1)+'P';
-  ctx.fillStyle=SLOT_COL[F.slot];ctx.font='9px Galmuri9, monospace';ctx.textAlign='center';
-  ctx.fillText(tag,Math.round(F.x),Math.round(top));
+  const tag=(F.name||((F.slot+1)+'P')).slice(0,10); // 머리 위에 플레이어가 정한 닉네임
+  ctx.font='9px Galmuri9, monospace';ctx.textAlign='center';ctx.fillStyle=OL;
+  for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]])ctx.fillText(tag,Math.round(F.x)+ox,Math.round(top)+oy);
+  ctx.fillStyle=SLOT_COL[F.slot];ctx.fillText(tag,Math.round(F.x),Math.round(top));
   rect(ctx,F.x-2,top+2,5,1,SLOT_COL[F.slot]);rect(ctx,F.x-1,top+3,3,1,SLOT_COL[F.slot]);
   if(touchHud()){ // 모바일: 머리 위 작은 체력바
    const k=Math.max(0,C.hp-F.dmg)/C.hp,bx=Math.round(F.x-14),by=Math.round(top-16);
@@ -606,7 +607,7 @@ function render(ctx0,view,meId){
  if(SC!==1){
   const me=view.f.find(F=>F.id===meId&&!F.gone);let tx,ty;
   if(me&&me.st!=='dead'){tx=me.x;ty=me.y-50}
-  else if(me){const m=STAGE.main;tx=(m.x0+m.x1)/2;ty=m.y-200}
+  else if(me&&!me.out){const m=STAGE.main;tx=(m.x0+m.x1)/2;ty=m.y-200}
   else{const al=view.f.filter(F=>F.st!=='dead'&&!F.gone);tx=al.length?al.reduce((a,F)=>a+F.x,0)/al.length:WW/2;ty=al.length?al.reduce((a,F)=>a+F.y,0)/al.length-50:WH/2}
   tx=Math.max(0,Math.min(WW-W,tx-W/2));ty=Math.max(0,Math.min(WH-H,ty-H/2+40));
   if(CAM.st!==STAGE||Math.abs(CAM.x-tx)>W){CAM.x=tx;CAM.y=ty;CAM.st=STAGE}
@@ -687,15 +688,16 @@ function drawHUD(ctx,view,meId){
   const g=(F.gauge||0)/100,full=g>=1;
   rect(ctx,x0+5,y0+26,Math.round((pw-52)*g),2,full?((view.fr>>2)%2?'#fff27a':'#ffb030'):'#f2a030');
   ctx.font='9px Galmuri9, monospace';ctx.textAlign='left';ctx.fillStyle=full?'#fff27a':'#9a88b0';ctx.fillText(full?'필살!':'SP',x0+pw-44,y0+31);
-  // 점수
-  ctx.textAlign='right';ctx.fillStyle='#ffffff';ctx.font='11px Galmuri11, monospace';ctx.fillText((F.score>0?'+':'')+F.score,x0+pw-4,y0+37);
+  // 남은 목숨 (하트)
+  for(let s=0;s<STOCKS;s++){const hx=x0+pw-11-s*9,hy=y0+32,on=s<(F.stock??STOCKS);const hc=on?SLOT_COL[F.slot]:'#3a2c48';
+   rect(ctx,hx,hy,3,2,hc);rect(ctx,hx+4,hy,3,2,hc);rect(ctx,hx,hy+2,7,2,hc);rect(ctx,hx+1,hy+4,5,1,hc);rect(ctx,hx+2,hy+5,3,1,hc);rect(ctx,hx+3,hy+6,1,1,hc)}
   ctx.font='9px Galmuri9, monospace';ctx.fillStyle=hp<=0?'#ff5050':'#ffffff';ctx.textAlign='left';
   ctx.fillText(hp<=0?'위험!':Math.ceil(hp)+'/'+C.hp,x0+4,y0+38);
   // 라운드 승리 표시
   const rw=view.rw[F.id]||0;
   ctx.fillStyle='rgba(20,10,30,0.78)';ctx.fillRect(x0,py0,14+WIN_ROUNDS*9,9);
   for(let r=0;r<WIN_ROUNDS;r++){const px=x0+4+r*9,py=py0+2;rect(ctx,px,py,6,5,OL);rect(ctx,px+1,py+1,4,3,r<rw?'#ffd23c':'#4a3a5a')}
-  if(F.gone){ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(x0,y0,pw,40);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('나감',x0+pw/2,y0+24)}
+  if(F.gone||F.out){ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(x0,y0,pw,40);ctx.fillStyle=F.gone?'#fff':'#ff6060';ctx.textAlign='center';ctx.fillText(F.gone?'나감':'탈락',x0+pw/2,y0+24)}
  });
  // 타이머
  const sec=Math.max(0,Math.ceil(view.tm/60));
@@ -706,7 +708,7 @@ function drawHUD(ctx,view,meId){
  let b=null,c='#ffffff';
  if(view.ph==='intro'){b=view.pt<70?'ROUND '+view.rd:'FIGHT!';c=view.pt<70?'#ffffff':'#ffd23c'}
  else if(view.ph==='fight'&&view.pt<30){b='FIGHT!';c='#ffd23c'}
- else if(view.ph==='outro'){const w=view.f.find(f=>f.id===view.rwn);const fin=view.f.some(f=>!f.gone&&f.score>=WIN_SCORE);b=view.pt<60?(fin?'5점 달성!':'TIME!'):(w?(w.name+' 라운드 승리!'):'무승부!');c=view.pt<60?'#ff6060':'#ffd23c'}
+ else if(view.ph==='outro'){const w=view.f.find(f=>f.id===view.rwn);const fin=view.tm>0;b=view.pt<60?(fin?'GAME SET!':'TIME!'):(w?(w.name+' 라운드 승리!'):'무승부!');c=view.pt<60?'#ff6060':'#ffd23c'}
  if(b){
   const sc=view.ph==='intro'&&view.pt>=70?1+Math.max(0,(80-view.pt))*0.05:1;
   ctx.save();ctx.translate(W/2,H/2-20);ctx.scale(sc,sc);
