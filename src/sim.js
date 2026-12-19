@@ -62,7 +62,7 @@ function placeFighters(G){
  G.projs=[];
 }
 function spawnProj(G,F,o){
- G.projs.push({id:++G.pid,k:o.k,own:F.id,x:F.x+o.dx*F.face,y:F.y+o.dy,vx:o.vx*F.face,vy:o.vy,gr:o.gr||0,life:o.life,r:o.r,dmg:o.dmg,kb:o.kb,kbg:o.kbg,ang:o.ang,roll:o.roll||0,re:o.re||0,boom:o.boom||0,age:0,hitMap:{},spin:0});
+ G.projs.push({id:++G.pid,k:o.k,own:F.id,x:F.x+o.dx*F.face,y:F.y+o.dy,vx:o.vx*F.face,vy:o.vy,gr:o.gr||0,life:o.life,r:o.r,dmg:o.dmg,kb:o.kb,kbg:o.kbg,ang:o.ang,roll:o.roll||0,re:o.re||0,sp:F.st==='move'&&F.mv==='sp'?1:0,boom:o.boom||0,age:0,hitMap:{},spin:0});
 }
 const CHAR=F=>CHARS[F.ch];
 const hurtRect=F=>{const h=CHAR(F).hurt;return {x:F.x-h.w/2,y:F.y-h.h,w:h.w,h:h.h}};
@@ -78,7 +78,10 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
   dmg*=0.5;G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'})}}
  T.dmg+=dmg;
  // 필살기를 맞히면 (미트볼 같은 투사체 포함) 공중 점프 1번과 ↑기술을 다시 쓸 수 있음
- if((A.st==='move'&&A.mv==='sp'&&melee)||hb.k==='meatball'){A.jumps=Math.max(A.jumps,1);A.airUp=0}
+ const fromSp=(melee!==false&&A.st==='move'&&A.mv==='sp')||!!hb.sp;
+ if(fromSp){A.jumps=Math.max(A.jumps,1);A.airUp=0}
+ // 필살기 마무리타(붙잡는 타격이 아니고 날려보내는 타격)가 맞으면 후딜 없이 바로 행동 가능
+ if(fromSp&&!hb.lock&&hb.k!=='coin'&&A.st==='move'&&A.mv==='sp')A.spDone=1;
  const pct=T.dmg/CT.hp*100;
  // 체력이 줄수록 넉백이 가파르게 커짐 (체력이 적을 때 마무리가 잘 되게)
  const r100=Math.min(pct,130)/100;
@@ -105,7 +108,8 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  else T.lock=null;
  T.tum=kb>9?1:0;T.face=-dirX||T.face;
  T.lastBy=A.id;T.lastT=G.frame;
- A.gauge=Math.min(100,A.gauge+dmg*1.3);T.gauge=Math.min(100,T.gauge+dmg*0.6);
+ if(!fromSp)A.gauge=Math.min(100,A.gauge+dmg*1.3); // 필살기로 맞히면 게이지가 안 참
+ T.gauge=Math.min(100,T.gauge+dmg*0.6);
  G.hitstop=Math.max(G.hitstop,Math.min(14,3+Math.floor(hb.dmg/2)));
  G.events.push({e:'hit',x:hx,y:hy,p:kb,d:dirX,dm:Math.round(dmg)});
 }
@@ -124,6 +128,7 @@ function checkHits(G,A,src,rect,hb,dirX,key){
 }
 function startMove(G,F,id){
  const M=CHAR(F).moves[id];
+ F.spDone=0;
  if(M.up){const b=1<<id;if(F.airUp&b)return;if(!F.gr)F.airUp|=b} // 공중에서 착지 전 1번만
  if(id==='sp'){F.gauge=0;G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
  F.st='move';F.mv=id;F.mf=0;F.hitMap={};F.an=0;
@@ -231,6 +236,7 @@ function stepFighter(G,F,inp){
   for(const hb of M.hits)if(F.mf>=hb.f0&&F.mf<=hb.f1)checkHits(G,F,F,hbRect(F,hb),hb,F.face,hb.g);
   // 연타 필살기: 첫 타가 빗나가면 후속타 없이 후딜레이
   if(M.whiff&&F.mf===M.whiff.at&&!Object.keys(F.hitMap).length){F.st='lag';F.lag=M.whiff.lag;F.an=0;F.inv=0;G.events.push({e:'txt',x:F.x,y:F.y-50,s:'헛침!',c:'#9ab0c8'})}
+  else if(F.mv==='sp'&&F.spDone){F.spDone=0;F.jumps=Math.max(F.jumps,1);F.airUp=0;F.st=F.gr?'idle':'air';F.mv=null}
   else if(F.mf>=M.len){if(F.mv==='sp'&&!F.gr&&Object.keys(F.hitMap).length){F.jumps=Math.max(F.jumps,1);F.airUp=0} // 필살기 맞힌 뒤 공중이면 복귀용 점프 돌려줌
    F.st=F.gr?'idle':'air';F.mv=null}
  }else if(F.st==='emote'){ // 세레머니 춤: 다른 키를 누르면 바로 멈춤
