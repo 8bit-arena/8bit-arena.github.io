@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.2.5';
+const VERSION='1.2.6';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -125,6 +125,7 @@ $('bLocal').onclick=()=>openLocal('local');
 $('bCpu').onclick=()=>openLocal('cpu');
 $('localBack').onclick=()=>show('menu');
 $('localGo').onclick=()=>{
+ sfx('ready'); // 컴퓨터/로컬 대전도 시작 버튼에서 준비 소리
  mode=localKind==='cpu'?'cpu':'local';
  const ps=[{id:0,name:myName(),ch:pick[1],slot:0},{id:1,name:mode==='cpu'?'컴퓨터':'2P',ch:pick[2],slot:1}];
  startGame(ps,0,pickStage());

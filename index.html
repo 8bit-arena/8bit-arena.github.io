@@ -102,7 +102,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row volRow"><label>🎵 배경음악 <input type="range" id="volBgm" min="0" max="100" step="5"> <b id="volBgmT">40%</b></label><label>💥 효과음 <input type="range" id="volSfx" min="0" max="100" step="5"> <b id="volSfxT">100%</b></label></div>
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
-  모두 <b>목숨 4개</b>로 시작해요. 화면 밖으로 날아가면 목숨이 하나 줄고, <b>목숨을 다 잃으면 탈락</b>이에요. 마지막까지 남은 사람이 라운드 승리, 90초가 다 되면 목숨이 가장 많이 남은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
+  모두 <b>목숨 3개</b>로 시작해요. 화면 밖으로 날아가면 목숨이 하나 줄고, <b>목숨을 다 잃으면 탈락</b>이에요. 마지막까지 남은 사람이 라운드 승리, 90초가 다 되면 목숨이 가장 많이 남은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
   공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요.<br><br>
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
   &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>
@@ -154,7 +154,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.2.5</div>
+<div class="ver">v1.2.6</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -730,7 +730,7 @@ function movePlats(G){
 }
 const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
-const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,STOCKS=4; // 목숨 4개, 다 잃으면 탈락
+const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,STOCKS=3; // 목숨 3개, 다 잃으면 탈락
 // 입력 비트
 const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024,EM:2048};
 
@@ -1949,7 +1949,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.2.5';
+const VERSION='1.2.6';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -2075,6 +2075,7 @@ $('bLocal').onclick=()=>openLocal('local');
 $('bCpu').onclick=()=>openLocal('cpu');
 $('localBack').onclick=()=>show('menu');
 $('localGo').onclick=()=>{
+ sfx('ready'); // 컴퓨터/로컬 대전도 시작 버튼에서 준비 소리
  mode=localKind==='cpu'?'cpu':'local';
  const ps=[{id:0,name:myName(),ch:pick[1],slot:0},{id:1,name:mode==='cpu'?'컴퓨터':'2P',ch:pick[2],slot:1}];
  startGame(ps,0,pickStage());
