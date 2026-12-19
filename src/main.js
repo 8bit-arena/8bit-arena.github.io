@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.3.2';
+const VERSION='1.3.3';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -192,8 +192,8 @@ function simTick(){
    const v=viewOf(G);
    for(const ev of G.events)onEvent(ev,v);
    updateFX(v);
-   if(mode==='host')NET.send(Object.assign({t:'s'},snapshot(G)));
-   if(G.phase==='over'){gameOver();break}
+   if(mode==='host'){NET.stEv.push(...G.events);NET.stDirty=true}
+   if(G.phase==='over'){if(mode==='host'){NET.stDirty=false;NET.sendState(snapshot(G))}gameOver();break}
   }else if(mode==='client'){
    const I=readInput('me',myMask());tappedCodes.clear();
    netTick++;
@@ -203,7 +203,10 @@ function simTick(){
   }
  }
  if(acc>1000)acc=0;
+ if(mode==='host'&&NET.stDirty&&G){NET.stDirty=false;NET.sendState(snapshot(G))} // 화면 한 번에 상태는 한 번만 보냄
 }
+// 방장 창이 최소화/다른 탭이면 화면 갱신(requestAnimationFrame)이 멈춰서 모두 멈추던 문제: 워커 타이머로 게임은 계속 진행
+try{const tw=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'],{type:'text/javascript'})));tw.onmessage=()=>{if(document.hidden&&running&&mode==='host')simTick()}}catch(_){}
 function frame(){
  requestAnimationFrame(frame);
  tickPreviews();
@@ -263,6 +266,11 @@ async function getIce(){if(iceCache)return iceCache;let list=STUN.slice();if(TUR
 const peerOpts=()=>({config:{iceServers:iceCache||STUN}});
 const ROOM_PREFIX='pxnanto-';
 const NET={peer:null,conns:{},host:null,players:[],nextId:1,inp:{},lastSent:-1,
+ stEv:[],stDirty:false,
+ // 게임 상태 전송: 연결이 밀려 있으면(버퍼가 쌓이면) 이번 상태는 건너뛰고 이벤트만 모아 다음에 보냄 → 렉이 점점 쌓이는 것 방지
+ sendState(snap){const ev=this.stEv;this.stEv=[];for(const id in this.conns){const c=this.conns[id];if(!c.open)continue;c._ev=(c._ev||[]).concat(ev);if(c._ev.length>120)c._ev=c._ev.slice(-120);
+  const dc=c.dataChannel;if(dc&&dc.bufferedAmount>48000)continue;
+  try{c.send(Object.assign({t:'s'},snap,{ev:c._ev}));c._ev=[]}catch(_){}}},
  send(msg){for(const id in this.conns){const c=this.conns[id];if(c.open)try{c.send(msg)}catch(_){}}},
  toHost(msg){if(this.host&&this.host.open)try{this.host.send(msg)}catch(_){}},
  broadcastLobby(){const pl=this.players;for(const id in this.conns){const c=this.conns[id];if(c.open)c.send({t:'lobby',players:pl,you:+id,stage:stageSel,items:itemsOn})}renderLobby()}

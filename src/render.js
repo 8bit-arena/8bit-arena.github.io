@@ -504,7 +504,7 @@ function onEvent(ev,view){
 function updateFX(view){
  for(const p of FX.parts)if(p.wave&&p.life%3===0){const t=1-p.life/p.ml,rad=p.r*(1-(1-t)*(1-t));for(const sd of [-1,1])FX.parts.push({x:p.x+sd*rad,y:p.y-2,vx:sd*0.6+(Math.random()-0.5),vy:-2-Math.random()*2.5,life:18,ml:18,c:Math.random()<0.5?p.c:'#8a7a6a',s:3,g:0.25})}
  for(const p of FX.parts){p.life--;if(p.vx!==undefined){p.x+=p.vx;p.y+=p.vy;p.vx*=0.92;p.vy=p.vy*0.92+(p.g||0)}if(p.ring)p.r+=2}
- FX.parts=FX.parts.filter(p=>p.life>0);
+ FX.parts=FX.parts.filter(p=>p.life>0);if(FX.parts.length>450)FX.parts.splice(0,FX.parts.length-450); // 파티클이 너무 많이 쌓이지 않게
  for(const t of FX.texts){t.life--;t.y+=t.vy}
  FX.texts=FX.texts.filter(t=>t.life>0);
  FX.shake*=0.85;if(FX.shake<0.3)FX.shake=0;

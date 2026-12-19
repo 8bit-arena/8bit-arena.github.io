@@ -30,9 +30,10 @@ function tone(type,f0,f1,dur,vol,delay){
  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.02);
 }
+const NOISE={};
 function noise(dur,vol,freq,delay){
  const a=ac();if(!a||MUTE||!VOL_SFX)return;vol*=VOL_SFX/100*SFX_K;const t=a.currentTime+(delay||0);
- const n=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const key=Math.round(dur*50);let buf=NOISE[key];if(!buf){const n=Math.floor(a.sampleRate*dur);buf=a.createBuffer(1,n,a.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);NOISE[key]=buf} // 잡음 버퍼는 한 번 만들고 재사용
  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);
 }
 let lastHit=0;

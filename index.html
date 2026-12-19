@@ -160,7 +160,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.3.2</div>
+<div class="ver">v1.3.3</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -393,17 +393,11 @@ const CHARS={
   body:{thigh:9,shin:8,torso:17,uarm:10,farm:9,headR:6,limbW:7,legW:7,torsoW:17,pants:0.22},
   col:{waist:'#d8a020',skin:'#d89a6a',top:'#d89a6a',topAcc:'#f0c030',armU:'#d89a6a',armL:'#d89a6a',legU:'#c81e28',legL:'#d89a6a',hand:'#1a1a1a',foot:'#c88a5a',hair:'#1a1010',main:'#e8a020'},
   moves:{
-   // 클린치 니킥: 상대 목을 붙잡고 무릎 두 번, 그리고 밀쳐냄 (놓치면 짧은 빈틈)
-   1:{name:'클린치 니킥',len:40,tip:'fk',
-      kf:[K(0),K(4,{lean:15,fa1:95,fa2:130,ba1:85,ba2:125,fl1:20,bl1:-20}),K(10,{lean:20,fa1:100,fa2:150,ba1:90,ba2:145,fl1:110,fl2:-20,bl1:-20,bl2:-10}),K(14,{lean:20,fa1:100,fa2:150,ba1:90,ba2:145,fl1:20,fl2:-10,bl1:-20,bl2:-10}),K(18,{lean:20,fa1:100,fa2:150,ba1:90,ba2:145,fl1:115,fl2:-20,bl1:-20,bl2:-10}),K(24,{lean:5,fa1:95,fa2:95,ba1:90,ba2:90,fl1:40,fl2:-10,bl1:-30,bl2:-30}),K(40)],
-      whiff:{at:8,lag:14},
-      hits:[HB(4,7,4,-44,36,38,2,0,0,0,{lock:[16,-2]})],
-      fx:(F,f,G)=>{
-        if(f===3&&F.gr)F.vx=3*F.face;
-        const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;
-        if(f===10||f===18)applyHit(G,F,T,{dmg:4,kb:0,kbg:0,ang:0,lock:[16,-2]},F.face,T.x,T.y-22);
-        if(f===24){T.lock=null;applyHit(G,F,T,{dmg:5,kb:5.5,kbg:8,ang:28},F.face,T.x,T.y-24)}
-      }},
+   // 스피닝 백피스트: 몸을 한 바퀴 돌리며 뒷손 주먹등으로 옆머리를 후려침 (빠르고 사거리 긴 견제기)
+   1:{name:'스피닝 백피스트',len:26,tip:'bh',
+      kf:[K(0),K(3,{flip:1,lean:8,fa1:30,fa2:60,ba1:-60,ba2:-40,fl1:25,fl2:-10,bl1:-25,bl2:-15}),K(6,{flip:1,lean:2,fa1:20,fa2:40,ba1:-100,ba2:-95,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(8,{lean:-6,head:-6,fa1:40,fa2:80,ba1:95,ba2:92,fl1:30,fl2:-12,bl1:-30,bl2:-20}),K(12,{lean:-6,head:-6,fa1:40,fa2:80,ba1:95,ba2:92,fl1:30,fl2:-12,bl1:-30,bl2:-20}),K(26)],
+      hits:[HB(7,11,2,-48,48,22,7,4.5,7,32)],
+      fx:(F,f,G)=>{if(f===2&&F.gr)F.vx=2.5*F.face;if(f===8)G.events.push({e:'txt',x:F.x+F.face*30,y:F.y-52,s:'퍽!',c:'#e8a020'})}},
    // 테이크다운 태클: 낮게 파고들어 다리를 붙잡고 그대로 밀고 가서 바닥에 메침 (상대가 튀어 오름)
    2:{name:'테이크다운',len:50,tip:'sh',
       kf:[K(0),K(4,{lean:60,head:20,fa1:70,fa2:40,ba1:60,ba2:30,fl1:70,fl2:-40,bl1:-60,bl2:-80}),K(14,{lean:60,head:20,fa1:70,fa2:40,ba1:60,ba2:30,fl1:70,fl2:-40,bl1:-60,bl2:-80}),K(24,{lean:55,head:15,fa1:120,fa2:100,ba1:110,ba2:100,fl1:60,fl2:-30,bl1:-60,bl2:-70}),K(28,{lean:70,head:20,fa1:20,fa2:10,ba1:10,ba2:0,fl1:80,fl2:-60,bl1:-50,bl2:-90}),K(36,{lean:70,head:20,fa1:20,fa2:10,ba1:10,ba2:0,fl1:80,fl2:-60,bl1:-50,bl2:-90}),K(50)],
@@ -670,7 +664,7 @@ const MOVE_INFO={
   3:'눈 깜짝할 사이에 상대를 지나쳐 뒤로 빠지며 벱니다. 지나가는 동안은 무적이에요.',
   4:'뛰어오르며 칼을 아래에서 머리 위로 크게 휘둘러 위쪽을 벱니다. 착지 전에 한 번 쓸 수 있는 복귀기예요.',
   sp:'돌진 베기가 맞으면 벚꽃이 흩날리며 사방에서 연속으로 베고, 칼을 집어넣는 순간 마무리 일격이 터져요.'},
- rodrigo:{1:'상대 목을 붙잡고 무릎을 두 번 올려 찬 뒤 밀쳐냅니다. 붙잡지 못하면 잠깐 빈틈이 생겨요.',
+ rodrigo:{1:'몸을 한 바퀴 휙 돌리며 주먹 등으로 상대 옆머리를 후려칩니다. 빠르고 사거리가 길어서 견제하기 좋아요.',
   2:'낮게 파고드는 태클로 다리를 붙잡고, 밀고 가서 바닥에 메칩니다. 메쳐진 상대는 위로 튀어 올라요.',
   3:'상대를 붙잡아 빙글빙글 두 바퀴 돌린 뒤 앞으로 멀리 던져버립니다.',
   4:'두 팔을 번쩍 들고 위로 솟구쳐 머리 위 상대를 붙잡고, 같이 떨어지며 바닥에 내리꽂습니다. 바닥이 없으면 잠시 뒤 아래로 던져요. 착지 전에 한 번 쓸 수 있는 복귀기예요.',
@@ -1184,9 +1178,10 @@ function tone(type,f0,f1,dur,vol,delay){
  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.02);
 }
+const NOISE={};
 function noise(dur,vol,freq,delay){
  const a=ac();if(!a||MUTE||!VOL_SFX)return;vol*=VOL_SFX/100*SFX_K;const t=a.currentTime+(delay||0);
- const n=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const key=Math.round(dur*50);let buf=NOISE[key];if(!buf){const n=Math.floor(a.sampleRate*dur);buf=a.createBuffer(1,n,a.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);NOISE[key]=buf} // 잡음 버퍼는 한 번 만들고 재사용
  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);
 }
 let lastHit=0;
@@ -1718,7 +1713,7 @@ function onEvent(ev,view){
 function updateFX(view){
  for(const p of FX.parts)if(p.wave&&p.life%3===0){const t=1-p.life/p.ml,rad=p.r*(1-(1-t)*(1-t));for(const sd of [-1,1])FX.parts.push({x:p.x+sd*rad,y:p.y-2,vx:sd*0.6+(Math.random()-0.5),vy:-2-Math.random()*2.5,life:18,ml:18,c:Math.random()<0.5?p.c:'#8a7a6a',s:3,g:0.25})}
  for(const p of FX.parts){p.life--;if(p.vx!==undefined){p.x+=p.vx;p.y+=p.vy;p.vx*=0.92;p.vy=p.vy*0.92+(p.g||0)}if(p.ring)p.r+=2}
- FX.parts=FX.parts.filter(p=>p.life>0);
+ FX.parts=FX.parts.filter(p=>p.life>0);if(FX.parts.length>450)FX.parts.splice(0,FX.parts.length-450); // 파티클이 너무 많이 쌓이지 않게
  for(const t of FX.texts){t.life--;t.y+=t.vy}
  FX.texts=FX.texts.filter(t=>t.life>0);
  FX.shake*=0.85;if(FX.shake<0.3)FX.shake=0;
@@ -2097,7 +2092,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.3.2';
+const VERSION='1.3.3';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -2290,8 +2285,8 @@ function simTick(){
    const v=viewOf(G);
    for(const ev of G.events)onEvent(ev,v);
    updateFX(v);
-   if(mode==='host')NET.send(Object.assign({t:'s'},snapshot(G)));
-   if(G.phase==='over'){gameOver();break}
+   if(mode==='host'){NET.stEv.push(...G.events);NET.stDirty=true}
+   if(G.phase==='over'){if(mode==='host'){NET.stDirty=false;NET.sendState(snapshot(G))}gameOver();break}
   }else if(mode==='client'){
    const I=readInput('me',myMask());tappedCodes.clear();
    netTick++;
@@ -2301,7 +2296,10 @@ function simTick(){
   }
  }
  if(acc>1000)acc=0;
+ if(mode==='host'&&NET.stDirty&&G){NET.stDirty=false;NET.sendState(snapshot(G))} // 화면 한 번에 상태는 한 번만 보냄
 }
+// 방장 창이 최소화/다른 탭이면 화면 갱신(requestAnimationFrame)이 멈춰서 모두 멈추던 문제: 워커 타이머로 게임은 계속 진행
+try{const tw=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'],{type:'text/javascript'})));tw.onmessage=()=>{if(document.hidden&&running&&mode==='host')simTick()}}catch(_){}
 function frame(){
  requestAnimationFrame(frame);
  tickPreviews();
@@ -2361,6 +2359,11 @@ async function getIce(){if(iceCache)return iceCache;let list=STUN.slice();if(TUR
 const peerOpts=()=>({config:{iceServers:iceCache||STUN}});
 const ROOM_PREFIX='pxnanto-';
 const NET={peer:null,conns:{},host:null,players:[],nextId:1,inp:{},lastSent:-1,
+ stEv:[],stDirty:false,
+ // 게임 상태 전송: 연결이 밀려 있으면(버퍼가 쌓이면) 이번 상태는 건너뛰고 이벤트만 모아 다음에 보냄 → 렉이 점점 쌓이는 것 방지
+ sendState(snap){const ev=this.stEv;this.stEv=[];for(const id in this.conns){const c=this.conns[id];if(!c.open)continue;c._ev=(c._ev||[]).concat(ev);if(c._ev.length>120)c._ev=c._ev.slice(-120);
+  const dc=c.dataChannel;if(dc&&dc.bufferedAmount>48000)continue;
+  try{c.send(Object.assign({t:'s'},snap,{ev:c._ev}));c._ev=[]}catch(_){}}},
  send(msg){for(const id in this.conns){const c=this.conns[id];if(c.open)try{c.send(msg)}catch(_){}}},
  toHost(msg){if(this.host&&this.host.open)try{this.host.send(msg)}catch(_){}},
  broadcastLobby(){const pl=this.players;for(const id in this.conns){const c=this.conns[id];if(c.open)c.send({t:'lobby',players:pl,you:+id,stage:stageSel,items:itemsOn})}renderLobby()}
