@@ -164,7 +164,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const fromSp=(melee!==false&&A.st==='move'&&(A.mv==='sp'||A.mv==='sp2'))||!!hb.sp;
  if(fromSp){A.jumps=Math.max(A.jumps,1);A.airUp=0}
  // 필살기 마무리타(붙잡는 타격이 아니고 날려보내는 타격)가 맞으면 후딜 없이 바로 행동 가능
- if(fromSp&&!hb.lock&&hb.k!=='coin'&&A.st==='move'&&(A.mv==='sp'||A.mv==='sp2'))A.spDone=1;
+ if(fromSp&&!hb.lock&&hb.k!=='coin'&&A.st==='move'&&(A.mv==='sp'||(A.mv==='sp2'&&hb.sfin)))A.spDone=1; // 초필살은 마무리 일격(sfin)이 맞았을 때만
  const pct=T.dmg/CT.hp*100;
  // 체력이 줄수록 넉백이 가파르게 커짐 (체력이 적을 때 마무리가 잘 되게)
  const r100=Math.min(pct,130)/100;
@@ -215,7 +215,7 @@ function checkHits(G,A,src,rect,hb,dirX,key){
 }
 function startMove(G,F,id){
  const M=CHAR(F).moves[id];
- F.spDone=0;
+ F.spDone=0;F.s2t=undefined;F.s2m=null;F.s2x=null;F.s2h=null;
  if(M.up){const b=1<<id;if(F.airUp&b)return;if(!F.gr)F.airUp|=b} // 공중에서 착지 전 1번만
  if(id==='sp'){F.gauge=Math.max(0,F.gauge-100);G.events.push({e:'sp',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,16)}
  if(id==='sp2'){F.gauge=0;G.events.push({e:'sp2',id:F.id,x:F.x,y:F.y-30});G.hitstop=Math.max(G.hitstop,28)} // 강화 필살기
@@ -253,6 +253,9 @@ function physics(G,F,grav,drag){
   else if(F.x<(m.x0+m.x1)/2){F.x=m.x0-hw;if(F.st==='hit')F.vx=-Math.abs(F.vx)*0.5;else F.vx=Math.min(F.vx,0)}
   else{F.x=m.x1+hw;if(F.st==='hit')F.vx=Math.abs(F.vx)*0.5;else F.vx=Math.max(F.vx,0)}
  }
+ if(landed&&F.gx&&F.st==='hit'){ // 땅에 꽂히면 폭발 (안드류 메테오)
+  const g=F.gx;F.gx=null;const A=G.fighters.find(o=>o.id===g.by);F.vy=0;
+  applyHit(G,A||F,F,{dmg:g.dmg,kb:g.kb,kbg:g.kbg,ang:g.ang,sp:1},A&&A.x>F.x?-1:1,F.x,F.y-10,false);G.events.push({e:'sfin',th:g.th,x:F.x,y:F.y-10,s:g.s});G.hitstop=Math.max(G.hitstop,22);return}
  if(landed){
   if(F.st==='hit'&&F.vy>5){F.vy=-F.vy*0.45;F.vx*=0.7;F.gr=false;G.events.push({e:'land',x:F.x,y:F.y,p:2})}
   else{
@@ -282,7 +285,7 @@ function koCheck(G,F){
   const A=F.lastBy>=0&&G.frame-F.lastT<480?G.fighters.find(o=>o.id===F.lastBy&&o!==F):null;
   if(A)A.score+=1; // 처치 기록(승부에는 안 씀)
   F.stock=Math.max(0,F.stock-1);if(F.stock<=0)F.out=true; // 목숨 하나 잃음, 0이면 탈락
-  F.hold=null;F.ctr=0;
+  F.hold=null;F.ctr=0;F.gx=null;F.frz=0;
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
 }
@@ -310,6 +313,7 @@ function stepFighter(G,F,inp){
  }
  if(F.st==='throw'){if(!F.hold){F.st=F.gr?'idle':'air'}else{stepThrow(G,F,h,dir,act);koCheck(G,F);return}}
  if(F.st==='tend'){F.lag--;physics(G,F,GRAV,0);F.vx*=0.8;if(F.lag<=0)F.st=F.gr?'idle':'air';koCheck(G,F);return}
+ if(F.st==='hit'&&F.frz>0){F.frz--;F.vx=0;F.vy=0;F.stun=Math.max(F.stun,2);F.an++;koCheck(G,F);return} // 초필살로 그 자리에 묶임
  if(F.st==='hit'){
   F.stun--;F.wl=0;
   physics(G,F,HITGRAV,0.95);
@@ -358,8 +362,8 @@ function stepFighter(G,F,inp){
    if(F.dh===5&&onPlatOnly(F)){F.drop=12;F.gr=false;F.y+=1}
    if((h&IN.D)&&!F.gr){F.ff=1;if(p&IN.D)F.vy=Math.max(F.vy,5)}
    if((p&IN.IT)&&F.bag)useBag(G,F);
-   if(F.hold)itemControl(G,F,h,p,dir); // 아이템을 들고 있으면 기술 대신 아이템
-   else if((p&IN.SP)&&F.gauge>=100){if(dir)F.face=dir;startMove(G,F,F.gauge>=GAUGE_MAX?'sp2':'sp')} // 게이지 2칸 꽉 차면 무조건 강화 필살기
+   if((p&IN.SP)&&F.gauge>=100){if(dir)F.face=dir;startMove(G,F,F.gauge>=GAUGE_MAX?'sp2':'sp')} // 게이지 2칸 꽉 차면 무조건 초필살 (아이템을 들고 있어도 필살기는 나감)
+   else if(F.hold)itemControl(G,F,h,p,dir); // 아이템을 들고 있으면 기술 대신 아이템
    else if(p&IN.AT){ // 간단 조작: 공격 버튼 + 방향
     const id=(h&IN.U)?4:(h&IN.D)?2:dir?3:1;
     if(dir)F.face=dir;startMove(G,F,id);
@@ -386,6 +390,15 @@ function stepProjs(G){
   }
   // 피자는 본 무대(바닥/옆벽)에 닿으면 터짐 - 땅을 통과하지 않음
   if(P.k==='pizza'||P.k==='coin'||P.k==='goldbar'){const m=solids().find(m=>P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b);if(m&&P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:P.k==='goldbar'?3:1});if(P.k==='goldbar'){G.events.push({e:'shake',p:8});G.events.push({e:'wave',x:P.x,y:m.y,r:50,c:'#ffd040'})}continue}}
+  if(P.k==='gpizza'){ // 베니토 초필살: 하늘에서 떨어지는 거대 피자
+   const touch=G.fighters.some(T=>T.id!==P.own&&T.st!=='dead'&&!T.gone&&overlap({x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2},hurtRect(T)));
+   const ground=P.vy>0&&solids().some(m=>P.x>=m.x0-P.r&&P.x<=m.x1+P.r&&P.y+P.r*0.5>=m.y&&P.y<m.b);
+   if(touch||ground||P.life<=1){P.life=0;const A=G.fighters.find(f=>f.id===P.own);G.events.push({e:'sfin',th:'cheese',x:P.x,y:P.y,s:'맘마미아!!'});G.hitstop=Math.max(G.hitstop,20);
+    for(const T of G.fighters){if(T===A||T.st==='dead'||T.gone||T.inv>0)continue;const dx=T.x-P.x,dy=(T.y-25)-P.y;if(dx*dx+dy*dy>100*100)continue;
+     if(T.ctr>0){T.ctr=0;shieldStun(G,T,A);continue}
+     applyHit(G,A||T,T,{dmg:30,kb:12.5,kbg:16,ang:72,sp:1},dx>=0?1:-1,T.x,T.y-25,false)}
+    continue}
+  }
   if(P.k==='bomb'||P.k==='bullet'||P.k==='toss'){ // 아이템 투사체
    const ground=[...solids(),...(P.k==='bullet'?[]:STAGE.plats)].some(m=>P.x>=m.x0&&P.x<=m.x1&&P.y+P.r>=m.y&&P.y-P.r<(m.b||m.y+6));
    if(P.k==='bomb'){const hitF=G.fighters.some(T=>T.id!==P.own&&T.st!=='dead'&&!T.gone&&overlap({x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2},hurtRect(T)));

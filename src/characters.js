@@ -543,47 +543,129 @@ const SP2_POSE={
  slam:{lean:38,fa1:80,fa2:40,ba1:70,ba2:30,fl1:40,fl2:-20,bl1:-30,bl2:-30},
  butt:B_BUTT
 };
-function SUPER(o){
- const kf=[K(0),K(4,SP2_POSE.wind),K(9,SP2_POSE[o.seq[0][1]])];
- for(const [f,p] of o.seq){kf.push(K(f-3,SP2_POSE.wind));kf.push(K(f,SP2_POSE[p]));kf.push(K(f+2,SP2_POSE[p]))}
- const fp=SP2_POSE[o.fin.p];kf.push(K(o.fin.f-7,SP2_POSE.wind));kf.push(K(o.fin.f,fp));kf.push(K(o.fin.f+12,fp));kf.push(K(o.len));
- return {name:o.name,len:o.len,tip:o.tip||'fh',prop:o.prop,inv:[0,o.len-14],sp2:1,th:o.th,finF:o.fin.f,
-  kf,whiff:{at:16,lag:46},
-  hits:[HB(5,14,0,-52,64,52,3,0,0,0,{g:1,lock:[24,-2]})],
-  fx:(F,f,G)=>{
-   if(f===4){F.vx=9*F.face;G.events.push({e:'sth',th:o.th,x:F.x,y:F.y-30})}
-   if(f>4&&f<15)F.vx*=0.93;
-   const T=G.fighters.find(q=>q.lock&&q.lock.by===F.id);if(!T)return;
-   F.vx*=0.5;if(!F.gr)F.vy=Math.min(F.vy,-0.3);
-   for(const [hf,,tx] of o.seq)if(f===hf){applyHit(G,F,T,{dmg:4,kb:0,kbg:0,ang:0,lock:[24,-2]},F.face,T.x,T.y-26);G.events.push({e:'sth',th:o.th,x:T.x,y:T.y-26});if(tx)G.events.push({e:'txt',x:T.x,y:T.y-60,s:tx,c:'#ffffff'})}
-   if(f===o.fin.f){T.lock=null;if(o.fin.jump)F.vy=-o.fin.jump;
-    applyHit(G,F,T,{dmg:28,kb:12.5,kbg:17,ang:o.fin.ang},F.face,T.x,T.y-26);
-    G.events.push({e:'sfin',th:o.th,x:T.x,y:T.y-26,id:F.id,s:o.fin.txt});G.hitstop=Math.max(G.hitstop,26)}
-  }};
-}
-const SUPERS={
- andrew:SUPER({name:'텍사스 메테오',th:'fire',len:80,seq:[[18,'jab'],[24,'cross'],[30,'jab'],[36,'cross','하!'],[44,'upper']],fin:{f:56,p:'upper',ang:82,jump:9,txt:'메테오!!'}}),
- harin:SUPER({name:'백화난무',th:'wind',len:84,tip:'ff',seq:[[18,'midkick'],[24,'hikick'],[30,'midkick'],[36,'hikick','얍!'],[42,'midkick'],[48,'hikick']],fin:{f:60,p:'hikick',ang:42,txt:'백화난무!!'}}),
- benito:SUPER({name:'맘마미아 대폭격',th:'cheese',len:84,seq:[[20,'slam','맘마!'],[28,'jab'],[34,'cross'],[42,'butt','뿌웅!']],fin:{f:58,p:'bothUp',ang:62,txt:'미아~!!'}}),
- sergei:SUPER({name:'붉은 군단 대폭격',th:'ice',len:80,seq:[[20,'cross','우라!'],[30,'jab'],[40,'slam']],fin:{f:56,p:'upper',ang:76,txt:'우라아아!!'}}),
- kimura:SUPER({name:'오의 · 천화일섬',th:'petal',len:84,tip:'blade',prop:'katana',seq:[[18,'slashDn'],[24,'slashUp'],[30,'slashDn'],[36,'slashUp'],[44,'thrust','베어라!']],fin:{f:58,p:'slashDn',ang:36,txt:'일섬!!'}}),
- rodrigo:SUPER({name:'챔피언 벨트 러시',th:'gold',len:84,seq:[[18,'knee'],[25,'knee'],[32,'elbow'],[39,'cross','바모스!'],[46,'upper']],fin:{f:60,p:'slam',ang:70,txt:'챔피언!!'}}),
- george:SUPER({name:'대영제국의 폭풍우',th:'storm',len:80,tip:'blade',prop:'umbrella',seq:[[16,'thrust'],[21,'thrust'],[26,'thrust'],[31,'thrust'],[36,'thrust','실례!'],[41,'thrust']],fin:{f:56,p:'slashUp',ang:72,txt:'갓 세이브!!'}}),
- cleo:SUPER({name:'파라오의 심판',th:'sand',len:80,seq:[[20,'bothUp','엎드려라!'],[30,'slam'],[40,'bothUp']],fin:{f:56,p:'slam',ang:60,txt:'심판!!'}}),
- khalid:SUPER({name:'석유왕의 황금 폭풍',th:'money',len:80,seq:[[18,'jab','$'],[24,'cross','$$'],[30,'jab'],[36,'cross'],[42,'elbow','$$$']],fin:{f:56,p:'bothUp',ang:52,txt:'잭팟!!'}}),
- somchai:SUPER({name:'무에타이 킹 8연격',th:'muay',len:82,tip:'fk',seq:[[16,'jab'],[21,'elbow'],[26,'knee'],[31,'midkick'],[36,'elbow'],[41,'knee'],[46,'hikick','차이요!']],fin:{f:58,p:'knee',ang:50,jump:6,txt:'킹!!'}})
+// 초필살 공용 도우미
+const S2={
+ lockT:(G,F)=>G.fighters.find(q=>q.lock&&q.lock.by===F.id),
+ foes:(G,F)=>G.fighters.filter(q=>q!==F&&q.st!=='dead'&&!q.gone),
+ inZone:(T,x0,y0,x1,y1)=>{const h=hurtRect(T);return h.x<x1&&h.x+h.w>x0&&h.y<y1&&h.y+h.h>y0},
+ hit:(G,F,T,o,dir)=>{if(T.ctr>0){T.ctr=0;T.inv=Math.max(T.inv,20);shieldStun(G,T,F);return false}if(T.inv>0)return false;applyHit(G,F,T,o,dir||(T.x>=F.x?1:-1),T.x,T.y-26);return true},
+ freeze:(T,n)=>{T.lock=null;T.st='hit';T.mv=null;T.frz=n;T.vx=0;T.vy=0},
+ whiff:(G,F,lag)=>{F.st='lag';F.lag=lag;F.an=0;F.inv=0;F.mv=null;G.events.push({e:'txt',x:F.x,y:F.y-50,s:'헛침!',c:'#9ab0c8'})},
+ fin:(G,x,y,th,s)=>{G.events.push({e:'sfin',th,x,y,s});G.hitstop=Math.max(G.hitstop,24)}
 };
-for(const ch in SUPERS)CHARS[ch].moves.sp2=SUPERS[ch];
+const kfs=list=>list.map(([f,p])=>K(f,typeof p==='string'?SP2_POSE[p]:p));
+const SUPERS={
+ // 안드류: 붙잡고 불꽃 어퍼로 하늘 끝까지 솟구친 뒤, 꼭대기에서 땅으로 내리꽂음 → 땅에 닿는 순간 운석 폭발
+ andrew:{name:'텍사스 메테오',th:'fire',len:70,finF:52,inv:[0,56],
+  kf:kfs([[0,{}],[4,'wind'],[8,'jab'],[14,'upper'],[20,'wind'],[24,'upper'],[30,'wind'],[34,'upper'],[40,'wind'],[44,'bothUp'],[52,'slam'],[62,'slam'],[70,{}]]),
+  whiff:{at:16,lag:40},hits:[HB(5,14,0,-52,60,52,4,0,0,0,{g:1,lock:[16,-44]})],
+  fx:(F,f,G)=>{if(f===4)F.vx=9*F.face;const T=S2.lockT(G,F);if(!T)return;
+   if(f>=14&&f<50){F.vx=0;F.gr=false;F.vy=f<44?-5.2:-0.3}
+   if(f===20||f===28||f===36||f===44){applyHit(G,F,T,{dmg:4,kb:0,kbg:0,ang:0,lock:[16,-44]},F.face,T.x,T.y-26);G.events.push({e:'sth',th:'fire',x:T.x,y:T.y-20})}
+   if(f===52){T.lock=null;applyHit(G,F,T,{dmg:10,kb:15,kbg:4,ang:-82,sfin:1},F.face,T.x,T.y-26);T.gx={by:F.id,dmg:20,kb:12.5,kbg:16,ang:82,th:'fire',s:'메테오!!'};F.vy=3;
+    G.events.push({e:'txt',x:T.x,y:T.y-60,s:'떨어져라!',c:'#ffb030'});G.events.push({e:'meteor',id:T.id})}}},
+ // 하린: 상대를 그 자리에 묶어 두고 좌우로 순간이동하며 분신 발차기 6연타 → 회오리 돌려차기
+ harin:{name:'천둥 분신각',th:'wind',len:84,finF:62,inv:[0,70],tip:'ff',
+  kf:kfs([[0,{}],[4,'wind'],[8,'midkick'],[18,'wind'],[20,'hikick'],[24,'wind'],[26,'midkick'],[30,'wind'],[32,'hikick'],[36,'wind'],[38,'midkick'],[42,'wind'],[44,'hikick'],[48,'wind'],[50,'midkick'],[56,'wind'],[62,{lean:-30,fa1:40,fa2:100,ba1:-40,fl1:160,fl2:10,bl1:-10,rot:-20}],[74,'hikick'],[84,{}]]),
+  whiff:{at:15,lag:42},hits:[HB(5,13,0,-50,58,50,3,0,0,0,{g:1,lock:[22,-2]})],
+  fx:(F,f,G)=>{if(f===4)F.vx=9*F.face;
+   if(f===16){const T=S2.lockT(G,F);if(T){S2.freeze(T,60);F.s2t=T.id}}
+   const T=G.fighters.find(q=>q.id===F.s2t&&F.hitMap&&Object.keys(F.hitMap).length);if(!T||f<16)return;
+   F.vx=0;F.vy=0;F.gr=F.gr;
+   if(f>=20&&f<=50&&(f-20)%6===0){const k=(f-20)/6,side=k%2?1:-1;G.events.push({e:'ghost',id:F.id,x:F.x,y:F.y,face:F.face});
+    F.x=T.x+side*30;F.face=-side;T.frz=Math.max(T.frz,14);
+    applyHit(G,F,T,{dmg:4,kb:0,kbg:0,ang:0},F.face,T.x,T.y-30);T.frz=Math.max(T.frz,14);G.events.push({e:'sth',th:'wind',x:T.x,y:T.y-30})}
+   if(f===62){T.frz=0;applyHit(G,F,T,{dmg:22,kb:13,kbg:16,ang:32,sfin:1},F.face,T.x,T.y-30);S2.fin(G,T.x,T.y-30,'wind','천둥!!')}}},
+ // 베니토: "맘마미아~!" 하늘에서 거대한 피자가 가장 가까운 상대 머리 위로 떨어짐 (넓은 범위 폭발)
+ benito:{name:'맘마미아 피자 폭탄',th:'cheese',len:50,finF:20,inv:[0,30],
+  kf:kfs([[0,{}],[6,'bothUp'],[14,'bothUp'],[20,{lean:10,fa1:120,fa2:150,ba1:-120,ba2:-150}],[34,{lean:6,fa1:90,fa2:200,ba1:20,ba2:100}],[50,{}]]),
+  hits:[],
+  fx:(F,f,G)=>{if(f===6)G.events.push({e:'txt',x:F.x,y:F.y-64,s:'맘마미아~!',c:'#ffd23c'});
+   if(f===16){const fs=S2.foes(G,F).sort((a,b)=>Math.abs(a.x-F.x)-Math.abs(b.x-F.x));const tx=fs.length?fs[0].x:F.x+F.face*120;
+    spawnProj(G,F,{k:'gpizza',dx:0,dy:0,vx:0,vy:3,gr:0.32,life:200,r:46,dmg:30,kb:12,kbg:16,ang:72});const P=G.projs[G.projs.length-1];P.x=tx;P.y=(fs.length?fs[0].y:F.y)-330;
+    G.events.push({e:'warn',x:tx,y:fs.length?fs[0].y:F.y,c:'#ffd23c',t:40})}}},
+ // 세르게이: 땅을 내리쳐 얼음 기둥이 앞으로 줄지어 솟아오르고, 마지막엔 거대한 빙하가 솟구침
+ sergei:{name:'시베리아 빙하 대분출',th:'ice',len:64,finF:44,inv:[0,30],
+  kf:kfs([[0,{}],[6,'bothUp'],[14,'slam'],[46,'slam'],[64,{}]]),hits:[],
+  fx:(F,f,G)=>{if(f===14){G.events.push({e:'shake',p:10});G.events.push({e:'txt',x:F.x,y:F.y-64,s:'우라!!',c:'#bfe8ff'})}
+   const P=[[18,50,40,80],[24,95,40,95],[30,140,44,110],[36,185,48,125]];
+   for(const [pf,dx,w,h] of P)if(f===pf){const x=F.x+F.face*dx;G.events.push({e:'pillar',x,y:F.y,w,h});
+    for(const T of S2.foes(G,F))if(S2.inZone(T,x-w/2,F.y-h,x+w/2,F.y+10)&&!(F.s2h||{})[T.id+':'+pf]){(F.s2h=F.s2h||{})[T.id+':'+pf]=1;if(S2.hit(G,F,T,{dmg:6,kb:5,kbg:1,ang:90})){S2.freeze(T,10);(F.s2m=F.s2m||[]).includes(T.id)||F.s2m.push(T.id)}}}
+   if(f===44){const xs=(F.s2m&&F.s2m.length)?F.s2m.map(id=>G.fighters.find(q=>q.id===id)).filter(T=>T&&T.st!=='dead').map(T=>T.x):[F.x+F.face*230];let hit=0;
+    for(const x of xs){G.events.push({e:'pillar',x,y:F.y,w:80,h:190,big:1});
+     for(const T of S2.foes(G,F))if(S2.inZone(T,x-50,F.y-220,x+50,F.y+10)){T.frz=0;if(S2.hit(G,F,T,{dmg:22,kb:13,kbg:16,ang:84,sfin:1})){hit=1;S2.fin(G,x,F.y-80,'ice','대빙하!!')}}}
+    F.s2h=null;F.s2m=null}}},
+ // 기무라: 칼집에 손을 얹고 정신을 모은 뒤, 화면을 가로지르는 일섬. 지나간 길의 상대는 멈췄다가 벚꽃과 함께 한꺼번에 베임
+ kimura:{name:'오의 · 천화일섬',th:'petal',len:62,finF:46,inv:[0,50],tip:'blade',prop:'katana',
+  kf:kfs([[0,{}],[6,{lean:20,fa1:40,fa2:80,ba1:60,ba2:100,fl1:40,fl2:-30,bl1:-40,bl2:-20}],[16,{lean:24,fa1:40,fa2:80,ba1:60,ba2:100,fl1:45,fl2:-35,bl1:-45,bl2:-20}],[19,'slashDn'],[30,'slashDn'],[40,{lean:4,fa1:30,fa2:60,ba1:20,ba2:60}],[46,{lean:0,fa1:20,fa2:40,ba1:15,ba2:40}],[62,{}]]),hits:[],
+  fx:(F,f,G)=>{
+   if(f===18){const x0=F.x,x1=F.x+F.face*230,lo=Math.min(x0,x1),hi=Math.max(x0,x1);F.s2m=[];
+    for(const T of S2.foes(G,F))if(S2.inZone(T,lo,F.y-60,hi,F.y+6)){if(T.ctr>0){T.ctr=0;shieldStun(G,T,F);continue}if(T.inv>0)continue;S2.freeze(T,32);applyHit(G,F,T,{dmg:4,kb:0,kbg:0,ang:0},F.face,T.x,T.y-26);S2.freeze(T,32);F.s2m.push(T.id)}
+    G.events.push({e:'slashline',x0,x1,y:F.y-28});F.x=x1;F.vx=0}
+   if(f===24&&!(F.s2m&&F.s2m.length)){S2.whiff(G,F,26);return}
+   if(f===46&&F.s2m){for(const id of F.s2m){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;T.frz=0;G.events.push({e:'xslash',x:T.x,y:T.y-26});applyHit(G,F,T,{dmg:30,kb:12.5,kbg:16,ang:40,sfin:1},F.face,T.x,T.y-26)}
+    S2.fin(G,F.x-F.face*100,F.y-30,'petal','일섬!!');F.s2m=null}}},
+ // 로드리고: 상대를 머리 위로 번쩍 들고 앞으로 질주(길에 있는 상대도 들이받음) → 점프해서 파워밤, 착지 충격파가 주변까지
+ rodrigo:{name:'챔피언 퍼레이드',th:'gold',len:100,finF:70,inv:[0,80],
+  kf:kfs([[0,{}],[4,'wind'],[8,'jab'],[16,'bothUp'],[54,'bothUp'],[60,{lean:-10,fa1:175,fa2:180,ba1:-175,ba2:-180,fl1:60,fl2:-40,bl1:-50,bl2:-60}],[70,'slam'],[84,'slam'],[100,{}]]),
+  whiff:{at:15,lag:42},hits:[HB(5,13,0,-50,56,50,4,0,0,0,{g:1,lock:[20,-2]})],
+  fx:(F,f,G)=>{if(f===4)F.vx=8*F.face;const T=S2.lockT(G,F);if(!T)return;
+   if(f<18){F.vx*=0.5;if(f>=14){T.lock.dx=20-((f-14)/4)*20;T.lock.dy=-2-((f-14)/4)*60}return}
+   T.lock.dx=0;T.lock.dy=-62;
+   if(f===18)G.events.push({e:'txt',x:F.x,y:F.y-110,s:'챔피언!',c:'#ffd040'});
+   if(f>=20&&f<54){F.vx=4.2*F.face;for(const o of S2.foes(G,F))if(o!==T&&S2.inZone(o,F.x-20,F.y-50,F.x+20,F.y)&&!(F.s2h||{})[o.id]){(F.s2h=F.s2h||{})[o.id]=1;S2.hit(G,F,o,{dmg:8,kb:9,kbg:8,ang:40},F.face)}}
+   if(f===56){F.vy=-10;F.gr=false;F.vx=1.5*F.face}
+   if(f>58&&f<70&&F.gr)F.mf=f=69;
+   if(f===70){T.lock=null;T.x=F.x+F.face*12;T.y=F.y;applyHit(G,F,T,{dmg:26,kb:13,kbg:17,ang:74,sfin:1},F.face,T.x,F.y-10);
+    G.events.push({e:'wave',x:F.x,y:F.y,r:130,c:'#ffd040'});for(const o of S2.foes(G,F))if(o!==T&&Math.abs(o.x-F.x)<130&&Math.abs(o.y-F.y)<40)S2.hit(G,F,o,{dmg:10,kb:9,kbg:9,ang:70});
+    S2.fin(G,F.x,F.y-20,'gold','파워밤!!');F.s2h=null}}},
+ // 죠지: 우산을 펼쳐 폭풍을 부름 → 모든 상대 머리 위로 번개가 세 번(경고 표시 뒤) 내리치고, 마지막엔 가장 가까운 상대에게 거대 낙뢰
+ george:{name:'대영제국의 폭풍우',th:'storm',len:80,finF:66,inv:[0,40],prop:'umbrellaUp',
+  kf:kfs([[0,{}],[6,{lean:-6,fa1:170,fa2:180,ba1:-20,ba2:-40}],[80,{lean:-6,fa1:170,fa2:180,ba1:-20,ba2:-40}]]),hits:[],
+  fx:(F,f,G)=>{if(f===6){G.events.push({e:'storm',t:80});G.events.push({e:'txt',x:F.x,y:F.y-70,s:'신이여 여왕을...',c:'#a0b8ff'})}
+   for(const [wf,sf] of [[14,26],[30,42],[46,58]]){
+    if(f===wf){F.s2x=S2.foes(G,F).map(T=>[T.x,T.y]);for(const [x,y] of F.s2x)G.events.push({e:'warn',x,y,c:'#ffe066',t:12})}
+    if(f===sf&&F.s2x){for(const [x,y] of F.s2x){G.events.push({e:'bolt',x,y,w:16});for(const T of S2.foes(G,F))if(Math.abs(T.x-x)<24&&T.y>y-200&&T.y<y+60)if(S2.hit(G,F,T,{dmg:8,kb:6,kbg:6,ang:80}))F.s2any=1}}}
+   if(f===60){const fs=S2.foes(G,F).sort((a,b)=>Math.abs(a.x-F.x)-Math.abs(b.x-F.x));F.s2x=fs.length?[[fs[0].x,fs[0].y]]:null;if(F.s2x)G.events.push({e:'warn',x:F.s2x[0][0],y:F.s2x[0][1],c:'#ffffff',t:6})}
+   if(f===66&&F.s2x){const [x,y]=F.s2x[0];G.events.push({e:'bolt',x,y,w:44,big:1});let hit=0;for(const T of S2.foes(G,F))if(Math.abs(T.x-x)<40&&T.y>y-220&&T.y<y+60)if(S2.hit(G,F,T,{dmg:24,kb:13,kbg:16,ang:80,sfin:1}))hit=1;
+    if(hit)S2.fin(G,x,y-40,'storm','갓 세이브 더 킹!!');F.s2x=null}}},
+ // 클레오파트라: 하늘에 거대한 '라의 눈'이 떠서 태양 광선을 내리쬠 → 광선이 앞으로 훑고 지나가며 잡은 상대를 태운 뒤 대폭발
+ cleo:{name:'태양신 라의 심판',th:'sand',len:84,finF:72,inv:[0,40],
+  kf:kfs([[0,{}],[8,'bothUp'],[60,'bothUp'],[72,{lean:20,fa1:100,fa2:90,ba1:-100,ba2:-90}],[84,{}]]),hits:[],
+  fx:(F,f,G)=>{if(f===8){G.events.push({e:'eye',x:F.x+F.face*150,y:F.y-230,t:76});G.events.push({e:'txt',x:F.x,y:F.y-70,s:'라여, 심판을!',c:'#ffe0a0'})}
+   if(f>=22&&f<=64){const x=F.x+F.face*(40+(f-22)*5.5);G.events.push({e:'sunbeam',x,y:F.y,f});F.s2m=F.s2m||[];
+    for(const T of S2.foes(G,F))if(Math.abs(T.x-x)<26&&T.y<F.y+40){if(!F.s2m.includes(T.id)){if(T.ctr>0){T.ctr=0;shieldStun(G,T,F);continue}if(T.inv>0)continue;F.s2m.push(T.id)}
+     if(F.s2m.includes(T.id)&&(f-22)%6===0){applyHit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0},F.face,T.x,T.y-26);S2.freeze(T,40)}}}
+   if(f===72&&F.s2m){let hit=0;for(const id of F.s2m){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;T.frz=0;applyHit(G,F,T,{dmg:24,kb:13,kbg:16,ang:72,sfin:1},T.x>=F.x?1:-1,T.x,T.y-26);hit=1;S2.fin(G,T.x,T.y-26,'sand','심판!!')}F.s2m=null}}},
+ // 칼리드: 전화 한 통 "파내라!" → 모든 상대 발밑에서 석유가 분출해 하늘로 솟구치고, 공중에서 황금 분수로 폭발
+ khalid:{name:'석유 대분출',th:'money',len:66,finF:50,inv:[0,30],prop:'phone',
+  kf:kfs([[0,{}],[4,{lean:0,fa1:150,fa2:200,ba1:20,ba2:100}],[20,{lean:0,fa1:150,fa2:200,ba1:20,ba2:100}],[26,'bothUp'],[50,'bothUp'],[66,{}]]),hits:[],
+  fx:(F,f,G)=>{if(f===6)G.events.push({e:'txt',x:F.x,y:F.y-64,s:'여보세요? 파내라!',c:'#5ae070'});
+   if(f===22){F.s2x=S2.foes(G,F).map(T=>[T.x,T.gr?T.y:Math.max(T.y,STAGE.main.y)]);for(const [x,y] of F.s2x){G.events.push({e:'warn',x,y,c:'#202020',t:12});G.events.push({e:'shake',p:4})}}
+   if(f===34&&F.s2x){F.s2m=[];for(const [x,y] of F.s2x){G.events.push({e:'geyser',x,y});for(const T of S2.foes(G,F))if(Math.abs(T.x-x)<30&&T.y>y-170&&T.y<y+20&&!F.s2m.includes(T.id))if(S2.hit(G,F,T,{dmg:10,kb:10,kbg:4,ang:90}))F.s2m.push(T.id)}}
+   if(f===50&&F.s2m){for(const id of F.s2m){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;G.events.push({e:'goldburst',x:T.x,y:T.y-26});applyHit(G,F,T,{dmg:20,kb:12.5,kbg:16,ang:62,sfin:1},T.x>=F.x?1:-1,T.x,T.y-26);S2.fin(G,T.x,T.y-26,'money','잭팟!!')}F.s2m=null;F.s2x=null}}},
+ // 솜차이: 밀어차기로 잡고 목 잡기 무릎 3연타 → 회전 팔꿈치 → 상대 허벅지를 밟고 뛰어올라 턱에 날아 무릎
+ somchai:{name:'무에타이 킹',th:'muay',len:96,finF:64,inv:[0,72],tip:'fk',
+  kf:kfs([[0,{}],[4,'wind'],[8,{lean:-10,fl1:95,fl2:-5,fa1:40,fa2:100}],[16,'knee'],[20,'wind'],[22,'knee'],[26,'wind'],[28,'knee'],[32,'wind'],[34,'knee'],[40,{flip:1,lean:10,fa1:-30,fa2:-60,ba1:20,ba2:60}],[44,'elbow'],[52,{lean:-8,fl1:60,fl2:-90,bl1:-20,bl2:-40,fa1:60,fa2:120,ba1:-40,ba2:-20}],[58,'knee'],[64,{lean:-20,fa1:160,fa2:190,ba1:-150,ba2:-180,fl1:140,fl2:-40,bl1:-40,bl2:-60}],[80,'knee'],[96,{}]]),
+  whiff:{at:15,lag:40},hits:[HB(5,13,0,-50,58,50,4,0,0,0,{g:1,lock:[24,-2]})],
+  fx:(F,f,G)=>{if(f===4)F.vx=8*F.face;let T=S2.lockT(G,F);
+   if(T){F.vx*=0.4;if(f===22||f===28||f===34){applyHit(G,F,T,{dmg:5,kb:0,kbg:0,ang:0,lock:[16,-2]},F.face,T.x,T.y-30);G.events.push({e:'sth',th:'muay',x:T.x,y:T.y-30})}
+    if(f===44){applyHit(G,F,T,{dmg:6,kb:0,kbg:0,ang:0,lock:[18,-2]},F.face,T.x,T.y-36);G.events.push({e:'sth',th:'muay',x:T.x,y:T.y-36});G.events.push({e:'txt',x:T.x,y:T.y-64,s:'차이요!',c:'#ffd0a0'})}
+    if(f===50){F.s2t=T.id;S2.freeze(T,30);F.vy=-9.5;F.gr=false;F.vx=0}}
+   if(f>50&&F.s2t!==undefined){T=G.fighters.find(q=>q.id===F.s2t);if(!T)return;F.vx=(T.x-F.face*14-F.x)*0.3;
+    if(f===64){T.frz=0;applyHit(G,F,T,{dmg:26,kb:13.5,kbg:17,ang:86,sfin:1},F.face,T.x,T.y-44);S2.fin(G,T.x,T.y-50,'muay','킹!!');F.s2t=undefined}}}}
+};
+for(const ch in SUPERS){const M=SUPERS[ch];M.sp2=1;CHARS[ch].moves.sp2=M}
 const SP2_INFO={
- andrew:'불꽃 주먹 연타로 상대를 몰아친 뒤, 하늘 끝까지 솟구치는 거대한 승룡권으로 마무리합니다.',
- harin:'바람을 두른 발차기를 쉬지 않고 퍼부은 뒤, 회오리 하이킥으로 멀리 날려버립니다.',
- benito:'몸통 박치기와 주먹, 엉덩이 박치기를 섞어 정신없이 두들긴 뒤 치즈 폭발로 날려버립니다.',
- sergei:'곰 같은 힘으로 상대를 두들기고 바닥에 내리꽂은 뒤, 얼음 폭풍과 함께 하늘로 올려칩니다.',
- kimura:'순간 돌진으로 붙잡고 벚꽃이 흩날리는 연속 베기를 퍼부은 뒤, 마지막 일섬으로 베어 날립니다.',
- rodrigo:'니킥, 팔꿈치, 주먹을 몰아친 뒤 챔피언의 일격으로 상대를 바닥째 날려버립니다.',
- george:'장우산으로 번개처럼 여섯 번 찌른 뒤, 천둥 번개와 함께 위로 올려 날립니다.',
- cleo:'파라오의 힘으로 상대를 들어 올렸다 내리치기를 반복한 뒤, 모래 폭풍의 심판을 내립니다.',
- khalid:'돈다발 주먹을 연달아 꽂은 뒤, 금화가 쏟아지는 황금 폭발로 날려버립니다.',
- somchai:'팔꿈치, 무릎, 발차기를 섞은 여덟 개의 무기로 몰아친 뒤, 날아오르는 무릎차기로 마무리합니다.'
+ andrew:'상대를 붙잡고 불꽃 어퍼컷을 날리며 하늘 높이 솟구친 뒤, 꼭대기에서 땅으로 내리꽂습니다. 땅에 닿는 순간 운석처럼 폭발해요.',
+ harin:'붙잡은 상대를 그 자리에 묶어 두고, 좌우로 순간이동하며 분신 발차기 6연타를 퍼부은 뒤 회오리 돌려차기로 날려요.',
+ benito:'"맘마미아~!" 하늘에서 거대한 피자가 가장 가까운 상대 머리 위로 떨어집니다. 떨어진 자리 주변이 모두 치즈 폭발에 휘말려요.',
+ sergei:'땅을 내리치면 얼음 기둥이 앞으로 줄지어 솟아오르고, 마지막엔 거대한 빙하가 솟구쳐 하늘로 날려버립니다.',
+ kimura:'칼집에 손을 얹고 정신을 모은 뒤 화면을 가로지르는 일섬! 지나간 길에 있던 상대는 잠시 멈췄다가 벚꽃과 함께 한꺼번에 베여 날아가요.',
+ rodrigo:'상대를 머리 위로 번쩍 들고 앞으로 질주합니다(가는 길의 다른 상대도 들이받아요). 그대로 뛰어올라 파워밤! 착지 충격파가 주변까지 휩쓸어요.',
+ george:'우산을 펼쳐 폭풍을 부릅니다. 모든 상대 머리 위에 노란 경고가 뜬 뒤 번개가 세 번 내리치고, 마지막엔 가장 가까운 상대에게 거대한 낙뢰가 떨어져요.',
+ cleo:'하늘에 거대한 라의 눈이 떠올라 태양 광선을 내리쬡니다. 광선이 앞으로 훑고 지나가며 닿은 상대를 붙잡아 태운 뒤, 한꺼번에 폭발시켜요.',
+ khalid:'전화 한 통 "파내라!" 모든 상대 발밑에서 석유가 분출해 하늘로 솟구치고, 공중에서 황금 분수로 터집니다.',
+ somchai:'밀어차기로 잡고 목을 잡은 채 무릎 3연타, 회전 팔꿈치! 그리고 상대 허벅지를 밟고 뛰어올라 턱에 날아 무릎을 꽂아요.'
 };
 for(const ch in SP2_INFO)if(MOVE_INFO[ch])MOVE_INFO[ch].sp2=SP2_INFO[ch]+' (필살기 게이지 2칸이 모두 차면 필살기 버튼으로 나가요)';

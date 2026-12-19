@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.4';
+const VERSION='1.5';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -66,7 +66,7 @@ $('name').addEventListener('change',()=>localStorage.setItem('pxName',$('name').
 function showMoveInfo(ch){
  const C=CHARS[ch],I=MOVE_INFO[ch]||{},box=$('mvInfo');sfx('ui');
  box.querySelector('.hd').innerHTML='<span style="color:'+C.col.main+'">'+C.name+'</span><small>'+C.from+' · 기술 설명</small>';
- box.querySelector('ul').innerHTML=[1,2,3,4,'sp','sp2'].map((k,i)=>'<li'+(k==='sp'||k==='sp2'?' class="sp"':'')+'><b><kbd>'+['공격','↓+공격','→+공격','↑+공격','필살','강화 필살'][i]+'</kbd>'+C.moves[k].name+'</b>'+(I[k]||'')+'</li>').join('');
+ box.querySelector('ul').innerHTML=[1,2,3,4,'sp','sp2'].map((k,i)=>'<li'+(k==='sp'||k==='sp2'?' class="sp"':'')+'><b><kbd>'+['공격','↓+공격','→+공격','↑+공격','필살','초필살'][i]+'</kbd>'+C.moves[k].name+'</b>'+(I[k]||'')+'</li>').join('');
  box.classList.add('on');
 }
 $('mvInfoX').onclick=()=>$('mvInfo').classList.remove('on');
@@ -90,7 +90,7 @@ function makeCard(ch,onPick){
  const C=CHARS[ch],d=document.createElement('div');d.className='card';d.dataset.ch=ch;
  const pc=document.createElement('canvas');pc.width=168;pc.height=136;
  const bars=['hp','atk','def','spd'].map((k,i)=>'<div class="bar"><span>'+['체력','공격','방어','속도'][i]+'</span><i>'+'<b></b>'.repeat(C.bars[k])+'<u></u>'.repeat(STAT_MAX-C.bars[k])+'</i></div>').join('');
- const mv=[1,2,3,4].map(i=>'<li><kbd>'+['공격','↓+공격','→+공격','↑+공격'][i-1]+'</kbd>'+C.moves[i].name+'</li>').join('')+'<li class="sp"><kbd>필살</kbd>'+C.moves.sp.name+'</li><li class="sp"><kbd>강화</kbd>'+C.moves.sp2.name+'</li>';
+ const mv=[1,2,3,4].map(i=>'<li><kbd>'+['공격','↓+공격','→+공격','↑+공격'][i-1]+'</kbd>'+C.moves[i].name+'</li>').join('')+'<li class="sp"><kbd>필살</kbd>'+C.moves.sp.name+'</li><li class="sp"><kbd>초필살</kbd>'+C.moves.sp2.name+'</li>';
  d.innerHTML='<div class="pv"></div><div class="nm" style="color:'+C.col.main+'">'+C.name+' <small>'+C.from+'</small></div><div class="mvn"></div><div class="ds">'+C.desc+'</div>'+bars+'<div class="tot">스탯 총합 '+STAT_TOTAL+'</div><ul>'+mv+'</ul>';
  d.querySelector('.pv').appendChild(pc);
  d.onclick=()=>{sfx('ui');onPick(ch)};
