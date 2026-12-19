@@ -465,7 +465,7 @@ const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo','george','
 const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
  const sum=b.hp+b.atk+b.def+b.spd;if(sum!==STAT_TOTAL)throw new Error(id+' 스탯 합 '+sum);
- C.hp=Math.round(70+7.5*b.hp); // 1칸 77 ~ 10칸 145
+ C.hp=Math.round((70+7.5*b.hp)*0.8); // v1.5.2: 기본 체력 20% 감소 (1칸 62 ~ 10칸 116)
  C.atk=0.7+0.05*b.atk;   // 0.75 ~ 1.2
  C.def=0.7+0.05*b.def;   // 0.75 ~ 1.2
  C.spd=1.6+0.25*b.spd;   // 1.85 ~ 4.1

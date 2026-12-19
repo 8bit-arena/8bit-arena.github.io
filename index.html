@@ -160,7 +160,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.5.1</div>
+<div class="ver">v1.5.2</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -631,7 +631,7 @@ const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo','george','
 const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
  const sum=b.hp+b.atk+b.def+b.spd;if(sum!==STAT_TOTAL)throw new Error(id+' 스탯 합 '+sum);
- C.hp=Math.round(70+7.5*b.hp); // 1칸 77 ~ 10칸 145
+ C.hp=Math.round((70+7.5*b.hp)*0.8); // v1.5.2: 기본 체력 20% 감소 (1칸 62 ~ 10칸 116)
  C.atk=0.7+0.05*b.atk;   // 0.75 ~ 1.2
  C.def=0.7+0.05*b.def;   // 0.75 ~ 1.2
  C.spd=1.6+0.25*b.spd;   // 1.85 ~ 4.1
@@ -2394,7 +2394,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.5.1';
+const VERSION='1.5.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -2611,7 +2611,8 @@ function frame(){
  tickPreviews();
  simTick();
  if(!running)return;
- if(mode==='client'){if(view)render(ctx,view,meId)}
+ if(mode==='client'){if(view)render(ctx,view,meId);
+  if(view&&NET.lastRx&&performance.now()-NET.lastRx>700){ctx.save();ctx.font='14px Galmuri9, monospace';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(W/2-90,60,180,24);ctx.fillStyle='#ffe066';ctx.fillText('방장과 연결 지연 중...',W/2,77);ctx.restore()}}
  else if(G)render(ctx,viewOf(G),meId);
 }
 requestAnimationFrame(frame);
@@ -2667,10 +2668,17 @@ const ROOM_PREFIX='pxnanto-';
 const NET={peer:null,conns:{},host:null,players:[],nextId:1,inp:{},lastSent:-1,
  stEv:[],stDirty:false,
  // 게임 상태 전송: 연결이 밀려 있으면(버퍼가 쌓이면) 이번 상태는 건너뛰고 이벤트만 모아 다음에 보냄 → 렉이 점점 쌓이는 것 방지
- sendState(snap){const ev=this.stEv;this.stEv=[];let fs=null;for(const id in this.conns){const c=this.conns[id];if(!c.open)continue;
-  if(fastOk(c)){ // 이벤트(KO, 타격 소리 등)는 꼭 도착하는 통로로, 상태는 빠른 통로로
-   if(ev.length)try{c.send({t:'ev',ev})}catch(_){}
-   if(c.fast.bufferedAmount<32000){if(!fs)fs=JSON.stringify(Object.assign({t:'s'},snap,{ev:[]}));try{c.fast.send(fs)}catch(_){}}
+ // v1.5.2 참가자 화면 멈춤 대책: 게임 중에는 '꼭 도착하는 통로'를 쓰지 않음(와이파이가 흔들리면 재전송 대기 때문에 연결 전체가 몇 초씩 멈출 수 있음).
+ // 이벤트는 번호를 붙여 최근 6개 묶음을 매 상태에 같이 실어 보냄(하나 빠져도 다음 상태에 또 있음). 상태는 작게 줄여 패킷 1개에 들어가게 하고, 밀려 있으면 쌓지 않고 건너뜀.
+ evSeq:0,evRing:[],sendN:0,
+ resetStream(){this.evSeq=0;this.evRing=[];this.sendN=0;this.stEv=[]},
+ sendState(snap){const ev=this.stEv;this.stEv=[];let fs=null;
+  if(ev.length){this.evRing.push([++this.evSeq,ev]);if(this.evRing.length>6)this.evRing.shift()}
+  this.sendN++;
+  for(const id in this.conns){const c=this.conns[id];if(!c.open)continue;
+  if(fastOk(c)){
+   if(c.fast.bufferedAmount<6000){c._stuck=0;if(!fs)fs=JSON.stringify(packSnap(snap,this.evRing,this.sendN%30===1));try{c.fast.send(fs)}catch(_){}}
+   else if(++c._stuck>240){c.fastPeer=false;c._stuck=0} // 빠른 통로가 4초 넘게 막혀 있으면 일반 통로로 바꿈
    continue}
   c._ev=(c._ev||[]).concat(ev);if(c._ev.length>120)c._ev=c._ev.slice(-120);
   const dc=c.dataChannel;if(dc&&dc.bufferedAmount>48000)continue;
@@ -2803,7 +2811,17 @@ $('bJoin').onclick=async()=>{
 };
 let lblCh=null;
 // 받은 상태는 바로 그리지 않고 2~3프레임 정도 줄을 세워 일정한 속도로 꺼냄 (도착이 들쭉날쭉해도 부드럽게)
-function clientState(d){if(d.t!=='s'||!running)return;if(NET.lastFr!==undefined&&d.fr<=NET.lastFr)return;NET.lastFr=d.fr;(NET.sq=NET.sq||[]).push(d)}
+// 상태 줄이기: 이름/캐릭터는 가끔만, 0·false·null 값은 빼고 보냄
+const SNAP_Z=['lag','inv','stun','tum','gone','mvAir','wl','buff','pow','ammo','ctr','thrT','out','score','pz','hold','bag','mv','gr'];
+function packSnap(snap,ring,full){
+ const f=snap.f.map(F=>{const o={};for(const k in F){const v=F[k];if((k==='name'||k==='ch'||k==='slot')&&!full)continue;if(SNAP_Z.includes(k)&&!v)continue;o[k]=v}return o});
+ return Object.assign({t:'s'},snap,{f,ev:undefined,E:ring});
+}
+function clientState(d){if(d.t!=='s'||!running)return;
+ NET.lastRx=performance.now();
+ if(d.E){const evs=[];for(const [n,ev] of d.E)if(n>(NET.evN||0)){NET.evN=n;evs.push(...ev)}if(evs.length){if(view)for(const ev of evs)onEvent(ev,view);else NET.evq=(NET.evq||[]).concat(evs)}}
+ if(d.f){NET.fi=NET.fi||{};for(const F of d.f){if(F.ch!==undefined)NET.fi[F.id]={name:F.name,ch:F.ch,slot:F.slot};else{const i=NET.fi[F.id];if(!i)return;F.name=i.name;F.ch=i.ch;F.slot=i.slot}}}
+ if(NET.lastFr!==undefined&&d.fr<=NET.lastFr)return;NET.lastFr=d.fr;(NET.sq=NET.sq||[]).push(d)}
 function applyView(d){
  view=d;if(d.sg!==undefined&&STAGES[d.sg]!==STAGE)setStage(d.sg);
  {const f=d.f&&d.f.find(q=>q.id===meId);if(f&&f.ch!==lblCh){lblCh=f.ch;setSkillLabels(f.ch)}} // 랜덤 픽이면 시작 뒤에 내 캐릭터를 알게 됨
@@ -2818,7 +2836,7 @@ function clientData(d){
  if(d.t==='fastok'){if(NET.host)NET.host.fastPeer=true;return}
  if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(d.stage!==undefined){stageSel=d.stage;if(d.items!==undefined)itemsOn=!!d.items;drawStageRows()}if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
  else if(d.t==='err'){toast(d.m,5000);leaveOnline();show('menu')}
- else if(d.t==='start'){lblCh=null;NET.sq=[];NET.lastFr=undefined;NET.evq=null;NET.pq=[];/* 입력 번호(seq)는 판이 바뀌어도 계속 이어감: 방장이 이전 판 번호를 기억해서 작은 번호는 무시함 */fxReset();view=null;running=true;show('game');ac();goFull()}
+ else if(d.t==='start'){lblCh=null;NET.sq=[];NET.lastFr=undefined;NET.evq=null;NET.pq=[];NET.evN=0;NET.fi={};NET.lastRx=performance.now();/* 입력 번호(seq)는 판이 바뀌어도 계속 이어감: 방장이 이전 판 번호를 기억해서 작은 번호는 무시함 */fxReset();view=null;running=true;show('game');ac();goFull()}
  else if(d.t==='s')clientState(d);
  else if(d.t==='ev'){if(view)for(const ev of d.ev)onEvent(ev,view);else NET.evq=(NET.evq||[]).concat(d.ev)}
  else if(d.t==='over'){running=false;if(view)showResult(view)}
@@ -2866,7 +2884,7 @@ function hostCheckReady(){
  readyTimer=setTimeout(()=>{
   if(running||!(NET.players.length>=2&&NET.players.every(p=>p.ready)))return;
   for(const p of NET.players)p.ready=false;
-  NET.send({t:'start'});
+  NET.resetStream();NET.send({t:'start'});
   startGame(NET.players.map(p=>({...p,ch:realCh(p.ch)})),0,pickStage());
  },1500);
 }
