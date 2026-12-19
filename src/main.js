@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.3.5';
+const VERSION='1.3.6';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -344,6 +344,7 @@ $('bRoom').onclick=async()=>{
 $('room').value=localStorage.getItem('pxRoom')||'';
 function hostFast(conn,d){ // 빠른 통로로 온 입력 (순서가 뒤바뀌거나 빠질 수 있어서 번호로 정리)
  const I=NET.inp[conn.pid];if(!I||d.t!=='in')return;
+ if(d.s<(I.ls||0)-300){I.ls=0;I.lps=0} // 번호가 크게 줄었으면 참가자 쪽이 새로 시작한 것: 기록 초기화
  I.lps=I.lps||0;let mx=I.lps;for(const [s,p] of d.ps||[])if(s>I.lps){I.pend|=p;if(s>mx)mx=s}I.lps=mx;
  if(d.s>(I.ls||0)){I.ls=d.s;I.held=d.m|0;I.aim=typeof d.a==='number'?d.a:null}
 }
@@ -422,7 +423,7 @@ function clientData(d){
  if(d.t==='fastok'){if(NET.host)NET.host.fastPeer=true;return}
  if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(d.stage!==undefined){stageSel=d.stage;if(d.items!==undefined)itemsOn=!!d.items;drawStageRows()}if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
  else if(d.t==='err'){toast(d.m,5000);leaveOnline();show('menu')}
- else if(d.t==='start'){lblCh=null;NET.sq=[];NET.lastFr=undefined;NET.evq=null;NET.seq=0;NET.pq=[];fxReset();view=null;running=true;show('game');ac();goFull()}
+ else if(d.t==='start'){lblCh=null;NET.sq=[];NET.lastFr=undefined;NET.evq=null;NET.pq=[];/* 입력 번호(seq)는 판이 바뀌어도 계속 이어감: 방장이 이전 판 번호를 기억해서 작은 번호는 무시함 */fxReset();view=null;running=true;show('game');ac();goFull()}
  else if(d.t==='s')clientState(d);
  else if(d.t==='ev'){if(view)for(const ev of d.ev)onEvent(ev,view);else NET.evq=(NET.evq||[]).concat(d.ev)}
  else if(d.t==='over'){running=false;if(view)showResult(view)}
