@@ -605,7 +605,7 @@ const SUPERS={
     for(const T of S2.foes(G,F))if(S2.inZone(T,lo,F.y-60,hi,F.y+6)){if(T.ctr>0){T.ctr=0;shieldStun(G,T,F);continue}if(T.inv>0)continue;S2.freeze(T,32);applyHit(G,F,T,{dmg:4,kb:0,kbg:0,ang:0},F.face,T.x,T.y-26);S2.freeze(T,32);F.s2m.push(T.id)}
     G.events.push({e:'slashline',x0,x1,y:F.y-28});F.x=x1;F.vx=0}
    if(f===24&&!(F.s2m&&F.s2m.length)){S2.whiff(G,F,26);return}
-   if(f===46&&F.s2m){for(const id of F.s2m){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;T.frz=0;G.events.push({e:'xslash',x:T.x,y:T.y-26});applyHit(G,F,T,{dmg:30,kb:12.5,kbg:16,ang:40,sfin:1},F.face,T.x,T.y-26)}
+   if(f===46&&F.s2m){for(const id of F.s2m){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;T.frz=0;G.events.push({e:'xslash',x:T.x,y:T.y-26});applyHit(G,F,T,{dmg:42,kb:14,kbg:17,ang:40,sfin:1},F.face,T.x,T.y-26)}
     S2.fin(G,F.x-F.face*100,F.y-30,'petal','일섬!!');F.s2m=null}}},
  // 로드리고: 상대를 머리 위로 번쩍 들고 앞으로 질주(길에 있는 상대도 들이받음) → 점프해서 파워밤, 착지 충격파가 주변까지
  rodrigo:{name:'챔피언 퍼레이드',th:'gold',len:100,finF:70,inv:[0,80],
