@@ -154,7 +154,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.2.4</div>
+<div class="ver">v1.2.5</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -1362,7 +1362,7 @@ function drawFighter(ctx,F,opt){
  limb(W.sh,W.fe,W.fh,b.limbW,b.limbW,col('armU'),col('armL'));hand(W.fh,0);
  if(F.ch==='somchai'){const m=(a,b2)=>({x:(a.x+b2.x)/2,y:(a.y+b2.y)/2});const p1=m(W.sh,W.fe);disc(ctx,p1.x,p1.y,3,OL);disc(ctx,p1.x,p1.y,2,flash?'#fff':c.topAcc)}
  if(F.ch==='khalid'&&!flash){rect(ctx,W.fh.x-2,W.fh.y-4,4,2,'#e8c040')}
- if(F.buff>0||(F.pow&&F.st==='move')){const t=(F.an||0)*0.3;for(let i=0;i<3;i++){const a=t+i*2.1;disc(ctx,W.hip.x+Math.cos(a)*14,W.hip.y-14+Math.sin(a)*20,2,F.pow&&F.st==='move'?'#fff0a0':'#ff8a3c')}}
+ if(F.buff>0||(F.pow&&F.st==='move'))drawRamMuay(ctx,F,W);
  // 소품
  drawProp(ctx,F,W,dir,flash);
  if(F.st==='emote'&&F.ch==='andrew'){const a=(F.an||0)*0.35,cx=W.fh.x,cy=W.fh.y-6;ctx.strokeStyle=OL;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*3,cy,14,4,0,0,7);ctx.stroke();ctx.strokeStyle='#d8a050';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*3,cy,14,4,0,0,7);ctx.stroke()}
@@ -1733,10 +1733,29 @@ function render(ctx0,view,meId){
 // 필살기 게이지가 가득 차면 몸 주위로 넘실거리는 노란 오라
 // 캐릭터 실루엣을 노랗게 칠해 여러 방향으로 살짝 밀어 겹쳐 그림 → 몸 모양을 따라 끊김 없이 일렁임
 let AURA=null;
+// 솜차이 람무아이 강화: 주먹/발에 붉은 불꽃 + 발밑 붉은 링 + 머리 위 남은 횟수 (필살기의 노란 전신 오라와 구분)
+function drawRamMuay(ctx,F,W){
+ const t=F.an||0,hot=F.pow&&F.st==='move',big=hot?2:1.4;
+ const cols=['#7a0a1a','#e0182c','#ff5a2a','#ffd0a0'];
+ for(const P of [W.fh,W.bh,W.ff,W.bf]){if(!P)continue;
+  for(let k=0;k<4;k++){const ph=(t*0.5+k*1.3+P.x*0.1)%4,rise=ph*3*big,w=Math.max(1,Math.round((4-ph)*1.4*big));
+   rect(ctx,P.x-w/2+Math.sin(t*0.4+k)*1.5,P.y-3-rise,w,w,cols[Math.min(3,k)])}
+  disc(ctx,P.x,P.y,hot?6:4,'rgba(255,40,60,0.4)');
+  if(t%6===0&&Math.random()<0.7)FX.parts.push({x:P.x,y:P.y-3,vx:(Math.random()-0.5)*0.8,vy:-1-Math.random(),life:14,ml:14,c:Math.random()<0.5?'#ff3040':'#ffb070',s:2});
+ }
+ // 발밑 링
+ const pr=0.5+0.5*Math.sin(t*0.2),rw=16+pr*4;
+ ctx.save();ctx.globalAlpha=0.55+0.25*pr;ctx.strokeStyle='#ff2a40';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(Math.round(F.x),Math.round(F.y)+1,rw,4,0,0,7);ctx.stroke();
+ ctx.strokeStyle='#ffd0a0';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(Math.round(F.x),Math.round(F.y)+1,rw-4,2.5,0,0,7);ctx.stroke();ctx.restore();
+ // 남은 강화 횟수 (붉은 다이아)
+ const n=F.buff||0;if(n>0){const y=Math.round(F.y-CHARS[F.ch].hurt.h)-30+Math.round(Math.sin(t*0.15)*1.5);for(let i=0;i<n;i++){const x=Math.round(F.x)+(i-(n-1)/2)*9;
+  ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+4,y);ctx.lineTo(x,y+5);ctx.lineTo(x-4,y);ctx.fill();
+  ctx.fillStyle='#ff2a40';ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+3,y);ctx.lineTo(x,y+4);ctx.lineTo(x-3,y);ctx.fill();rect(ctx,x-1,y-2,1,2,'#ffd0a0')}}
+}
 function drawAura(ctx,F,fr){
  if(!AURA){AURA=document.createElement('canvas');AURA.width=120;AURA.height=110}
  const g=AURA.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,120,110);
- drawFighter(g,Object.assign({},F,{x:60,y:96}),{});
+ drawFighter(g,Object.assign({},F,{x:60,y:96,buff:0,pow:0}),{});
  g.globalCompositeOperation='source-in';g.fillStyle='#ffd23c';g.fillRect(0,0,120,110);g.globalCompositeOperation='source-over';
  const t=(F.an||0)+fr*0.5,ox=Math.round(F.x)-60,oy=Math.round(F.y)-96;
  const rings=[[4,0.18],[3,0.26],[2,0.34]];
@@ -1930,7 +1949,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.2.4';
+const VERSION='1.2.5';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
