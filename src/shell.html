@@ -31,6 +31,7 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 .card:hover{transform:translateY(-3px)}
 .card.picked{border-color:#ffd23c;box-shadow:0 0 0 2px #ffd23c,0 5px 0 #0a0510}
 .card .pv{background:linear-gradient(#5a2f72,#e07a5f);height:140px;display:flex;justify-content:center;align-items:center;border:2px solid #160f1e}
+.card.rnd .pv .q{font-size:72px;color:#ffd23c;text-shadow:4px 4px 0 #160f1e;font-family:Galmuri14,Galmuri11,monospace}
 .card canvas{image-rendering:pixelated;width:168px;height:136px}
 .card .nm{font-family:Galmuri14,Galmuri11,monospace;font-size:18px;margin-top:6px}.card .nm small{font-size:11px;color:#bba8d0}
 .card .mvn{height:14px;font-size:11px;color:#ffd23c}
@@ -69,6 +70,7 @@ h2{font-family:Galmuri14,Galmuri11,monospace;color:#ffd23c;margin:18px 0 8px}
 body.noskill .tbtn.sk{display:none}
 body.touch:not(.noskill) .tbtn.at{display:none}
 body:not(.touch) .mob{display:none}
+.tbtn.it{width:46px;height:46px;right:170px;bottom:112px;background:#5ae0c8;font-size:13px}
 .tbtn.sp{width:64px;height:64px;right:96px;bottom:104px;background:#ffd23c}
 body:not(.touch) #touch{display:none}
 body.touch .pc{display:none}
@@ -77,7 +79,7 @@ body.touch .pc{display:none}
 body.touch #quit{top:4px;right:auto;left:4px}
 @media (max-width:700px){#menu h1{font-size:38px}.card{width:46vw;max-width:210px;padding:5px}.card .ds{display:none}h2{font-size:16px}}
 .ver{position:fixed;left:8px;bottom:6px;font-size:11px;color:#6a5a7a}
-.volRow{gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px}.volRow label{display:flex;align-items:center;gap:6px}.volRow input{width:150px;accent-color:#fc3}.volRow b{min-width:42px;text-align:right}
+.volRow{gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px}.volRow label{display:flex;align-items:center;gap:6px}.volRow input{width:150px;accent-color:#fc3;padding:0;border:0;background:none;margin:0}.volRow b{min-width:42px;text-align:right}
 #sndTip{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;background:#ffd23c;color:#222;font-weight:bold;padding:8px 16px;border-radius:8px;box-shadow:0 3px 0 #a07800;pointer-events:none;animation:tipP 1.2s ease-in-out infinite}#sndTip.on{display:block}@keyframes tipP{50%{transform:translateX(-50%) scale(1.06)}}
 #mvInfo{display:none;position:fixed;inset:0;z-index:60;background:rgba(10,5,20,.75);align-items:center;justify-content:center}#mvInfo.on{display:flex}
 #mvInfo .box{background:#24163a;border:3px solid #160f1e;box-shadow:0 6px 0 #0a0510;padding:16px 20px;max-width:560px;width:92%;max-height:88vh;overflow:auto}
@@ -103,7 +105,11 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="panel" id="helpBox">
   <b>규칙</b> 공격을 맞을수록 체력이 깎이고, 체력이 적을수록 더 멀리 날아가고 더 오래 기절합니다. 체력이 0이 되면 "위험!" 상태로 아주 멀리 날아가요.
   모두 <b>목숨 3개</b>로 시작해요. 화면 밖으로 날아가면 목숨이 하나 줄고, <b>목숨을 다 잃으면 탈락</b>이에요. 마지막까지 남은 사람이 라운드 승리, 90초가 다 되면 목숨이 가장 많이 남은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
-  공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요.<br><br>
+  공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요. (필살기로 맞힌 건 게이지가 안 차고, 라운드마다 게이지는 0부터)<br><br>
+  <b>아이템</b> (맵 고르는 곳에서 끄고 켤 수 있어요) 10~20초마다 하나씩 떨어지고, 맵에는 최대 3개까지 있어요. 몸에 닿으면 주워요.<br>
+  &nbsp;· 💣 <b>폭탄</b>, 🔫 <b>리볼버(6발)</b>: 손에 들고 있는 동안은 기술 대신 공격 키로 던지기/쏘기. 공격 키를 <b>꾹</b> 누르면 그냥 던져 버려요(맞으면 5 데미지)<br>
+  &nbsp;· 🛡 <b>카운터 어택</b>, ➕ <b>회복제</b>: 아이템칸(1칸)에 들어가고 <b>아이템 키(L/Q, 모바일 '템')</b>로 사용. 카운터는 0.5초 동안 공격을 막고 자동으로 강하게 반격, 회복제는 체력 40 회복<br>
+  &nbsp;· 아이템은 다음 라운드로 넘어가지 않아요<br><br>
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
   &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>
   <b>PC (기본값)</b> 이동 <kbd>A</kbd><kbd>D</kbd> 또는 방향키 · 점프 <kbd>Space</kbd> · 기술 방향 <kbd>W</kbd>(위) <kbd>S</kbd>(아래, 길게 누르면 발판에서 내려감)<br>
@@ -144,7 +150,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
 
 <div class="screen" id="game"><canvas id="c" width="800" height="450"></canvas><button class="gray" id="quit">나가기 (Esc)</button>
  <div id="touch"><div id="joyZone"><div id="joyBase"><div id="knob"></div></div><span class="hint">여기를 눌러 끌기</span></div>
-  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div><div class="tbtn em" data-bit="EM">춤</div><div class="tbtn sk" data-bit="A4" style="right:136px;bottom:52px">4</div><div class="tbtn sk" data-bit="A3" style="right:72px;bottom:52px">3</div><div class="tbtn sk" data-bit="A2" style="right:136px;bottom:4px">2</div><div class="tbtn sk" data-bit="A1" style="right:72px;bottom:4px">1</div></div></div>
+  <div id="btns"><div class="tbtn sp" data-bit="SP">필살</div><div class="tbtn at" data-bit="AT">공격</div><div class="tbtn jp" data-bit="J">점프</div><div class="tbtn em" data-bit="EM">춤</div><div class="tbtn sk" data-bit="A1" style="right:136px;bottom:52px">1</div><div class="tbtn sk" data-bit="A2" style="right:72px;bottom:52px">2</div><div class="tbtn sk" data-bit="A3" style="right:136px;bottom:4px">3</div><div class="tbtn sk" data-bit="A4" style="right:72px;bottom:4px">4</div><div class="tbtn it" data-bit="IT">템</div></div></div>
  <div id="rotate">📱 화면을 가로로 돌려주세요</div>
 </div>
 

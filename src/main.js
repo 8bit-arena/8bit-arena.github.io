@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.2.6';
+const VERSION='1.3';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -16,6 +16,9 @@ function cpuInput(F){
  let m=0,p=0;
  const foes=G.fighters.filter(o=>o!==F&&o.st!=='dead'&&!o.gone);
  const T=foes.sort((a,b)=>Math.abs(a.x-F.x)-Math.abs(b.x-F.x))[0];
+  if(F.bag&&F.st!=='hit'&&F.st!=='move'&&me.t%15===0){ // 컴퓨터도 아이템칸 사용
+  if(F.bag==='heal'&&F.dmg>45)p|=IN.IT;
+  if(F.bag==='counter'&&T&&Math.abs(T.x-F.x)<50&&T.st==='move'&&Math.random()<0.5)p|=IN.IT}
  const m0=STAGE.main;
  if(!overSolid(F.x)&&!(F.gr)){ // 복귀
   m|=F.x<(m0.x0+m0.x1)/2?IN.R:IN.L;
@@ -60,6 +63,16 @@ $('mvInfo').onclick=e=>{if(e.target.id==='mvInfo')$('mvInfo').classList.remove('
 addEventListener('keydown',e=>{if(e.code==='Escape')$('mvInfo').classList.remove('on')});
 // ---------- 캐릭터 카드 (미리보기 애니메이션) ----------
 const previews=[];
+// 랜덤 픽: 게임 시작할 때 캐릭터가 정해짐
+const rndCh=()=>CHAR_IDS[Math.random()*CHAR_IDS.length|0];
+const realCh=ch=>CHARS[ch]?ch:rndCh();
+const chName=ch=>CHARS[ch]?CHARS[ch].name:'🎲 랜덤';
+function makeRandomCard(onPick){
+ const d=document.createElement('div');d.className='card rnd';d.dataset.ch='random';
+ d.innerHTML='<div class="pv"><div class="q">?</div></div><div class="nm" style="color:#ffd23c">랜덤 <small>누가 나올까?</small></div><div class="ds">게임이 시작될 때 10명 중 한 명이 무작위로 골라져요.</div>';
+ d.onclick=()=>{sfx('ui');onPick('random')};
+ return d;
+}
 function makeCard(ch,onPick){
  const C=CHARS[ch],d=document.createElement('div');d.className='card';d.dataset.ch=ch;
  const pc=document.createElement('canvas');pc.width=168;pc.height=136;
@@ -101,12 +114,13 @@ let stageSel=+(localStorage.getItem('pxStage')||-1);if(!(stageSel>=-1&&stageSel<
 function stageCount(){return (mode==='host'||mode==='client')&&NET.players?NET.players.length:2}
 function stageOk(i,n){const big=!!STAGES[i].big;return (n||stageCount())>=3?big:!big}
 function pickStage(n){n=n||stageCount();if(stageSel>=0&&stageOk(stageSel,n))return stageSel;const ok=STAGES.map((_,i)=>i).filter(i=>stageOk(i,n));return ok[Math.random()*ok.length|0]}
+let itemsOn=localStorage.getItem('pxItems')!=='0'; // 아이템 소환 (기본 켜짐)
 function drawStageRows(){
  for(const el of document.querySelectorAll('.stageRow')){
   const can=!(el.dataset.online&&mode==='client');
   const n=stageCount();
-  el.innerHTML='<span>맵'+(n>=3?' (3~4인용)':'')+'</span>'+[-1,...STAGES.map((_,i)=>i).filter(i=>stageOk(i,n))].map(i=>'<button class="stg'+(i===stageSel||(i<0&&stageSel>=0&&!stageOk(stageSel,n))?' on':'')+'" data-i="'+i+'"'+(can?'':' disabled')+'>'+(i<0?'🎲 랜덤':STAGES[i].name)+'</button>').join('')+(can?'':'<small>방장이 골라요</small>');
-  for(const b of el.querySelectorAll('button'))b.onclick=()=>{stageSel=+b.dataset.i;localStorage.setItem('pxStage',stageSel);sfx('ui');drawStageRows();if(mode==='host'&&el.dataset.online)NET.broadcastLobby()};
+  el.innerHTML='<span>맵'+(n>=3?' (3~4인용)':'')+'</span>'+[-1,...STAGES.map((_,i)=>i).filter(i=>stageOk(i,n))].map(i=>'<button class="stg'+(i===stageSel||(i<0&&stageSel>=0&&!stageOk(stageSel,n))?' on':'')+'" data-i="'+i+'"'+(can?'':' disabled')+'>'+(i<0?'🎲 랜덤':STAGES[i].name)+'</button>').join('')+'<button class="stg itm'+(itemsOn?' on':'')+'"'+(can?'':' disabled')+'>🎁 아이템 '+(itemsOn?'켜짐':'꺼짐')+'</button>'+(can?'':'<small>방장이 골라요</small>');
+  for(const b of el.querySelectorAll('button'))b.onclick=()=>{if(b.classList.contains('itm')){itemsOn=!itemsOn;localStorage.setItem('pxItems',itemsOn?'1':'0');sfx('ui');drawStageRows();if(mode==='host'&&el.dataset.online)NET.broadcastLobby();return}stageSel=+b.dataset.i;localStorage.setItem('pxStage',stageSel);sfx('ui');drawStageRows();if(mode==='host'&&el.dataset.online)NET.broadcastLobby()};
  }
 }
 
@@ -117,6 +131,7 @@ function openLocal(kind){
  for(const s of [1,2]){
   const box=$('sel'+s);box.innerHTML='';
   if(kind==='cpu'&&s===2){$('selT2').textContent='컴퓨터 (상대)'}else $('selT2').textContent='2P (방향키 · 숫자패드0 점프 · 1 공격 · 2 필살)';
+  const onP=c=>{pick[s]=c;for(const e of box.children)e.classList.toggle('picked',e.dataset.ch===c);$('localGo').disabled=!(pick[1]&&pick[2])};box.appendChild(makeRandomCard(onP));
   for(const ch of CHAR_IDS)box.appendChild(makeCard(ch,c=>{pick[s]=c;for(const e of box.children)e.classList.toggle('picked',e.dataset.ch===c);$('localGo').disabled=!(pick[1]&&pick[2])}));
  }
  $('localGo').disabled=true;drawStageRows();show('local');
@@ -127,7 +142,7 @@ $('localBack').onclick=()=>show('menu');
 $('localGo').onclick=()=>{
  sfx('ready'); // 컴퓨터/로컬 대전도 시작 버튼에서 준비 소리
  mode=localKind==='cpu'?'cpu':'local';
- const ps=[{id:0,name:myName(),ch:pick[1],slot:0},{id:1,name:mode==='cpu'?'컴퓨터':'2P',ch:pick[2],slot:1}];
+ const ps=[{id:0,name:myName(),ch:realCh(pick[1]),slot:0},{id:1,name:mode==='cpu'?'컴퓨터':'2P',ch:realCh(pick[2]),slot:1}];
  startGame(ps,0,pickStage());
 };
 
@@ -137,7 +152,7 @@ function goFull(){
  try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
 }
 function startGame(players,me,stage){
- G=newGame(players,stage);meId=me;fxReset();{const p=players.find(q=>q.id===me);if(p)setSkillLabels(p.ch)}running=true;show('game');ac();goFull();
+ G=newGame(players,stage,{items:itemsOn});meId=me;fxReset();{const p=players.find(q=>q.id===me);if(p)setSkillLabels(p.ch)}running=true;show('game');ac();goFull();
  for(const k in edge)delete edge[k];
 }
 let acc=0,last=performance.now(),netTick=0;
@@ -236,7 +251,7 @@ const ROOM_PREFIX='pxnanto-';
 const NET={peer:null,conns:{},host:null,players:[],nextId:1,inp:{},lastSent:-1,
  send(msg){for(const id in this.conns){const c=this.conns[id];if(c.open)try{c.send(msg)}catch(_){}}},
  toHost(msg){if(this.host&&this.host.open)try{this.host.send(msg)}catch(_){}},
- broadcastLobby(){const pl=this.players;for(const id in this.conns){const c=this.conns[id];if(c.open)c.send({t:'lobby',players:pl,you:+id,stage:stageSel})}renderLobby()}
+ broadcastLobby(){const pl=this.players;for(const id in this.conns){const c=this.conns[id];if(c.open)c.send({t:'lobby',players:pl,you:+id,stage:stageSel,items:itemsOn})}renderLobby()}
 };
 function leaveOnline(){
  // 먼저 상태를 지우고 나서 연결을 끊는다 (끊김 이벤트가 '방장이 나감'으로 오해해 다시 들어가는 것 방지)
@@ -298,7 +313,7 @@ function hostData(conn,d){
   NET.inp[id]={held:0,pend:0,prevHeld:0};
   NET.broadcastLobby();toast(d.name+' 님이 들어왔어요');sfx('ui');
  }else if(d.t==='pick'&&conn.pid!==undefined){
-  const p=NET.players.find(p=>p.id===conn.pid);if(p&&CHARS[d.ch]&&!running){p.ch=d.ch;NET.broadcastLobby()}
+  const p=NET.players.find(p=>p.id===conn.pid);if(p&&(CHARS[d.ch]||d.ch==='random')&&!running){p.ch=d.ch;NET.broadcastLobby()}
  }else if(d.t==='ready'&&conn.pid!==undefined){
   const p=NET.players.find(p=>p.id===conn.pid);if(p&&!running){p.ready=!!d.v;NET.broadcastLobby();hostCheckReady()}
  }else if(d.t==='again'&&conn.pid!==undefined){
@@ -344,12 +359,14 @@ $('bJoin').onclick=async()=>{
  if(!needPeer())return;await getIce();
  toast('방에 접속하는 중...');joinRoom(ROOM_PREFIX+code,code,null);
 };
+let lblCh=null;
 function clientData(d){
- if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(d.stage!==undefined){stageSel=d.stage;drawStageRows()}if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
+ if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(d.stage!==undefined){stageSel=d.stage;if(d.items!==undefined)itemsOn=!!d.items;drawStageRows()}if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
  else if(d.t==='err'){toast(d.m,5000);leaveOnline();show('menu')}
- else if(d.t==='start'){{const p=NET.players.find(q=>q.id===meId);if(p)setSkillLabels(p.ch)}fxReset();view=null;running=true;show('game');ac();goFull()}
+ else if(d.t==='start'){lblCh=null;fxReset();view=null;running=true;show('game');ac();goFull()}
  else if(d.t==='s'){
   view=d;if(d.sg!==undefined&&STAGES[d.sg]!==STAGE)setStage(d.sg);
+  {const f=d.f&&d.f.find(q=>q.id===meId);if(f&&f.ch!==lblCh){lblCh=f.ch;setSkillLabels(f.ch)}} // 랜덤 픽이면 시작 뒤에 내 캐릭터를 알게 됨
   if(d.ev)for(const ev of d.ev)onEvent(ev,view);
  }
  else if(d.t==='over'){running=false;if(view)showResult(view)}
@@ -364,16 +381,18 @@ function openLobby(){
  $('roomHint').textContent=NET.fixed?'친구가 메뉴의 고정방에 같은 이름을 넣으면 들어와요 (2~4명)':'친구가 메뉴에서 이 코드를 입력하면 들어와요 (2~4명)';
  $('lobbyStart').style.display='';
  const box=$('lobbyCards');box.innerHTML='';
- for(const ch of CHAR_IDS)box.appendChild(makeCard(ch,c=>{
+ const onP=c=>{
   if(mode==='host'){NET.players[0].ch=c;NET.broadcastLobby()}else{NET.toHost({t:'pick',ch:c});const me=NET.players.find(p=>p.id===meId);if(me)me.ch=c;renderLobby()}
- }));
+ };
+ box.appendChild(makeRandomCard(onP));
+ for(const ch of CHAR_IDS)box.appendChild(makeCard(ch,onP));
  renderLobby();drawStageRows();
 }
 function renderLobby(){
  drawStageRows();
  const me=NET.players.find(p=>p.id===meId);
  for(const e of $('lobbyCards').children)e.classList.toggle('picked',!!me&&e.dataset.ch===me.ch);
- $('lobbyList').innerHTML=[0,1,2,3].map(s=>{const p=NET.players.find(p=>p.slot===s);return '<li style="border-color:'+SLOT_COL[s]+'">'+(p?'<b style="color:'+SLOT_COL[s]+'">'+(s+1)+'P</b> '+p.name+(p.id===meId?' (나)':'')+(p.id===0?' 👑':'')+'<span>'+CHARS[p.ch].name+'</span><div class="rd '+(p.ready?'on':'')+'">'+(p.ready?'✔ 준비 완료':'준비 중…')+'</div>':'<i>빈 자리</i>')+'</li>'}).join('');
+ $('lobbyList').innerHTML=[0,1,2,3].map(s=>{const p=NET.players.find(p=>p.slot===s);return '<li style="border-color:'+SLOT_COL[s]+'">'+(p?'<b style="color:'+SLOT_COL[s]+'">'+(s+1)+'P</b> '+p.name+(p.id===meId?' (나)':'')+(p.id===0?' 👑':'')+'<span>'+chName(p.ch)+'</span><div class="rd '+(p.ready?'on':'')+'">'+(p.ready?'✔ 준비 완료':'준비 중…')+'</div>':'<i>빈 자리</i>')+'</li>'}).join('');
  const mine=NET.players.find(p=>p.id===meId);
  $('lobbyStart').textContent=mine&&mine.ready?'준비 취소':'✔ 준비';
  const nReady=NET.players.filter(p=>p.ready).length;
@@ -396,7 +415,7 @@ function hostCheckReady(){
   if(running||!(NET.players.length>=2&&NET.players.every(p=>p.ready)))return;
   for(const p of NET.players)p.ready=false;
   NET.send({t:'start'});
-  startGame(NET.players.map(p=>({...p})),0,pickStage());
+  startGame(NET.players.map(p=>({...p,ch:realCh(p.ch)})),0,pickStage());
  },1500);
 }
 $('lobbyBack').onclick=()=>userLeave();

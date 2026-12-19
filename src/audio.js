@@ -48,6 +48,10 @@ function sfx(k,p){
   case 'fight':if(playS('fight'))break;tone('square',523,523,0.1,0.08);tone('square',784,784,0.18,0.08,0.1);break;
   case 'attack':if(now-(sfx.la||0)<40)return;sfx.la=now;if(!playS('attack',0.6))noise(0.05,0.12,3000);break;
   case 'ready':if(!playS('ready',0.5))tone('square',523,1046,0.15,0.04);break;
+  case 'boom':noise(0.6,0.6,900);tone('sine',120,30,0.6,0.5);break;
+  case 'pick':tone('square',700,1400,0.08,0.05);tone('square',1050,1600,0.08,0.04,0.06);break;
+  case 'shot':noise(0.12,0.4,4000);tone('square',300,60,0.1,0.12);break;
+  case 'heal':tone('triangle',520,780,0.15,0.1);tone('triangle',780,1170,0.2,0.08,0.12);break;
   case 'ui':if(!playS(Math.random()<0.5?'ui1':'ui2'))tone('square',660,880,0.05,0.05);break; // 버튼 소리 2개 중 랜덤
  }
 }

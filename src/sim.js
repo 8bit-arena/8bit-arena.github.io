@@ -38,11 +38,11 @@ const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
 const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,STOCKS=3; // 목숨 3개, 다 잃으면 탈락
 // 입력 비트
-const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024,EM:2048};
+const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024,EM:2048,IT:4096};
 
-function newGame(players,stage){
+function newGame(players,stage,opt){
  setStage(stage|0);
- const G={stage:stage|0,frame:0,round:1,phase:'intro',pt:0,timer:ROUND_SEC*60,fighters:[],projs:[],events:[],roundWins:{},hitstop:0,winner:null,roundWinner:null,pid:0};
+ const G={itemsOn:!(opt&&opt.items===false),items:[],itemT:0,stage:stage|0,frame:0,round:1,phase:'intro',pt:0,timer:ROUND_SEC*60,fighters:[],projs:[],events:[],roundWins:{},hitstop:0,winner:null,roundWinner:null,pid:0};
  players.forEach(p=>{G.roundWins[p.id]=0;G.fighters.push(newFighter(p))});
  placeFighters(G);
  return G;
@@ -58,8 +58,66 @@ function placeFighters(G){
   const cx=(STAGE.main.x0+STAGE.main.x1)/2;if(n===1)F.x=cx;
   F.y=STAGE.main.y;F.vx=F.vy=0;F.face=F.x<cx?1:-1;F.gr=true;F.jumps=C.jumps-1;
   F.dmg=0;F.buff=0;F.pow=0;F.st='idle';F.mv=null;F.mf=0;F.stun=0;F.inv=0;F.dead=0;F.score=0;F.stock=STOCKS;F.out=false;F.lastBy=-1;F.airUp=0;F.tum=0;
+  F.gauge=0;F.hold=null;F.bag=null;F.ctr=0;F.atkH=0;F.icd=0; // 라운드마다 필살기 게이지/아이템 초기화
  });
- G.projs=[];
+ G.projs=[];G.items=[];G.itemT=itemDelay();
+}
+// ===== 아이템 =====
+// 무기류(리볼버)/투척류(폭탄): 손에 듦 → 다른 기술 못 씀, 공격 짧게=사용, 공격 꾹=버리기(던짐)
+// 사용류(카운터 어택/회복제): 아이템칸(1칸)에 들어감 → 아이템 키로 사용
+const ITEM_MAX=3,ITEM_KINDS=['bomb','revolver','counter','heal'],HAND_ITEMS={bomb:1,revolver:1},TOSS_HOLD=18;
+const itemDelay=()=>600+Math.floor(Math.random()*601); // 10~20초
+function spawnItem(G){
+ const surf=[...solids(),...STAGE.plats.filter(p=>!p.mx)];const s=surf[Math.random()*surf.length|0];
+ const k=ITEM_KINDS[Math.random()*ITEM_KINDS.length|0];
+ G.items.push({id:++G.pid,k,x:s.x0+20+Math.random()*Math.max(1,s.x1-s.x0-40),y:-30,vy:0,gr:false});
+ G.events.push({e:'item'});
+}
+function stepItems(G){
+ if(G.itemsOn&&G.phase==='fight'&&--G.itemT<=0){if(G.items.length<ITEM_MAX)spawnItem(G);G.itemT=itemDelay()}
+ for(const I of G.items){
+  if(!I.gr){const py=I.y;I.vy=Math.min(I.vy+0.3,6);I.y+=I.vy;
+   for(const m of [...solids(),...STAGE.plats])if(I.x>=m.x0&&I.x<=m.x1&&py<=m.y+0.01&&I.y>=m.y){I.y=m.y;I.vy=0;I.gr=m}}
+  else if(I.gr.mx!==undefined&&I.gr.ox!==undefined){/* 움직이는 발판 위 */}
+  if(I.gr&&!(I.x>=I.gr.x0&&I.x<=I.gr.x1))I.gr=false;
+  if(I.y>STAGE.blast.b)I.dead=1;
+  // 줍기: 몸에 닿으면 자동
+  if(!I.dead)for(const F of G.fighters){if(F.gone||F.st==='dead'||F.st==='hit')continue;const C=CHAR(F);
+   if(Math.abs(F.x-I.x)<C.hurt.w/2+10&&I.y>F.y-C.hurt.h-8&&I.y<F.y+8){
+    if(HAND_ITEMS[I.k]&&!F.hold){F.hold={k:I.k,ammo:I.k==='revolver'?6:1};F.atkH=0;F.icd=6}
+    else if(!HAND_ITEMS[I.k]&&!F.bag)F.bag=I.k;else continue;
+    I.dead=1;G.events.push({e:'pick',x:I.x,y:I.y-10,k:I.k});break}}
+ }
+ G.items=G.items.filter(I=>!I.dead);
+}
+const ATK_BITS=IN.AT|IN.A1|IN.A2|IN.A3|IN.A4;
+function itemControl(G,F,h,p,dir){ // 손에 아이템을 든 동안 공격 키 처리
+ if(F.icd>0)F.icd--;
+ const down=!!(h&ATK_BITS)||!!(p&ATK_BITS);
+ if(down){if(F.atkH>=0)F.atkH++;
+  if(F.atkH>=TOSS_HOLD){ // 꾹 누르면 버리기 (던진 아이템에 맞으면 5 데미지)
+   if(dir)F.face=dir;spawnProj(G,F,{k:'toss',dx:12,dy:-30,vx:6,vy:-3,gr:0.3,life:90,r:8,dmg:5,kb:3,kbg:3,ang:35});G.projs[G.projs.length-1].it=F.hold.k;
+   F.hold=null;F.atkH=-1;G.events.push({e:'txt',x:F.x,y:F.y-56,s:'휙!',c:'#d0d0d0'})}
+ }else{
+  if(F.atkH>0&&F.icd<=0&&F.hold){if(dir)F.face=dir;
+   if(F.hold.k==='bomb'){spawnProj(G,F,{k:'bomb',dx:12,dy:-34,vx:7,vy:-2.5,gr:0.32,life:150,r:7,dmg:16,kb:8,kbg:11,ang:50});F.hold=null;F.icd=12;G.events.push({e:'atk',id:F.id})}
+   else if(F.hold.k==='revolver'){spawnProj(G,F,{k:'bullet',dx:20,dy:-33,vx:13,vy:0,life:45,r:4,dmg:6,kb:2.5,kbg:4,ang:18});F.hold.ammo--;F.icd=14;G.events.push({e:'shot',x:F.x+F.face*22,y:F.y-33,d:F.face});if(F.hold.ammo<=0)F.hold=null}
+  }
+  F.atkH=0}
+}
+function useBag(G,F){ // 아이템칸 사용
+ const k=F.bag;F.bag=null;
+ if(k==='heal'){F.dmg=Math.max(0,F.dmg-40);G.events.push({e:'txt',x:F.x,y:F.y-60,s:'+40',c:'#60ff80'});G.events.push({e:'heal',x:F.x,y:F.y-30})}
+ else if(k==='counter'){F.ctr=30;G.events.push({e:'txt',x:F.x,y:F.y-60,s:'카운터 준비!',c:'#7ad8ff'})}
+}
+function explode(G,P){ // 폭탄 폭발: 주변 모두(던진 사람 제외)
+ P.life=0;const A=G.fighters.find(f=>f.id===P.own);
+ G.events.push({e:'boom',x:P.x,y:P.y});G.events.push({e:'shake',p:10});
+ for(const T of G.fighters){if(T===A||T.st==='dead'||T.gone)continue;const C=CHAR(T);
+  const dx=T.x-P.x,dy=(T.y-C.hurt.h/2)-P.y;if(dx*dx+dy*dy>52*52)continue;
+  if(T.ctr>0){T.ctr=0;G.events.push({e:'txt',x:T.x,y:T.y-60,s:'회피!',c:'#7ad8ff'});continue}
+  if(T.inv>0)continue;
+  applyHit(G,A||T,T,{dmg:16,kb:8,kbg:11,ang:55},dx>=0?1:-1,T.x,T.y-C.hurt.h/2,false)}
 }
 function spawnProj(G,F,o){
  G.projs.push({id:++G.pid,k:o.k,own:F.id,x:F.x+o.dx*F.face,y:F.y+o.dy,vx:o.vx*F.face,vy:o.vy,gr:o.gr||0,life:o.life,r:o.r,dmg:o.dmg,kb:o.kb,kbg:o.kbg,ang:o.ang,roll:o.roll||0,re:o.re||0,sp:F.st==='move'&&F.mv==='sp'?1:0,boom:o.boom||0,age:0,hitMap:{},spin:0});
@@ -115,7 +173,13 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
 }
 function checkHits(G,A,src,rect,hb,dirX,key){
  for(const T of G.fighters){
-  if(T===A||T.st==='dead'||T.gone||T.inv>0)continue;
+  if(T===A||T.st==='dead'||T.gone)continue;
+  if(T.ctr>0){if(hb.gnd&&!T.gr||hb.ao&&T.gr)continue;const hr0=hurtRect(T);if(!overlap(rect,hr0))continue; // 카운터 어택: 막고 자동 반격
+   T.ctr=0;T.inv=Math.max(T.inv,20);
+   if(src===A&&A.st!=='dead'){T.face=A.x>=T.x?1:-1;applyHit(G,T,A,{dmg:18,kb:9.5,kbg:13,ang:40},T.face,(A.x+T.x)/2,A.y-30,false);G.events.push({e:'txt',x:T.x,y:T.y-64,s:'카운터!',c:'#7ad8ff'});G.events.push({e:'shake',p:8})}
+   else{src.life=0;G.events.push({e:'txt',x:T.x,y:T.y-64,s:'튕겨냄!',c:'#7ad8ff'})}
+   continue}
+  if(T.inv>0)continue;
   if(hb.gnd&&!T.gr)continue; // 땅 위의 상대만 맞는 기술
   if(hb.ao&&T.gr)continue; // 공중 상대만 맞는 기술
   const hr=hurtRect(T);if(!overlap(rect,hr))continue;
@@ -194,6 +258,7 @@ function koCheck(G,F){
   const A=F.lastBy>=0&&G.frame-F.lastT<480?G.fighters.find(o=>o.id===F.lastBy&&o!==F):null;
   if(A)A.score+=1; // 처치 기록(승부에는 안 씀)
   F.stock=Math.max(0,F.stock-1);if(F.stock<=0)F.out=true; // 목숨 하나 잃음, 0이면 탈락
+  F.hold=null;F.ctr=0;
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
 }
@@ -209,6 +274,7 @@ function stepFighter(G,F,inp){
  if(F.st==='dead'){if(F.out)return;if(--F.dead<=0)respawn(F);return}
  F.hD=!!(h&IN.D)&&F.st==='air';
  if(F.inv>0)F.inv--;
+ if(F.ctr>0)F.ctr--;
  F.an++;
  const act=G.phase==='fight';
  const dir=((h&IN.R)?1:0)-((h&IN.L)?1:0);
@@ -264,7 +330,9 @@ function stepFighter(G,F,inp){
    F.dh=(h&IN.D)?(F.dh||0)+1:0;
    if(F.dh===5&&onPlatOnly(F)){F.drop=12;F.gr=false;F.y+=1}
    if((h&IN.D)&&!F.gr){F.ff=1;if(p&IN.D)F.vy=Math.max(F.vy,5)}
-   if((p&IN.SP)&&F.gauge>=100){if(dir)F.face=dir;startMove(G,F,'sp')}
+   if((p&IN.IT)&&F.bag)useBag(G,F);
+   if(F.hold)itemControl(G,F,h,p,dir); // 아이템을 들고 있으면 기술 대신 아이템
+   else if((p&IN.SP)&&F.gauge>=100){if(dir)F.face=dir;startMove(G,F,'sp')}
    else if(p&IN.AT){ // 간단 조작: 공격 버튼 + 방향
     const id=(h&IN.U)?4:(h&IN.D)?2:dir?3:1;
     if(dir)F.face=dir;startMove(G,F,id);
@@ -290,11 +358,17 @@ function stepProjs(G){
   }
   // 피자는 본 무대(바닥/옆벽)에 닿으면 터짐 - 땅을 통과하지 않음
   if(P.k==='pizza'||P.k==='coin'||P.k==='goldbar'){const m=solids().find(m=>P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b);if(m&&P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:P.k==='goldbar'?3:1});if(P.k==='goldbar'){G.events.push({e:'shake',p:8});G.events.push({e:'wave',x:P.x,y:m.y,r:50,c:'#ffd040'})}continue}}
+  if(P.k==='bomb'||P.k==='bullet'||P.k==='toss'){ // 아이템 투사체
+   const ground=[...solids(),...(P.k==='bullet'?[]:STAGE.plats)].some(m=>P.x>=m.x0&&P.x<=m.x1&&P.y+P.r>=m.y&&P.y-P.r<(m.b||m.y+6));
+   if(P.k==='bomb'){const hitF=G.fighters.some(T=>T.id!==P.own&&T.st!=='dead'&&!T.gone&&overlap({x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2},hurtRect(T)));
+    if(hitF||ground||P.life<=1){explode(G,P);continue}}
+   else if(ground){P.life=0;G.events.push({e:'land',x:P.x,y:P.y,p:1});continue}
+  }
   const A=G.fighters.find(f=>f.id===P.own);
   if(P.boom&&A){ // 부메랑: 잠깐 날아간 뒤 주인에게 되돌아옴, 주인 손에 닿으면 사라짐
    P.age++;if(P.age>14){const tx=A.x,ty=A.y-30;P.vx+=Math.sign(tx-P.x)*0.6;P.vx=Math.max(-7,Math.min(7,P.vx));P.vy=(ty-P.y)*0.1;
     if(Math.abs(tx-P.x)<14&&Math.abs(ty-P.y)<26){P.life=0;continue}}else P.vx*=0.96}
-  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash'||P.k==='scarab'||P.k==='coin')&&Object.keys(P.hitMap).length)P.life=0}
+  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bullet'||P.k==='toss')&&Object.keys(P.hitMap).length)P.life=0}
   if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
  }
  G.projs=G.projs.filter(P=>P.life>0);
@@ -319,6 +393,7 @@ function step(G,inputs){
  }
  for(const F of G.fighters)stepFighter(G,F,inputs[F.id]||none);
  stepProjs(G);
+ stepItems(G);
 }
 function endRound(G){
  G.phase='outro';G.pt=0;
@@ -340,11 +415,12 @@ function endRound(G){
 function snapshot(G){
  const r=v=>Math.round(v*10)/10;
  return {sg:G.stage,fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
-  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,stock:F.stock,out:F.out,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0})),
-  p:G.projs.map(P=>({id:P.id,k:P.k,own:P.own,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx)})),
+  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,stock:F.stock,out:F.out,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0,hold:F.hold?F.hold.k:null,ammo:F.hold?F.hold.ammo:0,bag:F.bag||null,ctr:F.ctr||0})),
+  it:G.items.map(I=>({id:I.id,k:I.k,x:Math.round(I.x),y:Math.round(I.y)})),
+  p:G.projs.map(P=>({id:P.id,k:P.k,own:P.own,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx),it:P.it})),
   ev:G.events};
 }
 function viewOf(G){ // 로컬/방장도 같은 모양으로 그림
- return {fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,f:G.fighters,p:G.projs};
+ return {fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,f:G.fighters,p:G.projs,it:G.items};
 }
 if(typeof module!=='undefined')module.exports={newGame,step,snapshot,IN,STAGES,solids,overSolid};

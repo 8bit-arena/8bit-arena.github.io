@@ -267,6 +267,18 @@ function drawFighter(ctx,F,opt){
  if(F.st==='emote'&&F.ch==='andrew'){const a=(F.an||0)*0.35,cx=W.fh.x,cy=W.fh.y-6;ctx.strokeStyle=OL;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*3,cy,14,4,0,0,7);ctx.stroke();ctx.strokeStyle='#d8a050';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*3,cy,14,4,0,0,7);ctx.stroke()}
  return W;
 }
+// ===== 아이템 그림 =====
+const holdK=F=>F.hold&&typeof F.hold==='object'?F.hold.k:F.hold;
+function drawItemIcon(ctx,k,x,y,t){ // x,y = 아랫면 가운데
+ x=Math.round(x);y=Math.round(y);
+ if(k==='bomb'){disc(ctx,x,y-6,7,OL);disc(ctx,x,y-6,6,'#2a2a38');rect(ctx,x-3,y-10,2,2,'#6a6a80');rect(ctx,x+1,y-15,3,3,OL);rect(ctx,x+2,y-14,1,2,'#c8a060');
+  if(((t||0)>>2)%2)rect(ctx,x+2,y-17,2,2,'#ffd23c');else rect(ctx,x+3,y-18,1,1,'#ff6a3c')}
+ else if(k==='revolver'){rect(ctx,x-9,y-11,18,6,OL);rect(ctx,x-8,y-10,16,4,'#a8b0c0');rect(ctx,x-8,y-10,16,1,'#e0e4f0');rect(ctx,x-3,y-11,5,6,'#7a8090');rect(ctx,x-9,y-6,6,7,OL);rect(ctx,x-8,y-5,4,5,'#8a5a30');rect(ctx,x-2,y-6,3,3,OL)}
+ else if(k==='counter'){ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(x-8,y-15);ctx.lineTo(x+8,y-15);ctx.lineTo(x+8,y-7);ctx.lineTo(x,y);ctx.lineTo(x-8,y-7);ctx.fill();
+  ctx.fillStyle='#3a8adf';ctx.beginPath();ctx.moveTo(x-7,y-14);ctx.lineTo(x+7,y-14);ctx.lineTo(x+7,y-7);ctx.lineTo(x,y-1);ctx.lineTo(x-7,y-7);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(x+2,y-13);ctx.lineTo(x-3,y-7);ctx.lineTo(x,y-7);ctx.lineTo(x-2,y-2);ctx.lineTo(x+3,y-9);ctx.lineTo(x,y-9);ctx.fill()}
+ else if(k==='heal'){rect(ctx,x-6,y-15,12,15,OL);rect(ctx,x-5,y-12,10,11,'#f4f0f0');rect(ctx,x-3,y-17,6,3,OL);rect(ctx,x-2,y-16,4,2,'#c03030');rect(ctx,x-1,y-10,2,7,'#e02838');rect(ctx,x-4,y-7,8,2,'#e02838')}
+}
 function drawProp(ctx,F,W,dir,flash){
  if(F.st!=='move')return;
  const M=CHARS[F.ch].moves[F.mv],f=F.mf;
@@ -473,6 +485,10 @@ function onEvent(ev,view){
   case 'land':burst(ev.x,ev.y,ev.p>1?10:5,['#e8d8c8','#c8b8a8'],1.5*ev.p,16,2,-0.02);break;
   case 'txt':FX.texts.push({x:ev.x,y:ev.y,s:ev.s,c:ev.c,life:45,vy:-0.5,sz:11});sfx('boing');break;
   case 'shake':FX.shake=Math.max(FX.shake,ev.p);break;
+  case 'boom':burst(ev.x,ev.y,26,['#ffffff','#ffd23c','#ff6a3c','#5a5a6a'],5,26,4,0.05);FX.parts.push({x:ev.x,y:ev.y,ring:1,r:44,c:'#ffb040',life:14,ml:14});FX.flash=Math.max(FX.flash,3);sfx('boom');break;
+  case 'pick':burst(ev.x,ev.y,8,['#fff6c0','#ffffff'],2,14,2,-0.03);sfx('pick');break;
+  case 'shot':burst(ev.x,ev.y,5,['#ffffff','#ffe066'],2.5,8,2,0);sfx('shot');break;
+  case 'heal':burst(ev.x,ev.y,14,['#60ff80','#c0ffd0','#ffffff'],2,24,2,-0.06);sfx('heal');break;
   case 'sp':{const f=F(ev.id);FX.spFlash={id:ev.id,t:40,ch:f?f.ch:'andrew'};FX.flash=4;sfx('sp');break}
   case 'fight':sfx('fight');break;
   case 'atk':sfx('attack');break;
@@ -553,8 +569,13 @@ function render(ctx0,view,meId){
   else if(P.k==='goldbar'){ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(P.x-15,P.y+7);ctx.lineTo(P.x+15,P.y+7);ctx.lineTo(P.x+10,P.y-6);ctx.lineTo(P.x-10,P.y-6);ctx.fill();
    ctx.fillStyle='#ffd040';ctx.beginPath();ctx.moveTo(P.x-13,P.y+6);ctx.lineTo(P.x+13,P.y+6);ctx.lineTo(P.x+9,P.y-5);ctx.lineTo(P.x-9,P.y-5);ctx.fill();rect(ctx,P.x-8,P.y-4,16,2,'#fff0a0');
    if(Math.random()<0.5)FX.parts.push({x:P.x+(Math.random()-0.5)*20,y:P.y-8,vx:0,vy:-0.6,life:12,ml:12,c:'#fff0a0',s:2})}
+  else if(P.k==='bomb'){ctx.save();ctx.translate(P.x,P.y);ctx.rotate(P.spin);drawItemIcon(ctx,'bomb',0,7,view.fr);ctx.restore();if(Math.random()<0.6)FX.parts.push({x:P.x,y:P.y-6,vx:0,vy:-0.3,life:8,ml:8,c:'#ffb040',s:2})}
+  else if(P.k==='toss'){ctx.save();ctx.translate(P.x,P.y);ctx.rotate(P.spin);drawItemIcon(ctx,P.it||'bomb',0,7,0);ctx.restore()}
+  else if(P.k==='bullet'){const d=P.vx>=0?1:-1;rect(ctx,P.x-(d>0?10:0),P.y-2,10,4,OL);rect(ctx,P.x-(d>0?9:-1),P.y-1,8,2,'#ffe066');rect(ctx,P.x-(d>0?2:-1),P.y-1,2,2,'#ffffff')}
   else if(P.k==='meatball'){drawMeatball(ctx,P.x,P.y,P.r,P.spin);if(Math.random()<0.5)FX.parts.push({x:P.x-Math.sign(P.vx)*P.r,y:P.y+P.r-2,vx:-Math.sign(P.vx)*1,vy:-0.5,life:14,ml:14,c:'#c83020',s:2})}
  }
+ // 맵에 떨어진 아이템
+ for(const I of view.it||[]){const b=Math.round(Math.sin((view.fr||0)*0.12+I.id)*2);ctx.globalAlpha=0.35;disc(ctx,I.x,I.y-8+b,12,'#fff6c0');ctx.globalAlpha=1;drawItemIcon(ctx,I.k,I.x,I.y+b,view.fr)}
  // 캐릭터
  const order=view.f.filter(F=>F.st!=='dead'&&!F.gone).sort((a,b)=>(a.id===meId)-(b.id===meId));
  for(const F of order){
@@ -563,6 +584,8 @@ function render(ctx0,view,meId){
   const flash=F.st==='hit'&&F.an<3;
   if((F.gauge||0)>=100)drawAura(ctx,F,view.fr||0);
   const W2=drawFighter(ctx,F,{flash});
+  {const hk=holdK(F);if(hk&&W2&&W2.fh){if(hk==='revolver'){ctx.save();ctx.translate(W2.fh.x,W2.fh.y);ctx.scale(F.face||1,1);drawItemIcon(ctx,'revolver',3,6,0);ctx.restore()}else drawItemIcon(ctx,hk,W2.fh.x,W2.fh.y+5,view.fr)}}
+  if((F.ctr||0)>0){const C2=CHARS[F.ch];ctx.save();ctx.globalAlpha=0.45+0.3*Math.sin((view.fr||0)*0.6);ctx.strokeStyle='#7ad8ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(F.x,F.y-C2.hurt.h/2,C2.hurt.w/2+10,C2.hurt.h/2+8,0,0,7);ctx.stroke();ctx.restore()}
   ctx.globalAlpha=1;
   // 잔상(공격 궤적)
   const tr=FX.trails[F.id]||(FX.trails[F.id]=[]);
@@ -579,7 +602,7 @@ function render(ctx0,view,meId){
   for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]])ctx.fillText(tag,Math.round(F.x)+ox,Math.round(top)+oy);
   ctx.fillStyle=SLOT_COL[F.slot];ctx.fillText(tag,Math.round(F.x),Math.round(top));
   rect(ctx,F.x-2,top+2,5,1,SLOT_COL[F.slot]);rect(ctx,F.x-1,top+3,3,1,SLOT_COL[F.slot]);
-  if(touchHud()){ // 모바일: 머리 위 작은 체력바
+  { // 머리 위 작은 체력바 (PC/모바일 모두)
    const k=Math.max(0,C.hp-F.dmg)/C.hp,bx=Math.round(F.x-14),by=Math.round(top-16);
    rect(ctx,bx,by,28,5,OL);rect(ctx,bx+1,by+1,Math.round(26*k),3,k>0.5?'#46d36a':k>0.25?'#f2c23c':'#f24c3c');
   }
@@ -647,7 +670,7 @@ function drawRamMuay(ctx,F,W){
  ctx.save();ctx.globalAlpha=0.55+0.25*pr;ctx.strokeStyle='#ff2a40';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(Math.round(F.x),Math.round(F.y)+1,rw,4,0,0,7);ctx.stroke();
  ctx.strokeStyle='#ffd0a0';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(Math.round(F.x),Math.round(F.y)+1,rw-4,2.5,0,0,7);ctx.stroke();ctx.restore();
  // 남은 강화 횟수 (붉은 다이아)
- const n=F.buff||0;if(n>0){const y=Math.round(F.y-CHARS[F.ch].hurt.h)-30+Math.round(Math.sin(t*0.15)*1.5);for(let i=0;i<n;i++){const x=Math.round(F.x)+(i-(n-1)/2)*9;
+ const n=F.buff||0;if(n>0){const y=Math.round(F.y-CHARS[F.ch].hurt.h)-42+Math.round(Math.sin(t*0.15)*1.5);for(let i=0;i<n;i++){const x=Math.round(F.x)+(i-(n-1)/2)*9;
   ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+4,y);ctx.lineTo(x,y+5);ctx.lineTo(x-4,y);ctx.fill();
   ctx.fillStyle='#ff2a40';ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+3,y);ctx.lineTo(x,y+4);ctx.lineTo(x-3,y);ctx.fill();rect(ctx,x-1,y-2,1,2,'#ffd0a0')}}
 }
@@ -716,6 +739,11 @@ function drawHUD(ctx,view,meId){
   const rw=view.rw[F.id]||0;
   ctx.fillStyle='rgba(20,10,30,0.78)';ctx.fillRect(x0,py0,14+WIN_ROUNDS*9,9);
   for(let r=0;r<WIN_ROUNDS;r++){const px=x0+4+r*9,py=py0+2;rect(ctx,px,py,6,5,OL);rect(ctx,px+1,py+1,4,3,r<rw?'#ffd23c':'#4a3a5a')}
+  // 아이템칸 (사용류) + 든 무기
+  {const bx=x0+pw-16,by=py0-6;ctx.fillStyle='rgba(20,10,30,0.85)';ctx.fillRect(bx,by,16,16);ctx.strokeStyle=F.bag?'#5ae0c8':'#4a3a5a';ctx.lineWidth=1;ctx.strokeRect(bx+0.5,by+0.5,15,15);
+   if(F.bag){ctx.save();ctx.translate(bx+8,by+15);ctx.scale(0.8,0.8);drawItemIcon(ctx,F.bag,0,0,0);ctx.restore()}
+   const hk=holdK(F);if(hk){ctx.save();ctx.translate(bx-12,by+15);ctx.scale(0.8,0.8);drawItemIcon(ctx,hk,0,0,0);ctx.restore();
+    if(hk==='revolver'){const am=typeof F.hold==='object'?F.hold.ammo:F.ammo;ctx.font='9px Galmuri9, monospace';ctx.textAlign='right';ctx.fillStyle='#ffe066';ctx.fillText('x'+am,bx-20,by+12)}}}
   if(F.gone||F.out){ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(x0,y0,pw,40);ctx.fillStyle=F.gone?'#fff':'#ff6060';ctx.textAlign='center';ctx.fillText(F.gone?'나감':'탈락',x0+pw/2,y0+24)}
  });
  // 타이머
