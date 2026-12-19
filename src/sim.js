@@ -92,7 +92,10 @@ function stepItems(G){
 }
 const ATK_BITS=IN.AT|IN.A1|IN.A2|IN.A3|IN.A4;
 // 조준 방향: aim(도, 마우스/모바일 조이스틱)이 있으면 그쪽, 없으면 바라보는 방향
-function aimVec(F,up){if(F.aim===null||F.aim===undefined||isNaN(F.aim))return {x:Math.cos(up)*F.face,y:-Math.sin(up)};const r=F.aim*Math.PI/180;return {x:Math.cos(r),y:Math.sin(r)}}
+function aimVec(F,up){if(F.aim===null||F.aim===undefined||isNaN(F.aim)){ // 방향키 8방향 (위/아래/좌/우, 두 키 대각선), 없으면 바라보는 방향
+  const b=F.aimB||0,dx=((b&IN.R)?1:0)-((b&IN.L)?1:0),dy=((b&IN.D)?1:0)-((b&IN.U)?1:0);
+  if(dy){const l=Math.hypot(dx,dy);return {x:dx/l,y:dy/l}}
+  return {x:Math.cos(up)*(dx||F.face),y:-Math.sin(up)}}const r=F.aim*Math.PI/180;return {x:Math.cos(r),y:Math.sin(r)}}
 function itemControl(G,F,h,p,dir){ // 손에 아이템을 든 동안 공격 키 처리
  F.icd=F.icd||0;F.atkH=F.atkH||0;if(F.icd>0)F.icd--;
  const down=!!(h&ATK_BITS)||!!(p&ATK_BITS);
@@ -292,7 +295,7 @@ function stepFighter(G,F,inp){
  if(F.gone)return;
  if(F.st==='dead'){if(F.out)return;if(--F.dead<=0)respawn(F);return}
  F.hD=!!(h&IN.D)&&F.st==='air';
- F.aim=inp.aim;
+ F.aim=inp.aim;F.aimB=h&(IN.L|IN.R|IN.U|IN.D);
  if(F.inv>0)F.inv--;
  if(F.ctr>0)F.ctr--;
  F.an++;

@@ -107,7 +107,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
   모두 <b>목숨 3개</b>로 시작해요. 화면 밖으로 날아가면 목숨이 하나 줄고, <b>목숨을 다 잃으면 탈락</b>이에요. 마지막까지 남은 사람이 라운드 승리, 90초가 다 되면 목숨이 가장 많이 남은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
   공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요. (필살기로 맞힌 건 게이지가 안 차고, 라운드마다 게이지는 0부터)<br><br>
   <b>아이템</b> (맵 고르는 곳에서 끄고 켤 수 있어요) 10~20초마다 하나씩 떨어지고, 맵에는 최대 3개까지 있어요. 몸에 닿으면 주워요.<br>
-  &nbsp;· 💣 <b>폭탄</b>, 🔫 <b>리볼버(6발)</b>: 손에 들고 있는 동안은 기술 대신 폭탄은 공격 키를 누르고 있으면 던질 준비(제자리에 멈춤, 오래 누를수록 멀리), 떼면 던져요. 리볼버는 공격 키로 쏘고, <b>꾹</b> 누르면 던져 버려요(맞으면 5 데미지). PC는 마우스 쪽으로, 모바일은 조이스틱 방향으로 조준해요<br>
+  &nbsp;· 💣 <b>폭탄</b>, 🔫 <b>리볼버(6발)</b>: 손에 들고 있는 동안은 기술 대신 폭탄은 공격 키를 누르고 있으면 던질 준비(제자리에 멈춤, 오래 누를수록 멀리), 떼면 던져요. 리볼버는 공격 키로 쏘고, <b>꾹</b> 누르면 던져 버려요(맞으면 5 데미지). 방향키(위/아래/좌/우, 두 개 같이 누르면 대각선)로 조준해요, 모바일은 조이스틱 방향<br>
   &nbsp;· 🛡 <b>에너지 쉴드</b>, ➕ <b>회복제</b>: 아이템칸(1칸)에 들어가고 <b>아이템 키(L/Q, 모바일 '템')</b>로 사용. 에너지 쉴드는 0.5초 동안 켜지고, 그동안 맞으면 피해를 무시하고 때린 상대가 1초 기절(맞으면 바로 풀림), 회복제는 체력 40 회복<br>
   &nbsp;· 아이템은 다음 라운드로 넘어가지 않아요<br><br>
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
@@ -160,7 +160,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.3.1</div>
+<div class="ver">v1.3.2</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -792,7 +792,10 @@ function stepItems(G){
 }
 const ATK_BITS=IN.AT|IN.A1|IN.A2|IN.A3|IN.A4;
 // 조준 방향: aim(도, 마우스/모바일 조이스틱)이 있으면 그쪽, 없으면 바라보는 방향
-function aimVec(F,up){if(F.aim===null||F.aim===undefined||isNaN(F.aim))return {x:Math.cos(up)*F.face,y:-Math.sin(up)};const r=F.aim*Math.PI/180;return {x:Math.cos(r),y:Math.sin(r)}}
+function aimVec(F,up){if(F.aim===null||F.aim===undefined||isNaN(F.aim)){ // 방향키 8방향 (위/아래/좌/우, 두 키 대각선), 없으면 바라보는 방향
+  const b=F.aimB||0,dx=((b&IN.R)?1:0)-((b&IN.L)?1:0),dy=((b&IN.D)?1:0)-((b&IN.U)?1:0);
+  if(dy){const l=Math.hypot(dx,dy);return {x:dx/l,y:dy/l}}
+  return {x:Math.cos(up)*(dx||F.face),y:-Math.sin(up)}}const r=F.aim*Math.PI/180;return {x:Math.cos(r),y:Math.sin(r)}}
 function itemControl(G,F,h,p,dir){ // 손에 아이템을 든 동안 공격 키 처리
  F.icd=F.icd||0;F.atkH=F.atkH||0;if(F.icd>0)F.icd--;
  const down=!!(h&ATK_BITS)||!!(p&ATK_BITS);
@@ -992,7 +995,7 @@ function stepFighter(G,F,inp){
  if(F.gone)return;
  if(F.st==='dead'){if(F.out)return;if(--F.dead<=0)respawn(F);return}
  F.hD=!!(h&IN.D)&&F.st==='air';
- F.aim=inp.aim;
+ F.aim=inp.aim;F.aimB=h&(IN.L|IN.R|IN.U|IN.D);
  if(F.inv>0)F.inv--;
  if(F.ctr>0)F.ctr--;
  F.an++;
@@ -2094,7 +2097,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.3.1';
+const VERSION='1.3.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -2109,6 +2112,7 @@ const mouseAim={x:0,y:0,seen:false};
 addEventListener('mousemove',e=>{if(e.target===cv){mouseAim.x=e.clientX;mouseAim.y=e.clientY;mouseAim.seen=true}});
 function myAim(){
  if(isTouch){const j=touch.joy;if(!j)return null;const dx=j.x-j.ox,dy=j.y-j.oy;if(Math.hypot(dx,dy)<20)return null;return Math.round(Math.atan2(dy,dx)*180/Math.PI)}
+ return null; // PC는 방향키로 조준 (sim에서 처리)
  if(!mouseAim.seen)return null;
  const F=mode==='client'?(view&&view.f.find(f=>f.id===meId)):(G&&G.fighters.find(f=>f.id===meId));if(!F)return null;
  const r=cv.getBoundingClientRect(),wx=(mouseAim.x-r.left)*W/r.width+(CAM.cx||0),wy=(mouseAim.y-r.top)*H/r.height+(CAM.cy||0);

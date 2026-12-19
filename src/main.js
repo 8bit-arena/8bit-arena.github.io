@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.3.1';
+const VERSION='1.3.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -14,6 +14,7 @@ const mouseAim={x:0,y:0,seen:false};
 addEventListener('mousemove',e=>{if(e.target===cv){mouseAim.x=e.clientX;mouseAim.y=e.clientY;mouseAim.seen=true}});
 function myAim(){
  if(isTouch){const j=touch.joy;if(!j)return null;const dx=j.x-j.ox,dy=j.y-j.oy;if(Math.hypot(dx,dy)<20)return null;return Math.round(Math.atan2(dy,dx)*180/Math.PI)}
+ return null; // PC는 방향키로 조준 (sim에서 처리)
  if(!mouseAim.seen)return null;
  const F=mode==='client'?(view&&view.f.find(f=>f.id===meId)):(G&&G.fighters.find(f=>f.id===meId));if(!F)return null;
  const r=cv.getBoundingClientRect(),wx=(mouseAim.x-r.left)*W/r.width+(CAM.cx||0),wy=(mouseAim.y-r.top)*H/r.height+(CAM.cy||0);
