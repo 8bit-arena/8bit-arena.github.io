@@ -541,6 +541,8 @@ const SP2_POSE={
  thrust:{lean:14,fa1:90,fa2:90,ba1:-60,ba2:-30,fl1:40,bl1:-40},
  bothUp:{lean:-12,head:-10,fa1:170,fa2:180,ba1:-170,ba2:-180,fl1:20,bl1:-20},
  slam:{lean:38,fa1:80,fa2:40,ba1:70,ba2:30,fl1:40,fl2:-20,bl1:-30,bl2:-30},
+ sit:{lean:-4,fa1:40,fa2:120,ba1:20,ba2:60,fl1:88,fl2:0,bl1:82,bl2:4},
+ sip:{lean:-10,head:-16,fa1:28,fa2:172,ba1:30,ba2:90,fl1:88,fl2:0,bl1:82,bl2:4},
  butt:B_BUTT
 };
 // 초필살 공용 도우미
@@ -619,31 +621,42 @@ const SUPERS={
    if(f===70){T.lock=null;T.x=F.x+F.face*12;T.y=F.y;applyHit(G,F,T,{dmg:26,kb:13,kbg:17,ang:74,sfin:1},F.face,T.x,F.y-10);
     G.events.push({e:'wave',x:F.x,y:F.y,r:130,c:'#ffd040'});for(const o of S2.foes(G,F))if(o!==T&&Math.abs(o.x-F.x)<130&&Math.abs(o.y-F.y)<40)S2.hit(G,F,o,{dmg:10,kb:9,kbg:9,ang:70});
     S2.fin(G,F.x,F.y-20,'gold','파워밤!!');F.s2h=null}}},
- // 죠지: 우산을 펼쳐 폭풍을 부름 → 모든 상대 머리 위로 번개가 세 번(경고 표시 뒤) 내리치고, 마지막엔 가장 가까운 상대에게 거대 낙뢰
- george:{name:'대영제국의 폭풍우',th:'storm',len:80,finF:66,inv:[0,40],prop:'umbrellaUp',
-  kf:kfs([[0,{}],[6,{lean:-6,fa1:170,fa2:180,ba1:-20,ba2:-40}],[80,{lean:-6,fa1:170,fa2:180,ba1:-20,ba2:-40}]]),hits:[],
-  fx:(F,f,G)=>{if(f===6){G.events.push({e:'storm',t:80});G.events.push({e:'txt',x:F.x,y:F.y-70,s:'신이여 여왕을...',c:'#a0b8ff'})}
-   for(const [wf,sf] of [[14,26],[30,42],[46,58]]){
-    if(f===wf){F.s2x=S2.foes(G,F).map(T=>[T.x,T.y]);for(const [x,y] of F.s2x)G.events.push({e:'warn',x,y,c:'#ffe066',t:12})}
-    if(f===sf&&F.s2x){for(const [x,y] of F.s2x){G.events.push({e:'bolt',x,y,w:16});for(const T of S2.foes(G,F))if(Math.abs(T.x-x)<24&&T.y>y-200&&T.y<y+60)if(S2.hit(G,F,T,{dmg:8,kb:6,kbg:6,ang:80}))F.s2any=1}}}
-   if(f===60){const fs=S2.foes(G,F).sort((a,b)=>Math.abs(a.x-F.x)-Math.abs(b.x-F.x));F.s2x=fs.length?[[fs[0].x,fs[0].y]]:null;if(F.s2x)G.events.push({e:'warn',x:F.s2x[0][0],y:F.s2x[0][1],c:'#ffffff',t:6})}
-   if(f===66&&F.s2x){const [x,y]=F.s2x[0];G.events.push({e:'bolt',x,y,w:44,big:1});let hit=0;for(const T of S2.foes(G,F))if(Math.abs(T.x-x)<40&&T.y>y-220&&T.y<y+60)if(S2.hit(G,F,T,{dmg:24,kb:13,kbg:16,ang:80,sfin:1}))hit=1;
-    if(hit)S2.fin(G,x,y-40,'storm','갓 세이브 더 킹!!');F.s2x=null}}},
- // 클레오파트라: 하늘에 거대한 '라의 눈'이 떠서 태양 광선을 내리쬠 → 광선이 앞으로 훑고 지나가며 잡은 상대를 태운 뒤 대폭발
- cleo:{name:'태양신 라의 심판',th:'sand',len:84,finF:72,inv:[0,40],
-  kf:kfs([[0,{}],[8,'bothUp'],[60,'bothUp'],[72,{lean:20,fa1:100,fa2:90,ba1:-100,ba2:-90}],[84,{}]]),hits:[],
-  fx:(F,f,G)=>{if(f===8){G.events.push({e:'eye',x:F.x+F.face*150,y:F.y-230,t:76});G.events.push({e:'txt',x:F.x,y:F.y-70,s:'라여, 심판을!',c:'#ffe0a0'})}
-   if(f>=22&&f<=64){const x=F.x+F.face*(40+(f-22)*5.5);G.events.push({e:'sunbeam',x,y:F.y,f});F.s2m=F.s2m||[];
-    for(const T of S2.foes(G,F))if(Math.abs(T.x-x)<26&&T.y<F.y+40){if(!F.s2m.includes(T.id)){if(T.ctr>0){T.ctr=0;shieldStun(G,T,F);continue}if(T.inv>0)continue;F.s2m.push(T.id)}
-     if(F.s2m.includes(T.id)&&(f-22)%6===0){applyHit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0},F.face,T.x,T.y-26);S2.freeze(T,40)}}}
-   if(f===72&&F.s2m){let hit=0;for(const id of F.s2m){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;T.frz=0;applyHit(G,F,T,{dmg:24,kb:13,kbg:16,ang:72,sfin:1},T.x>=F.x?1:-1,T.x,T.y-26);hit=1;S2.fin(G,T.x,T.y-26,'sand','심판!!')}F.s2m=null}}},
- // 칼리드: 전화 한 통 "파내라!" → 모든 상대 발밑에서 석유가 분출해 하늘로 솟구치고, 공중에서 황금 분수로 폭발
- khalid:{name:'석유 대분출',th:'money',len:66,finF:50,inv:[0,30],prop:'phone',
-  kf:kfs([[0,{}],[4,{lean:0,fa1:150,fa2:200,ba1:20,ba2:100}],[20,{lean:0,fa1:150,fa2:200,ba1:20,ba2:100}],[26,'bothUp'],[50,'bothUp'],[66,{}]]),hits:[],
-  fx:(F,f,G)=>{if(f===6)G.events.push({e:'txt',x:F.x,y:F.y-64,s:'여보세요? 파내라!',c:'#5ae070'});
-   if(f===22){F.s2x=S2.foes(G,F).map(T=>[T.x,T.gr?T.y:Math.max(T.y,STAGE.main.y)]);for(const [x,y] of F.s2x){G.events.push({e:'warn',x,y,c:'#202020',t:12});G.events.push({e:'shake',p:4})}}
-   if(f===34&&F.s2x){F.s2m=[];for(const [x,y] of F.s2x){G.events.push({e:'geyser',x,y});for(const T of S2.foes(G,F))if(Math.abs(T.x-x)<30&&T.y>y-170&&T.y<y+20&&!F.s2m.includes(T.id))if(S2.hit(G,F,T,{dmg:10,kb:10,kbg:4,ang:90}))F.s2m.push(T.id)}}
-   if(f===50&&F.s2m){for(const id of F.s2m){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;G.events.push({e:'goldburst',x:T.x,y:T.y-26});applyHit(G,F,T,{dmg:20,kb:12.5,kbg:16,ang:62,sfin:1},T.x>=F.x?1:-1,T.x,T.y-26);S2.fin(G,T.x,T.y-26,'money','잭팟!!')}F.s2m=null;F.s2x=null}}},
+ // 죠지: 우산 손잡이로 상대를 걸어 붙잡으면 → 둘이 티 테이블에 마주 앉음 → 죠지는 느긋하게 홍차 한 잔 → 다 마시면 테이블을 뒤집어 날려버림
+ george:{name:'애프터눈 티 타임',th:'tea',len:104,finF:74,inv:[0,80],prop:'teacup',
+  kf:kfs([[0,{}],[4,{lean:15,fa1:60,fa2:70,ba1:-30,ba2:-10}],[7,{lean:28,fa1:100,fa2:110,ba1:-40,ba2:-20,fl1:55,fl2:-20,bl1:-40,bl2:-40}],[14,{lean:28,fa1:100,fa2:110,ba1:-40,ba2:-20,fl1:55,fl2:-20,bl1:-40,bl2:-40}],
+   [20,'sit'],[30,'sit'],[36,'sip'],[56,'sip'],[60,'sit'],[66,'sit'],[70,{lean:32,fa1:60,fa2:80,ba1:50,ba2:70,fl1:70,fl2:-50,bl1:-10,bl2:-40}],[74,{lean:-14,head:-8,fa1:160,fa2:175,ba1:150,ba2:170,fl1:30,fl2:-10,bl1:-30,bl2:-20}],[90,{lean:-14,head:-8,fa1:160,fa2:175,ba1:150,ba2:170,fl1:30,fl2:-10,bl1:-30,bl2:-20}],[104,{}]]),
+  whiff:{at:15,lag:40},hits:[HB(5,14,10,-40,90,30,3,0,0,0,{g:1,lock:[60,0]})],
+  fx:(F,f,G)=>{if(f===4&&F.gr)F.vx=4*F.face;
+   if(f===16){const T=S2.lockT(G,F);if(!T)return;S2.freeze(T,64);T.pz='sit';T.face=-F.face;T.x=F.x+F.face*58;T.y=F.y;F.s2t=T.id;F.vx=0;
+    G.events.push({e:'tea',x:F.x+F.face*29,y:F.y,a:F.x,b:T.x,t:60});G.events.push({e:'txt',x:F.x,y:F.y-62,s:'차 한잔 하시겠소?',c:'#c87a3a'})}
+   if(F.s2t===undefined)return;const T=G.fighters.find(q=>q.id===F.s2t);if(!T||T.st==='dead'){F.s2t=undefined;return}
+   if(f<74){F.vx=0;F.vy=0;T.x=F.x+F.face*58;T.y=F.y}
+   if(f===38)G.events.push({e:'txt',x:F.x,y:F.y-60,s:'후루룩...',c:'#fff4e0'});
+   if(f===58)G.events.push({e:'txt',x:F.x,y:F.y-60,s:'음~ 훌륭하군.',c:'#fff4e0'});
+   if(f===72){G.events.push({e:'tableflip',x:F.x+F.face*29,y:F.y,face:F.face});T.pz=null;T.frz=0;
+    applyHit(G,F,T,{dmg:32,kb:15.5,kbg:17,ang:45,sfin:1},F.face,T.x,T.y-26);S2.fin(G,T.x,T.y-26,'tea','티 타임 끝!!');F.s2t=undefined}}},
+ // 클레오파트라: 붕대를 길게 던져 맞은 상대를 그 자리에 칭칭 묶음 → 하늘에 태양을 불러 → 묶인 상대에게 태양 레이저
+ cleo:{name:'태양신 라의 심판',th:'sand',len:96,finF:78,inv:[0,82],prop:'bandage2',
+  kf:kfs([[0,{}],[3,{lean:-8,fa1:40,fa2:80,ba1:-20,ba2:30}],[6,{lean:15,fa1:92,fa2:90,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-30,bl2:-30}],[18,{lean:15,fa1:92,fa2:90,ba1:-40,ba2:-20,fl1:45,fl2:-10,bl1:-30,bl2:-30}],[24,'bothUp'],[70,'bothUp'],[78,{lean:20,fa1:100,fa2:90,ba1:-100,ba2:-90}],[96,{}]]),
+  hits:[],
+  fx:(F,f,G)=>{
+   if(f>=6&&f<=14&&F.s2t===undefined){const reach=Math.min(140,(f-4)*15),x0=F.face>0?F.x:F.x-reach,x1=F.face>0?F.x+reach:F.x;
+    const fs=S2.foes(G,F).filter(T=>S2.inZone(T,x0,F.y-50,x1,F.y-14)).sort((a,b)=>Math.abs(a.x-F.x)-Math.abs(b.x-F.x));
+    if(fs.length&&S2.hit(G,F,fs[0],{dmg:4,kb:0,kbg:0,ang:0})){const T=fs[0];S2.freeze(T,80);T.pz='wrap';F.s2t=T.id;G.events.push({e:'txt',x:T.x,y:T.y-64,s:'꽁꽁!',c:'#f0e8d0'})}}
+   if(f===15&&F.s2t===undefined){S2.whiff(G,F,36);return}
+   if(F.s2t===undefined)return;const T=G.fighters.find(q=>q.id===F.s2t);if(!T||T.st==='dead'){F.s2t=undefined;return}
+   if(f===24){G.events.push({e:'sun',x:T.x,y:T.y-250,t:66});G.events.push({e:'txt',x:F.x,y:F.y-70,s:'태양이여, 심판을!',c:'#ffe0a0'})}
+   if(f>=40&&f<=74){G.events.push({e:'sunbeam',x:T.x,y:T.y,w:f<52?0.5:1});if((f-40)%6===0){applyHit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0},F.face,T.x,T.y-26);S2.freeze(T,40);T.pz='wrap'}}
+   if(f===76){T.frz=0;T.pz=null;G.events.push({e:'goldburst',x:T.x,y:T.y-26});applyHit(G,F,T,{dmg:22,kb:13,kbg:16,ang:80,sfin:1},T.x>=F.x?1:-1,T.x,T.y-26);S2.fin(G,T.x,T.y-26,'sand','심판!!');F.s2t=undefined}}},
+ // 칼리드: 오일 머니 레인의 끝판왕 → 앞쪽 넓은 구역에 지폐와 금화가 폭우처럼 쏟아지고, 금괴 3개가 연달아 떨어진 뒤, 마지막에 초대형 금괴가 쾅!
+ khalid:{name:'오일 머니 잭팟',th:'money',len:100,finF:76,inv:[0,40],cash:1,
+  kf:kfs([[0,{}],[6,{lean:-10,head:-15,fa1:165,fa2:200,ba1:150,ba2:200}],[12,{lean:-6,head:-15,fa1:140,fa2:150,ba1:170,ba2:210}],[18,{lean:-10,head:-15,fa1:165,fa2:200,ba1:150,ba2:200}],[24,{lean:-6,head:-15,fa1:140,fa2:150,ba1:170,ba2:210}],[30,{lean:-10,head:-15,fa1:165,fa2:200,ba1:150,ba2:200}],[36,{lean:-6,head:-15,fa1:140,fa2:150,ba1:170,ba2:210}],[42,{lean:-10,head:-15,fa1:165,fa2:200,ba1:150,ba2:200}],[62,'bothUp'],[70,{lean:16,fa1:100,fa2:95,ba1:-100,ba2:-95}],[100,{}]]),
+  hits:[],
+  fx:(F,f,G)=>{if(f===4){G.events.push({e:'txt',x:F.x,y:F.y-66,s:'전부 쏟아부어라!',c:'#ffd040'});G.events.push({e:'cashstorm',x:F.x+F.face*170,y:F.y,t:70})}
+   if(f>=8&&f<60&&f%2===0){const i=f/2|0,dx=24+((i*97)%290),bill=i%3!==0;
+    spawnProj(G,F,{k:bill?'bill':'coin',dx,dy:-190-(i%4)*18,vx:0,vy:bill?1.6:3,gr:bill?0.06:0.2,life:110,r:bill?8:6,dmg:2,kb:1.5,kbg:1,ang:90})}
+   for(const [ff,dx] of [[30,80],[40,250],[50,165]])if(f===ff)spawnProj(G,F,{k:'goldbar',dx,dy:-220,vx:0,vy:4,gr:0.35,life:70,r:15,dmg:8,kb:5,kbg:4,ang:80});
+   if(f===62){G.events.push({e:'txt',x:F.x,y:F.y-70,s:'잭팟이다!',c:'#ffd040'});spawnProj(G,F,{k:'mbar',dx:165,dy:-300,vx:0,vy:5,gr:0.42,life:120,r:34,dmg:26,kb:13,kbg:16,ang:66});G.events.push({e:'warn',x:F.x+F.face*165,y:F.y,c:'#ffd040',t:18})}}},
  // 솜차이: 밀어차기로 잡고 목 잡기 무릎 3연타 → 회전 팔꿈치 → 상대 허벅지를 밟고 뛰어올라 턱에 날아 무릎
  somchai:{name:'무에타이 킹',th:'muay',len:96,finF:64,inv:[0,72],tip:'fk',
   kf:kfs([[0,{}],[4,'wind'],[8,{lean:-10,fl1:95,fl2:-5,fa1:40,fa2:100}],[16,'knee'],[20,'wind'],[22,'knee'],[26,'wind'],[28,'knee'],[32,'wind'],[34,'knee'],[40,{flip:1,lean:10,fa1:-30,fa2:-60,ba1:20,ba2:60}],[44,'elbow'],[52,{lean:-8,fl1:60,fl2:-90,bl1:-20,bl2:-40,fa1:60,fa2:120,ba1:-40,ba2:-20}],[58,'knee'],[64,{lean:-20,fa1:160,fa2:190,ba1:-150,ba2:-180,fl1:140,fl2:-40,bl1:-40,bl2:-60}],[80,'knee'],[96,{}]]),
@@ -663,9 +676,9 @@ const SP2_INFO={
  sergei:'땅을 내리치면 얼음 기둥이 앞으로 줄지어 솟아오르고, 마지막엔 거대한 빙하가 솟구쳐 하늘로 날려버립니다.',
  kimura:'칼집에 손을 얹고 정신을 모은 뒤 화면을 가로지르는 일섬! 지나간 길에 있던 상대는 잠시 멈췄다가 벚꽃과 함께 한꺼번에 베여 날아가요.',
  rodrigo:'상대를 머리 위로 번쩍 들고 앞으로 질주합니다(가는 길의 다른 상대도 들이받아요). 그대로 뛰어올라 파워밤! 착지 충격파가 주변까지 휩쓸어요.',
- george:'우산을 펼쳐 폭풍을 부릅니다. 모든 상대 머리 위에 노란 경고가 뜬 뒤 번개가 세 번 내리치고, 마지막엔 가장 가까운 상대에게 거대한 낙뢰가 떨어져요.',
- cleo:'하늘에 거대한 라의 눈이 떠올라 태양 광선을 내리쬡니다. 광선이 앞으로 훑고 지나가며 닿은 상대를 붙잡아 태운 뒤, 한꺼번에 폭발시켜요.',
- khalid:'전화 한 통 "파내라!" 모든 상대 발밑에서 석유가 분출해 하늘로 솟구치고, 공중에서 황금 분수로 터집니다.',
+ george:'우산 손잡이로 상대를 걸면 둘이 티 테이블에 마주 앉습니다. 죠지는 느긋하게 홍차를 한 잔 마시고, 다 마시면 테이블을 확 뒤집어 상대를 크게 날려버려요. (가까이에서 걸어야 해요)',
+ cleo:'붕대를 앞으로 길게 던져 맞은 상대를 그 자리에 칭칭 묶습니다(끌어오지 않아요). 하늘에 태양을 불러 묶인 상대에게 태양 레이저를 퍼붓고, 마지막에 폭발시켜요.',
+ khalid:'오일 머니 레인의 끝판왕! 앞쪽 넓은 구역에 지폐와 금화가 폭우처럼 쏟아지고, 금괴 3개가 연달아 떨어진 뒤 마지막에 초대형 금괴가 쾅 떨어져요.',
  somchai:'밀어차기로 잡고 목을 잡은 채 무릎 3연타, 회전 팔꿈치! 그리고 상대 허벅지를 밟고 뛰어올라 턱에 날아 무릎을 꽂아요.'
 };
 for(const ch in SP2_INFO)if(MOVE_INFO[ch])MOVE_INFO[ch].sp2=SP2_INFO[ch]+' (필살기 게이지 2칸이 모두 차면 필살기 버튼으로 나가요)';

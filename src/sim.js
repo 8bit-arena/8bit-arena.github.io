@@ -285,7 +285,7 @@ function koCheck(G,F){
   const A=F.lastBy>=0&&G.frame-F.lastT<480?G.fighters.find(o=>o.id===F.lastBy&&o!==F):null;
   if(A)A.score+=1; // 처치 기록(승부에는 안 씀)
   F.stock=Math.max(0,F.stock-1);if(F.stock<=0)F.out=true; // 목숨 하나 잃음, 0이면 탈락
-  F.hold=null;F.ctr=0;F.gx=null;F.frz=0;
+  F.hold=null;F.ctr=0;F.gx=null;F.frz=0;F.pz=null;
   F.st='dead';F.dead=75;F.mv=null;F.vx=F.vy=0;F.lastBy=-1;F.lock=null;
  }
 }
@@ -313,7 +313,7 @@ function stepFighter(G,F,inp){
  }
  if(F.st==='throw'){if(!F.hold){F.st=F.gr?'idle':'air'}else{stepThrow(G,F,h,dir,act);koCheck(G,F);return}}
  if(F.st==='tend'){F.lag--;physics(G,F,GRAV,0);F.vx*=0.8;if(F.lag<=0)F.st=F.gr?'idle':'air';koCheck(G,F);return}
- if(F.st==='hit'&&F.frz>0){F.frz--;F.vx=0;F.vy=0;F.stun=Math.max(F.stun,2);F.an++;koCheck(G,F);return} // 초필살로 그 자리에 묶임
+ if(F.st==='hit'&&F.frz>0){F.frz--;if(!F.frz)F.pz=null;F.vx=0;F.vy=0;F.stun=Math.max(F.stun,2);F.an++;koCheck(G,F);return} // 초필살로 그 자리에 묶임
  if(F.st==='hit'){
   F.stun--;F.wl=0;
   physics(G,F,HITGRAV,0.95);
@@ -389,7 +389,18 @@ function stepProjs(G){
    for(const m of solids())if(P.x>=m.x0&&P.x<=m.x1&&P.y+P.r>=m.y&&P.y+P.r-P.vy<=m.y+1){P.y=m.y-P.r;P.vy=P.vy>2?-P.vy*0.35:0}
   }
   // 피자는 본 무대(바닥/옆벽)에 닿으면 터짐 - 땅을 통과하지 않음
-  if(P.k==='pizza'||P.k==='coin'||P.k==='goldbar'){const m=solids().find(m=>P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b);if(m&&P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:P.k==='goldbar'?3:1});if(P.k==='goldbar'){G.events.push({e:'shake',p:8});G.events.push({e:'wave',x:P.x,y:m.y,r:50,c:'#ffd040'})}continue}}
+  if(P.k==='pizza'||P.k==='coin'||P.k==='bill'||P.k==='goldbar'){const m=solids().find(m=>P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b);if(m&&P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:P.k==='goldbar'?3:1});if(P.k==='goldbar'){G.events.push({e:'shake',p:8});G.events.push({e:'wave',x:P.x,y:m.y,r:50,c:'#ffd040'})}continue}}
+  if(P.k==='bill')P.vx=Math.sin((P.age=(P.age||0)+1)*0.15)*1.2; // 지폐: 하늘하늘 흔들리며 떨어짐
+  if(P.k==='mbar'){ // 칼리드 초필살: 초대형 금괴
+   const touch=G.fighters.some(T=>T.id!==P.own&&T.st!=='dead'&&!T.gone&&overlap({x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2},hurtRect(T)));
+   const ground=P.vy>0&&solids().some(m=>P.x>=m.x0-P.r&&P.x<=m.x1+P.r&&P.y+P.r*0.6>=m.y&&P.y<m.b);
+   if(touch||ground||P.life<=1){P.life=0;const A=G.fighters.find(f=>f.id===P.own);G.events.push({e:'goldburst',x:P.x,y:P.y});G.events.push({e:'wave',x:P.x,y:P.y+P.r,r:110,c:'#ffd040'});
+    let hit=0;for(const T of G.fighters){if(T===A||T.st==='dead'||T.gone||T.inv>0)continue;const dx=T.x-P.x,dy=(T.y-25)-P.y;if(dx*dx+dy*dy>90*90)continue;
+     if(T.ctr>0){T.ctr=0;shieldStun(G,T,A);continue}
+     applyHit(G,A||T,T,{dmg:P.dmg,kb:P.kb,kbg:P.kbg,ang:P.ang,sp:1},dx>=0?1:-1,T.x,T.y-25,false);hit=1}
+    if(hit){G.events.push({e:'sfin',th:'money',x:P.x,y:P.y,s:'잭팟!!'});G.hitstop=Math.max(G.hitstop,20)}else G.events.push({e:'shake',p:12});
+    continue}
+  }
   if(P.k==='gpizza'){ // 베니토 초필살: 하늘에서 떨어지는 거대 피자
    const touch=G.fighters.some(T=>T.id!==P.own&&T.st!=='dead'&&!T.gone&&overlap({x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2},hurtRect(T)));
    const ground=P.vy>0&&solids().some(m=>P.x>=m.x0-P.r&&P.x<=m.x1+P.r&&P.y+P.r*0.5>=m.y&&P.y<m.b);
@@ -409,7 +420,7 @@ function stepProjs(G){
   if(P.boom&&A){ // 부메랑: 잠깐 날아간 뒤 주인에게 되돌아옴, 주인 손에 닿으면 사라짐
    P.age++;if(P.age>14){const tx=A.x,ty=A.y-30;P.vx+=Math.sign(tx-P.x)*0.6;P.vx=Math.max(-7,Math.min(7,P.vx));P.vy=(ty-P.y)*0.1;
     if(Math.abs(tx-P.x)<14&&Math.abs(ty-P.y)<26){P.life=0;continue}}else P.vx*=0.96}
-  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bullet'||P.k==='toss')&&Object.keys(P.hitMap).length)P.life=0}
+  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bill'||P.k==='bullet'||P.k==='toss')&&Object.keys(P.hitMap).length)P.life=0}
   if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
  }
  G.projs=G.projs.filter(P=>P.life>0);
@@ -456,7 +467,7 @@ function endRound(G){
 function snapshot(G){
  const r=v=>Math.round(v*10)/10;
  return {sg:G.stage,fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
-  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,stock:F.stock,out:F.out,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0,hold:F.hold?F.hold.k:null,ammo:F.hold?F.hold.ammo:0,bag:F.bag||null,ctr:F.ctr||0,thrT:F.st==='throw'?F.thrT:0})),
+  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,stock:F.stock,out:F.out,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0,hold:F.hold?F.hold.k:null,ammo:F.hold?F.hold.ammo:0,bag:F.bag||null,ctr:F.ctr||0,thrT:F.st==='throw'?F.thrT:0,pz:F.st==='hit'?(F.pz||null):null})),
   it:G.items.map(I=>({id:I.id,k:I.k,x:Math.round(I.x),y:Math.round(I.y)})),
   p:G.projs.map(P=>({id:P.id,k:P.k,own:P.own,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx),it:P.it})),
   ev:G.events};
