@@ -169,6 +169,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  // 체력이 줄수록 넉백이 가파르게 커짐 (체력이 적을 때 마무리가 잘 되게)
  const r100=Math.min(pct,130)/100;
  let kb=(hb.kb+hb.kbg*r100*(1+0.7*r100))/CT.wt;
+ if(hb.fin&&pct>=90)kb=Math.max(kb,(6+12*r100*(1+0.7*r100))/CT.wt); // 마무리 강화(죠지 실크해트): 남은 체력 10% 이하면 멀리 날림
  if(pct>=100)kb*=1.3;
  if(pw)kb*=1.15;
  let ang=hb.ang;
