@@ -84,6 +84,11 @@ function poseOf(F,t){
  if(F.st==='move'&&C.moves[F.mv])return movePose(C.moves[F.mv],F.mf);
  const a=F.an;
  if(F.st==='emote')return emotePose(F.ch,a);
+ if(F.st==='throw'){ // 아이템 던지기 준비: 팔을 뒤로 젖힘 (오래 누를수록 더 크게, 떨림)
+  const k=Math.min(1,(F.thrT||0)/60),sh=k>0.6?Math.sin(a*1.5)*2:0;
+  return P({lean:-8-14*k+sh,head:-4,fa1:-95-55*k,fa2:-120-50*k,ba1:55,ba2:95,fl1:32,fl2:-8,bl1:-30,bl2:-24});
+ }
+ if(F.st==='tend')return P({lean:18,fa1:105,fa2:100,ba1:-25,ba2:-15,fl1:20,fl2:-10,bl1:-35,bl2:-30}); // 던진 직후
  if(F.st==='lag'){ // 헛친 뒤 숨 고르는 자세
   const b=Math.sin(a*0.2)*3;
   return P({lean:30+b,head:18,fa1:8,fa2:12,ba1:-6,ba2:4,fl1:28,fl2:-22,bl1:-22,bl2:-32});
@@ -488,6 +493,7 @@ function onEvent(ev,view){
   case 'boom':burst(ev.x,ev.y,26,['#ffffff','#ffd23c','#ff6a3c','#5a5a6a'],5,26,4,0.05);FX.parts.push({x:ev.x,y:ev.y,ring:1,r:44,c:'#ffb040',life:14,ml:14});FX.flash=Math.max(FX.flash,3);sfx('boom');break;
   case 'pick':burst(ev.x,ev.y,8,['#fff6c0','#ffffff'],2,14,2,-0.03);sfx('pick');break;
   case 'shot':burst(ev.x,ev.y,5,['#ffffff','#ffe066'],2.5,8,2,0);sfx('shot');break;
+  case 'shield':FX.parts.push({x:ev.x,y:ev.y,ring:1,r:34,c:'#7ad8ff',life:16,ml:16});burst(ev.x,ev.y,16,['#7ad8ff','#ffffff','#3a8adf'],3.5,18,2,0);FX.flash=Math.max(FX.flash,2);sfx('shield');break;
   case 'heal':burst(ev.x,ev.y,14,['#60ff80','#c0ffd0','#ffffff'],2,24,2,-0.06);sfx('heal');break;
   case 'sp':{const f=F(ev.id);FX.spFlash={id:ev.id,t:40,ch:f?f.ch:'andrew'};FX.flash=4;sfx('sp');break}
   case 'fight':sfx('fight');break;
@@ -585,6 +591,7 @@ function render(ctx0,view,meId){
   if((F.gauge||0)>=100)drawAura(ctx,F,view.fr||0);
   const W2=drawFighter(ctx,F,{flash});
   {const hk=holdK(F);if(hk&&W2&&W2.fh){if(hk==='revolver'){ctx.save();ctx.translate(W2.fh.x,W2.fh.y);ctx.scale(F.face||1,1);drawItemIcon(ctx,'revolver',3,6,0);ctx.restore()}else drawItemIcon(ctx,hk,W2.fh.x,W2.fh.y+5,view.fr)}}
+  if(F.st==='throw'){const k=Math.min(1,(F.thrT||0)/60),C3=CHARS[F.ch],bx=Math.round(F.x-14),by=Math.round(F.y-C3.hurt.h-40);rect(ctx,bx,by,28,4,OL);rect(ctx,bx+1,by+1,Math.round(26*k),2,k>=1?'#ff6a3c':'#ffd23c')}
   if((F.ctr||0)>0){const C2=CHARS[F.ch];ctx.save();ctx.globalAlpha=0.45+0.3*Math.sin((view.fr||0)*0.6);ctx.strokeStyle='#7ad8ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(F.x,F.y-C2.hurt.h/2,C2.hurt.w/2+10,C2.hurt.h/2+8,0,0,7);ctx.stroke();ctx.restore()}
   ctx.globalAlpha=1;
   // 잔상(공격 궤적)
@@ -626,7 +633,7 @@ function render(ctx0,view,meId){
  for(const t of FX.texts){ctx.font=t.sz+'px Galmuri11, monospace';ctx.textAlign='center';ctx.fillStyle=OL;ctx.fillText(t.s,Math.round(t.x)+1,Math.round(t.y)+1);ctx.fillStyle=t.c;ctx.globalAlpha=Math.min(1,t.life/15);ctx.fillText(t.s,Math.round(t.x),Math.round(t.y));ctx.globalAlpha=1}
  ctx.restore();
  // 큰 맵: 화면이 내 캐릭터를 따라 움직임 (원래 크기 그대로)
- let cx=0,cy=0;
+ let cx=0,cy=0;CAM.cx=0;CAM.cy=0;
  if(SC!==1){
   const me=view.f.find(F=>F.id===meId&&!F.gone);let tx,ty;
   if(me&&me.st!=='dead'){tx=me.x;ty=me.y-50}
@@ -634,7 +641,7 @@ function render(ctx0,view,meId){
   else{const al=view.f.filter(F=>F.st!=='dead'&&!F.gone);tx=al.length?al.reduce((a,F)=>a+F.x,0)/al.length:WW/2;ty=al.length?al.reduce((a,F)=>a+F.y,0)/al.length-50:WH/2}
   tx=Math.max(0,Math.min(WW-W,tx-W/2));ty=Math.max(0,Math.min(WH-H,ty-H/2+40));
   if(CAM.st!==STAGE||Math.abs(CAM.x-tx)>W){CAM.x=tx;CAM.y=ty;CAM.st=STAGE}
-  CAM.x+=(tx-CAM.x)*0.14;CAM.y+=(ty-CAM.y)*0.14;cx=Math.round(CAM.x);cy=Math.round(CAM.y);
+  CAM.x+=(tx-CAM.x)*0.14;CAM.y+=(ty-CAM.y)*0.14;cx=Math.round(CAM.x);cy=Math.round(CAM.y);CAM.cx=cx;CAM.cy=cy;
   ctx0.drawImage(WC,cx,cy,W,H,0,0,W,H);
  }
  {const ctx=ctx0;

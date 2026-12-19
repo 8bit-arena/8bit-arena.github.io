@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.3';
+const VERSION='1.3.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -9,6 +9,16 @@ let G=null,view=null,meId=0,running=false;
 const edge={};
 function readInput(tag,m){const p=m&~(edge[tag]||0);edge[tag]=m;return {held:m,pressed:p}}
 const myMask=()=>maskFor('p1',mode==='local')|touchMask();
+// 조준(도): PC는 마우스 포인터 쪽, 모바일은 조이스틱 방향. 없으면 null(바라보는 방향)
+const mouseAim={x:0,y:0,seen:false};
+addEventListener('mousemove',e=>{if(e.target===cv){mouseAim.x=e.clientX;mouseAim.y=e.clientY;mouseAim.seen=true}});
+function myAim(){
+ if(isTouch){const j=touch.joy;if(!j)return null;const dx=j.x-j.ox,dy=j.y-j.oy;if(Math.hypot(dx,dy)<20)return null;return Math.round(Math.atan2(dy,dx)*180/Math.PI)}
+ if(!mouseAim.seen)return null;
+ const F=mode==='client'?(view&&view.f.find(f=>f.id===meId)):(G&&G.fighters.find(f=>f.id===meId));if(!F)return null;
+ const r=cv.getBoundingClientRect(),wx=(mouseAim.x-r.left)*W/r.width+(CAM.cx||0),wy=(mouseAim.y-r.top)*H/r.height+(CAM.cy||0);
+ return Math.round(Math.atan2(wy-(F.y-33),wx-F.x)*180/Math.PI);
+}
 // ---------- 컴퓨터(연습 상대) ----------
 const cpuMem={};
 function cpuInput(F){
@@ -63,6 +73,8 @@ $('mvInfo').onclick=e=>{if(e.target.id==='mvInfo')$('mvInfo').classList.remove('
 addEventListener('keydown',e=>{if(e.code==='Escape')$('mvInfo').classList.remove('on')});
 // ---------- 캐릭터 카드 (미리보기 애니메이션) ----------
 const previews=[];
+// 모든 버튼 클릭 효과음 (준비/시작 버튼은 따로 준비 소리)
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&!b.dataset.nosnd&&!b.classList.contains('kslot'))sfx('ui')},true);
 // 랜덤 픽: 게임 시작할 때 캐릭터가 정해짐
 const rndCh=()=>CHAR_IDS[Math.random()*CHAR_IDS.length|0];
 const realCh=ch=>CHARS[ch]?ch:rndCh();
@@ -167,10 +179,10 @@ function simTick(){
   if(mode==='local'||mode==='cpu'||mode==='host'){
    const inputs={};
    if(mode==='host'){
-    inputs[0]=readInput('me',myMask());
-    for(const id in NET.inp){const I=NET.inp[id];inputs[id]={held:I.held,pressed:I.pend|(I.held&~I.prevHeld)};I.prevHeld=I.held;I.pend=0}
+    inputs[0]=readInput('me',myMask());inputs[0].aim=myAim();
+    for(const id in NET.inp){const I=NET.inp[id];inputs[id]={held:I.held,pressed:I.pend|(I.held&~I.prevHeld),aim:I.aim};I.prevHeld=I.held;I.pend=0}
    }else{
-    inputs[0]=readInput('p1',myMask());
+    inputs[0]=readInput('p1',myMask());inputs[0].aim=myAim();
     inputs[1]=mode==='cpu'?cpuInput(G.fighters[1]):readInput('p2',maskFor('p2'));
    }
    tappedCodes.clear();
@@ -184,7 +196,8 @@ function simTick(){
   }else if(mode==='client'){
    const I=readInput('me',myMask());tappedCodes.clear();
    netTick++;
-   if(I.pressed||I.held!==NET.lastSent||netTick%15===0){NET.toHost({t:'in',m:I.held,p:I.pressed});NET.lastSent=I.held}
+   const am=myAim();
+   if(I.pressed||I.held!==NET.lastSent||am!==NET.lastAim||netTick%15===0){NET.toHost({t:'in',m:I.held,p:I.pressed,a:am});NET.lastSent=I.held;NET.lastAim=am}
    if(view)updateFX(view);
   }
  }
@@ -319,7 +332,7 @@ function hostData(conn,d){
  }else if(d.t==='again'&&conn.pid!==undefined){
   if(!running){NET.votes=NET.votes||{};NET.votes[conn.pid]=true;hostCheckVotes()}
  }else if(d.t==='in'&&conn.pid!==undefined){
-  const I=NET.inp[conn.pid];if(I){I.held=d.m|0;I.pend|=d.p|0}
+  const I=NET.inp[conn.pid];if(I){I.held=d.m|0;I.pend|=d.p|0;I.aim=typeof d.a==='number'?d.a:null}
  }
 }
 function hostDrop(conn){

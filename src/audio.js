@@ -51,7 +51,8 @@ function sfx(k,p){
   case 'boom':noise(0.6,0.6,900);tone('sine',120,30,0.6,0.5);break;
   case 'pick':tone('square',700,1400,0.08,0.05);tone('square',1050,1600,0.08,0.04,0.06);break;
   case 'shot':noise(0.12,0.4,4000);tone('square',300,60,0.1,0.12);break;
+  case 'shield':tone('sine',900,300,0.3,0.12);tone('square',1400,700,0.15,0.05);break;
   case 'heal':tone('triangle',520,780,0.15,0.1);tone('triangle',780,1170,0.2,0.08,0.12);break;
-  case 'ui':if(!playS(Math.random()<0.5?'ui1':'ui2'))tone('square',660,880,0.05,0.05);break; // 버튼 소리 2개 중 랜덤
+  case 'ui':if(now-(sfx.lu||0)<60)return;sfx.lu=now;if(!playS(Math.random()<0.5?'ui1':'ui2'))tone('square',660,880,0.05,0.05);break; // 버튼 소리 2개 중 랜덤
  }
 }

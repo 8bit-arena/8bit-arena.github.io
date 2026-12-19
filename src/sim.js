@@ -91,31 +91,52 @@ function stepItems(G){
  G.items=G.items.filter(I=>!I.dead);
 }
 const ATK_BITS=IN.AT|IN.A1|IN.A2|IN.A3|IN.A4;
+// 조준 방향: aim(도, 마우스/모바일 조이스틱)이 있으면 그쪽, 없으면 바라보는 방향
+function aimVec(F,up){if(F.aim===null||F.aim===undefined||isNaN(F.aim))return {x:Math.cos(up)*F.face,y:-Math.sin(up)};const r=F.aim*Math.PI/180;return {x:Math.cos(r),y:Math.sin(r)}}
 function itemControl(G,F,h,p,dir){ // 손에 아이템을 든 동안 공격 키 처리
- if(F.icd>0)F.icd--;
+ F.icd=F.icd||0;F.atkH=F.atkH||0;if(F.icd>0)F.icd--;
  const down=!!(h&ATK_BITS)||!!(p&ATK_BITS);
- if(down){if(F.atkH>=0)F.atkH++;
-  if(F.atkH>=TOSS_HOLD){ // 꾹 누르면 버리기 (던진 아이템에 맞으면 5 데미지)
-   if(dir)F.face=dir;spawnProj(G,F,{k:'toss',dx:12,dy:-30,vx:6,vy:-3,gr:0.3,life:90,r:8,dmg:5,kb:3,kbg:3,ang:35});G.projs[G.projs.length-1].it=F.hold.k;
-   F.hold=null;F.atkH=-1;G.events.push({e:'txt',x:F.x,y:F.y-56,s:'휙!',c:'#d0d0d0'})}
- }else{
-  if(F.atkH>0&&F.icd<=0&&F.hold){if(dir)F.face=dir;
-   if(F.hold.k==='bomb'){spawnProj(G,F,{k:'bomb',dx:12,dy:-34,vx:7,vy:-2.5,gr:0.32,life:150,r:7,dmg:16,kb:8,kbg:11,ang:50});F.hold=null;F.icd=12;G.events.push({e:'atk',id:F.id})}
-   else if(F.hold.k==='revolver'){spawnProj(G,F,{k:'bullet',dx:20,dy:-33,vx:13,vy:0,life:45,r:4,dmg:6,kb:2.5,kbg:4,ang:18});F.hold.ammo--;F.icd=14;G.events.push({e:'shot',x:F.x+F.face*22,y:F.y-33,d:F.face});if(F.hold.ammo<=0)F.hold=null}
-  }
+ if(F.hold.k==='bomb'){if((p&ATK_BITS)&&F.icd<=0)startThrow(G,F,dir);return} // 폭탄: 누르는 순간부터 던지기 준비
+ // 리볼버: 짧게 누르면 발사, 꾹 누르면 던져 버리기 준비
+ if(down){if(F.atkH>=0)F.atkH++;if(F.atkH>=TOSS_HOLD){F.atkH=-1;startThrow(G,F,dir)}}
+ else{
+  if(F.atkH>0&&F.icd<=0){const v=aimVec(F,0);if(Math.abs(v.x)>0.15)F.face=v.x>0?1:-1;
+   spawnProj(G,F,{k:'bullet',dx:20,dy:-33,vx:0,vy:0,life:45,r:4,dmg:6,kb:2.5,kbg:4,ang:18});const B=G.projs[G.projs.length-1];B.x=F.x+v.x*20;B.y=F.y-33+v.y*20;B.vx=v.x*13;B.vy=v.y*13;
+   F.hold.ammo--;F.icd=14;G.events.push({e:'shot',x:B.x,y:B.y,d:F.face});if(F.hold.ammo<=0)F.hold=null}
   F.atkH=0}
+}
+// 던지기: 준비하는 동안 제자리에 멈춤(공중이면 수직 낙하), 방향만 바꿀 수 있고 취소 불가. 오래 누를수록 빨리 날아감
+function startThrow(G,F,dir){if(dir)F.face=dir;F.st='throw';F.thrT=0;F.an=0;F.vx=0;F.mv=null}
+function stepThrow(G,F,h,dir,act){
+ if(dir&&act)F.face=dir;F.vx=0;F.thrT++;
+ physics(G,F,GRAV,0);F.vx=0;
+ const down=!!(h&ATK_BITS);
+ if((!down&&F.thrT>=6)||F.thrT>=90){ // 손을 떼면 던짐 (너무 오래 누르면 자동으로 던짐)
+  const k=Math.min(F.thrT,60)/60,spd=5+k*9,v=aimVec(F,0.35);if(Math.abs(v.x)>0.15)F.face=v.x>0?1:-1;
+  const it=F.hold?F.hold.k:'bomb',bomb=it==='bomb';
+  spawnProj(G,F,{k:bomb?'bomb':'toss',dx:12,dy:-34,vx:0,vy:0,gr:bomb?0.32:0.3,life:150,r:bomb?7:8,dmg:bomb?16:5,kb:bomb?8:3,kbg:bomb?11:3,ang:bomb?50:35});
+  const P=G.projs[G.projs.length-1];P.x=F.x+v.x*14;P.y=F.y-34+v.y*14;P.vx=v.x*spd;P.vy=v.y*spd;if(!bomb)P.it=it;
+  F.hold=null;F.atkH=0;F.icd=10;F.st='tend';F.lag=12;F.an=0;G.events.push({e:'atk',id:F.id});
+ }
 }
 function useBag(G,F){ // 아이템칸 사용
  const k=F.bag;F.bag=null;
  if(k==='heal'){F.dmg=Math.max(0,F.dmg-40);G.events.push({e:'txt',x:F.x,y:F.y-60,s:'+40',c:'#60ff80'});G.events.push({e:'heal',x:F.x,y:F.y-30})}
- else if(k==='counter'){F.ctr=30;G.events.push({e:'txt',x:F.x,y:F.y-60,s:'카운터 준비!',c:'#7ad8ff'})}
+ else if(k==='counter'){F.ctr=30;G.events.push({e:'txt',x:F.x,y:F.y-60,s:'에너지 쉴드!',c:'#7ad8ff'})}
+}
+function shieldStun(G,T,A){
+ G.events.push({e:'shield',x:T.x,y:T.y-30});G.events.push({e:'txt',x:T.x,y:T.y-64,s:'에너지 쉴드!',c:'#7ad8ff'});
+ if(!A||A.st==='dead'||A.gone)return;
+ A.st='hit';A.mv=null;A.mf=0;A.an=0;A.stun=60;A.vx=0;A.vy=Math.min(A.vy,0);A.tum=0;A.lock=null;A.shStun=1;A.thrT=0; // 1초 행동불능 (맞으면 바로 풀림)
+ for(const o of G.fighters)if(o.lock&&o.lock.by===A.id){o.lock=null;o.stun=12}
+ G.events.push({e:'txt',x:A.x,y:A.y-60,s:'기절!',c:'#ffe066'});
 }
 function explode(G,P){ // 폭탄 폭발: 주변 모두(던진 사람 제외)
  P.life=0;const A=G.fighters.find(f=>f.id===P.own);
  G.events.push({e:'boom',x:P.x,y:P.y});G.events.push({e:'shake',p:10});
  for(const T of G.fighters){if(T===A||T.st==='dead'||T.gone)continue;const C=CHAR(T);
   const dx=T.x-P.x,dy=(T.y-C.hurt.h/2)-P.y;if(dx*dx+dy*dy>52*52)continue;
-  if(T.ctr>0){T.ctr=0;G.events.push({e:'txt',x:T.x,y:T.y-60,s:'회피!',c:'#7ad8ff'});continue}
+  if(T.ctr>0){T.ctr=0;T.inv=Math.max(T.inv,20);shieldStun(G,T,A);continue}
   if(T.inv>0)continue;
   applyHit(G,A||T,T,{dmg:16,kb:8,kbg:11,ang:55},dx>=0?1:-1,T.x,T.y-C.hurt.h/2,false)}
 }
@@ -135,6 +156,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  if(T.st==='move'&&!hb.lock){const TM=CT.moves[T.mv];if(TM&&TM.armor&&T.mf>=TM.armor[0]&&T.mf<=TM.armor[1]){
   dmg*=0.5;G.events.push({e:'txt',x:T.x,y:T.y-56,s:'버팀!',c:'#bfe8ff'})}}
  T.dmg+=dmg;
+ T.shStun=0; // 쉴드 기절 중이면 한 대 맞는 순간 풀림 (기절 시간은 이번 타격 기준으로)
  // 필살기를 맞히면 (미트볼 같은 투사체 포함) 공중 점프 1번과 ↑기술을 다시 쓸 수 있음
  const fromSp=(melee!==false&&A.st==='move'&&A.mv==='sp')||!!hb.sp;
  if(fromSp){A.jumps=Math.max(A.jumps,1);A.airUp=0}
@@ -174,11 +196,8 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
 function checkHits(G,A,src,rect,hb,dirX,key){
  for(const T of G.fighters){
   if(T===A||T.st==='dead'||T.gone)continue;
-  if(T.ctr>0){if(hb.gnd&&!T.gr||hb.ao&&T.gr)continue;const hr0=hurtRect(T);if(!overlap(rect,hr0))continue; // 카운터 어택: 막고 자동 반격
-   T.ctr=0;T.inv=Math.max(T.inv,20);
-   if(src===A&&A.st!=='dead'){T.face=A.x>=T.x?1:-1;applyHit(G,T,A,{dmg:18,kb:9.5,kbg:13,ang:40},T.face,(A.x+T.x)/2,A.y-30,false);G.events.push({e:'txt',x:T.x,y:T.y-64,s:'카운터!',c:'#7ad8ff'});G.events.push({e:'shake',p:8})}
-   else{src.life=0;G.events.push({e:'txt',x:T.x,y:T.y-64,s:'튕겨냄!',c:'#7ad8ff'})}
-   continue}
+  if(T.ctr>0){if(hb.gnd&&!T.gr||hb.ao&&T.gr)continue;const hr0=hurtRect(T);if(!overlap(rect,hr0))continue; // 에너지 쉴드: 피해 무시 + 공격한 상대 1초 기절
+   T.ctr=0;T.inv=Math.max(T.inv,20);if(src!==A)src.life=0;shieldStun(G,T,A);continue}
   if(T.inv>0)continue;
   if(hb.gnd&&!T.gr)continue; // 땅 위의 상대만 맞는 기술
   if(hb.ao&&T.gr)continue; // 공중 상대만 맞는 기술
@@ -273,6 +292,7 @@ function stepFighter(G,F,inp){
  if(F.gone)return;
  if(F.st==='dead'){if(F.out)return;if(--F.dead<=0)respawn(F);return}
  F.hD=!!(h&IN.D)&&F.st==='air';
+ F.aim=inp.aim;
  if(F.inv>0)F.inv--;
  if(F.ctr>0)F.ctr--;
  F.an++;
@@ -283,6 +303,8 @@ function stepFighter(G,F,inp){
   if(!A||A.st!=='move'||A.mv!==F.lock.mv){F.lock=null;F.stun=18}
   else{F.x=A.x+A.face*F.lock.dx;F.y=A.y+F.lock.dy;F.vx=F.vy=0;F.gr=false;F.face=-A.face;koCheck(G,F);return}
  }
+ if(F.st==='throw'){if(!F.hold){F.st=F.gr?'idle':'air'}else{stepThrow(G,F,h,dir,act);koCheck(G,F);return}}
+ if(F.st==='tend'){F.lag--;physics(G,F,GRAV,0);F.vx*=0.8;if(F.lag<=0)F.st=F.gr?'idle':'air';koCheck(G,F);return}
  if(F.st==='hit'){
   F.stun--;F.wl=0;
   physics(G,F,HITGRAV,0.95);
@@ -341,7 +363,8 @@ function stepFighter(G,F,inp){
   }else F.vx*=0.7;
   if((p&IN.EM)&&F.gr&&F.st!=='move'){F.st='emote';F.an=0;F.emT=180;F.vx=0;G.events.push({e:'txt',x:F.x,y:F.y-58,s:C.cheer||'♪',c:C.col.main})}
   if(F.st==='emote'){physics(G,F,GRAV,0);koCheck(G,F);return}
-  if(F.st!=='move'){
+  if(F.st==='throw'){F.vx=0}
+  else if(F.st!=='move'){
    if(F.wl){F.vy=Math.min(F.vy,0.7);F.ff=0}
    physics(G,F,GRAV,0);
    F.st=F.gr?(Math.abs(F.vx)>0.4&&dir&&act?'run':'idle'):'air';
@@ -415,7 +438,7 @@ function endRound(G){
 function snapshot(G){
  const r=v=>Math.round(v*10)/10;
  return {sg:G.stage,fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
-  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,stock:F.stock,out:F.out,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0,hold:F.hold?F.hold.k:null,ammo:F.hold?F.hold.ammo:0,bag:F.bag||null,ctr:F.ctr||0})),
+  f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,stock:F.stock,out:F.out,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0,hold:F.hold?F.hold.k:null,ammo:F.hold?F.hold.ammo:0,bag:F.bag||null,ctr:F.ctr||0,thrT:F.st==='throw'?F.thrT:0})),
   it:G.items.map(I=>({id:I.id,k:I.k,x:Math.round(I.x),y:Math.round(I.y)})),
   p:G.projs.map(P=>({id:P.id,k:P.k,own:P.own,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx),it:P.it})),
   ev:G.events};

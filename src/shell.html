@@ -107,8 +107,8 @@ body.touch #quit{top:4px;right:auto;left:4px}
   모두 <b>목숨 3개</b>로 시작해요. 화면 밖으로 날아가면 목숨이 하나 줄고, <b>목숨을 다 잃으면 탈락</b>이에요. 마지막까지 남은 사람이 라운드 승리, 90초가 다 되면 목숨이 가장 많이 남은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
   공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요. (필살기로 맞힌 건 게이지가 안 차고, 라운드마다 게이지는 0부터)<br><br>
   <b>아이템</b> (맵 고르는 곳에서 끄고 켤 수 있어요) 10~20초마다 하나씩 떨어지고, 맵에는 최대 3개까지 있어요. 몸에 닿으면 주워요.<br>
-  &nbsp;· 💣 <b>폭탄</b>, 🔫 <b>리볼버(6발)</b>: 손에 들고 있는 동안은 기술 대신 공격 키로 던지기/쏘기. 공격 키를 <b>꾹</b> 누르면 그냥 던져 버려요(맞으면 5 데미지)<br>
-  &nbsp;· 🛡 <b>카운터 어택</b>, ➕ <b>회복제</b>: 아이템칸(1칸)에 들어가고 <b>아이템 키(L/Q, 모바일 '템')</b>로 사용. 카운터는 0.5초 동안 공격을 막고 자동으로 강하게 반격, 회복제는 체력 40 회복<br>
+  &nbsp;· 💣 <b>폭탄</b>, 🔫 <b>리볼버(6발)</b>: 손에 들고 있는 동안은 기술 대신 폭탄은 공격 키를 누르고 있으면 던질 준비(제자리에 멈춤, 오래 누를수록 멀리), 떼면 던져요. 리볼버는 공격 키로 쏘고, <b>꾹</b> 누르면 던져 버려요(맞으면 5 데미지). PC는 마우스 쪽으로, 모바일은 조이스틱 방향으로 조준해요<br>
+  &nbsp;· 🛡 <b>에너지 쉴드</b>, ➕ <b>회복제</b>: 아이템칸(1칸)에 들어가고 <b>아이템 키(L/Q, 모바일 '템')</b>로 사용. 에너지 쉴드는 0.5초 동안 켜지고, 그동안 맞으면 피해를 무시하고 때린 상대가 1초 기절(맞으면 바로 풀림), 회복제는 체력 40 회복<br>
   &nbsp;· 아이템은 다음 라운드로 넘어가지 않아요<br><br>
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
   &nbsp;· 그냥 공격 = 기술1 &nbsp;· ↓ + 공격 = 기술2 &nbsp;· ←/→ + 공격 = 기술3 &nbsp;· ↑ + 공격 = 기술4 (승룡권 등, 복귀용)<br><br>
@@ -126,7 +126,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="stageRow"></div>
  <h2>1P (AD 이동 · Space 점프 · J 공격 · K 필살)</h2><div class="cards" id="sel1"></div>
  <h2 id="selT2">2P (방향키 · 숫자패드0 점프 · 1 공격 · 2 필살)</h2><div class="cards" id="sel2"></div>
- <div class="row"><button class="gray" id="localBack">← 뒤로</button><button id="localGo" disabled>⚔ 대전 시작!</button></div>
+ <div class="row"><button class="gray" id="localBack">← 뒤로</button><button id="localGo" data-nosnd="1" disabled>⚔ 대전 시작!</button></div>
 </div>
 
 <div class="screen" id="keys">
@@ -145,7 +145,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="stageRow" data-online="1"></div>
  <div>내 캐릭터 고르기</div>
  <div class="cards" id="lobbyCards"></div>
- <div class="row"><button class="gray" id="lobbyBack">← 나가기</button><button id="lobbyStart">✔ 준비</button></div><div id="lobbyWait" style="color:#ffd23c;font-size:13px"></div>
+ <div class="row"><button class="gray" id="lobbyBack">← 나가기</button><button id="lobbyStart" data-nosnd="1">✔ 준비</button></div><div id="lobbyWait" style="color:#ffd23c;font-size:13px"></div>
 </div>
 
 <div class="screen" id="game"><canvas id="c" width="800" height="450"></canvas><button class="gray" id="quit">나가기 (Esc)</button>
