@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.7.5';
+const VERSION='1.8';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -21,35 +21,7 @@ function myAim(){
  return Math.round(Math.atan2(wy-(F.y-33),wx-F.x)*180/Math.PI);
 }
 // ---------- 컴퓨터(연습 상대) ----------
-const cpuMem={};
-function cpuInput(F){
- const me=cpuMem[F.id]||(cpuMem[F.id]={t:0,held:0,cool:30,prev:0});me.t++;
- let m=0,p=0;
- const foes=G.fighters.filter(o=>o!==F&&o.st!=='dead'&&!o.gone);
- const T=foes.sort((a,b)=>Math.abs(a.x-F.x)-Math.abs(b.x-F.x))[0];
-  if(F.bag&&F.st!=='hit'&&F.st!=='move'&&me.t%15===0){ // 컴퓨터도 아이템칸 사용
-  if(F.bag==='heal'&&F.dmg>45)p|=IN.IT;
-  if(F.bag==='counter'&&T&&Math.abs(T.x-F.x)<50&&T.st==='move'&&Math.random()<0.5)p|=IN.IT}
- const m0=STAGE.main;
- if(!overSolid(F.x)&&!(F.gr)){ // 복귀
-  m|=F.x<(m0.x0+m0.x1)/2?IN.R:IN.L;
-  if(F.vy>0&&me.t%12===0)p|=IN.J;
-  if(F.vy>1&&F.y>m0.y-10&&CHARS[F.ch].moves[4].up&&F.ch!=='harin')p|=IN.A4;
- }else if(T&&F.st!=='hit'){
-  const dx=T.x-F.x,dy=T.y-F.y;
-  if(Math.abs(dx)>34)m|=dx>0?IN.R:IN.L;
-  else if(me.t%20===0)m|=dx>0?IN.R:IN.L;
-  if(dy<-40&&F.gr&&me.t%30===0)p|=IN.J;
-  if(dy>20&&F.gr&&me.t%40===0)m|=IN.D;
-  if(--me.cool<=0&&Math.abs(dx)<46&&Math.abs(dy)<40){
-   if(F.gauge>=100)p|=IN.SP;else p|=[IN.A1,IN.A2,IN.A3,IN.A4][Math.random()*4|0];
-   me.cool=25+Math.random()*40;
-   if(Math.sign(dx)!==F.face)m|=dx>0?IN.R:IN.L;
-  }
- }
- if(F.gr&&(((m&IN.L)&&F.x<m0.x0+16)||((m&IN.R)&&F.x>m0.x1-16)))m&=~(IN.L|IN.R);
- return {held:m|p,pressed:p};
-}
+const cpuMem={}; // 컴퓨터 AI 기억 (src/ai.js aiInput)
 
 // ---------- 화면 크기 ----------
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px'}
@@ -184,7 +156,7 @@ function simTick(){
     for(const id in NET.inp){const I=NET.inp[id];inputs[id]={held:I.held,pressed:I.pend|(I.held&~I.prevHeld),aim:I.aim};I.prevHeld=I.held;I.pend=0}
    }else{
     inputs[0]=readInput('p1',myMask());inputs[0].aim=myAim();
-    inputs[1]=mode==='cpu'?cpuInput(G.fighters[1]):readInput('p2',maskFor('p2'));
+    inputs[1]=mode==='cpu'?aiInput(G,G.fighters[1],cpuMem):readInput('p2',maskFor('p2'));
    }
    tappedCodes.clear();
    G.events=[];
