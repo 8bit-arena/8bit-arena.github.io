@@ -171,7 +171,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const fromSp=(melee!==false&&A.st==='move'&&(A.mv==='sp'||A.mv==='sp2'))||!!hb.sp;
  if(fromSp){A.jumps=Math.max(A.jumps,1);A.airUp=0}
  // 필살기 마무리타(붙잡는 타격이 아니고 날려보내는 타격)가 맞으면 후딜 없이 바로 행동 가능
- if(fromSp&&!hb.lock&&hb.k!=='coin'&&A.st==='move'&&(A.mv==='sp'||(A.mv==='sp2'&&hb.sfin)))A.spDone=1; // 초필살은 마무리 일격(sfin)이 맞았을 때만
+ if(fromSp&&!hb.lock&&!hb.nofin&&hb.k!=='coin'&&A.st==='move'&&(A.mv==='sp'||(A.mv==='sp2'&&hb.sfin)))A.spDone=1; // 초필살은 마무리 일격(sfin)이 맞았을 때만
  const pct=T.dmg/CT.hp*100;
  // 체력이 줄수록 넉백이 가파르게 커짐 (체력이 적을 때 마무리가 잘 되게)
  const r100=Math.min(pct,130)/100;

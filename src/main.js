@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.6';
+const VERSION='1.6.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -188,7 +188,7 @@ function simTick(){
    }
    tappedCodes.clear();
    G.events=[];
-   step(G,inputs);
+   step(G,inputs);NET.tkc=(NET.tkc||0)+1; // 방장 시계(멈춤 프레임 포함 매 틱 +1): 참가자가 일정한 속도로 재생하는 기준
    const v=viewOf(G);
    for(const ev of G.events)onEvent(ev,v);
    updateFX(v);
@@ -276,7 +276,7 @@ const NET={peer:null,conns:{},host:null,players:[],nextId:1,inp:{},lastSent:-1,
  // v1.5.2 참가자 화면 멈춤 대책: 게임 중에는 '꼭 도착하는 통로'를 쓰지 않음(와이파이가 흔들리면 재전송 대기 때문에 연결 전체가 몇 초씩 멈출 수 있음).
  // 이벤트는 번호를 붙여 최근 6개 묶음을 매 상태에 같이 실어 보냄(하나 빠져도 다음 상태에 또 있음). 상태는 작게 줄여 패킷 1개에 들어가게 하고, 밀려 있으면 쌓지 않고 건너뜀.
  evSeq:0,evRing:[],sendN:0,
- resetStream(){this.evSeq=0;this.evRing=[];this.sendN=0;this.stEv=[]},
+ resetStream(){this.tkc=0;this.evSeq=0;this.evRing=[];this.sendN=0;this.stEv=[]},
  sendState(snap){const ev=this.stEv;this.stEv=[];let fs=null;
   if(ev.length){this.evRing.push([++this.evSeq,ev]);if(this.evRing.length>6)this.evRing.shift()}
   this.sendN++;
@@ -420,12 +420,16 @@ let lblCh=null;
 const SNAP_Z=['lag','inv','stun','tum','gone','mvAir','wl','buff','pow','ammo','ctr','thrT','out','score','pz','hold','bag','mv','gr'];
 function packSnap(snap,ring,full){
  const f=snap.f.map(F=>{const o={};for(const k in F){const v=F[k];if((k==='name'||k==='ch'||k==='slot')&&!full)continue;if(SNAP_Z.includes(k)&&!v)continue;o[k]=v}return o});
- return Object.assign({t:'s'},snap,{f,ev:undefined,E:ring});
+ return Object.assign({t:'s'},snap,{f,ev:undefined,E:ring,tk:NET.tkc||0});
 }
 function clientState(d){if(d.t!=='s'||!running)return;
  NET.lastRx=performance.now();
  if(d.E){const evs=[];for(const [n,ev] of d.E)if(n>(NET.evN||0)){NET.evN=n;evs.push(...ev)}if(evs.length){if(view)for(const ev of evs)onEvent(ev,view);else NET.evq=(NET.evq||[]).concat(evs)}}
  if(d.f){NET.fi=NET.fi||{};for(const F of d.f){if(F.ch!==undefined)NET.fi[F.id]={name:F.name,ch:F.ch,slot:F.slot};else{const i=NET.fi[F.id];if(!i)return;F.name=i.name;F.ch=i.ch;F.slot=i.slot}}}
+ if(d.tk!==undefined){ // v1.6.1: 도착 시간 기록 → 와이파이가 몰아서 보내도 일정한 속도로 재생
+  if(NET.lastTk!==undefined&&d.tk<=NET.lastTk)return;NET.lastTk=d.tk;
+  const now=performance.now()/(1000/60),late=now-d.tk;(NET.lh=NET.lh||[]).push([now,late]);while(NET.lh.length&&NET.lh[0][0]<now-150)NET.lh.shift();
+  (NET.sq=NET.sq||[]).push(d);if(NET.sq.length>40)NET.sq.shift();return}
  if(NET.lastFr!==undefined&&d.fr<=NET.lastFr)return;NET.lastFr=d.fr;(NET.sq=NET.sq||[]).push(d)}
 function applyView(d){
  view=d;if(d.sg!==undefined&&STAGES[d.sg]!==STAGE)setStage(d.sg);
@@ -434,6 +438,14 @@ function applyView(d){
  if(NET.evq){for(const ev of NET.evq)onEvent(ev,view);NET.evq=null}
 }
 function clientPull(){const q=NET.sq;if(!q||!q.length)return;
+ if(q[q.length-1].tk!==undefined&&NET.lh&&NET.lh.length){ // 지터 버퍼: 최근 2.5초 도착 지연 중 가장 빠른 것 기준 + 흔들림 여유만큼 늦게 재생
+  const ls=NET.lh.map(e=>e[1]).sort((a,b)=>a-b),base=ls[0],j=ls[Math.floor(ls.length*0.9)]-base;
+  const want=Math.max(1,Math.min(9,j+1));NET.mg=NET.mg===undefined?want:(want>NET.mg?want:NET.mg+(want-NET.mg)*0.02); // 늘릴 땐 바로, 줄일 땐 천천히
+  const play=performance.now()/(1000/60)-base-NET.mg;
+  let i=-1;for(let k=0;k<q.length;k++)if(q[k].tk<=play)i=k;
+  if(i<0){if(view)return;i=0}
+  for(let k=0;k<i;k++){const o=q[k];if(o.ev&&o.ev.length&&view)for(const ev of o.ev)onEvent(ev,view)}
+  q.splice(0,i);applyView(q.shift());return}
  while(q.length>3){const o=q.shift();if(o.ev&&o.ev.length){if(view)for(const ev of o.ev)onEvent(ev,view)}} // 너무 밀렸으면 건너뛰기
  applyView(q.shift());
 }
@@ -441,7 +453,7 @@ function clientData(d){
  if(d.t==='fastok'){if(NET.host)NET.host.fastPeer=true;return}
  if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(d.stage!==undefined){stageSel=d.stage;if(d.items!==undefined)itemsOn=!!d.items;drawStageRows()}if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
  else if(d.t==='err'){toast(d.m,5000);leaveOnline();show('menu')}
- else if(d.t==='start'){lblCh=null;NET.sq=[];NET.lastFr=undefined;NET.evq=null;NET.pq=[];NET.evN=0;NET.fi={};NET.lastRx=performance.now();/* 입력 번호(seq)는 판이 바뀌어도 계속 이어감: 방장이 이전 판 번호를 기억해서 작은 번호는 무시함 */fxReset();view=null;running=true;show('game');ac();goFull()}
+ else if(d.t==='start'){lblCh=null;NET.sq=[];NET.lastFr=undefined;NET.evq=null;NET.pq=[];NET.evN=0;NET.fi={};NET.lastTk=undefined;NET.lh=[];NET.mg=undefined;NET.lastRx=performance.now();/* 입력 번호(seq)는 판이 바뀌어도 계속 이어감: 방장이 이전 판 번호를 기억해서 작은 번호는 무시함 */fxReset();view=null;running=true;show('game');ac();goFull()}
  else if(d.t==='s')clientState(d);
  else if(d.t==='ev'){if(view)for(const ev of d.ev)onEvent(ev,view);else NET.evq=(NET.evq||[]).concat(d.ev)}
  else if(d.t==='over'){running=false;if(view)showResult(view)}
