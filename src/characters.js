@@ -458,9 +458,82 @@ khalid:{cheer:'마샬라~!',
         if(f===29){T.lock=null;applyHit(G,F,T,{dmg:26,kb:10,kbg:14,ang:45},F.face,T.x,T.y-40);G.hitstop=Math.max(G.hitstop,22);
           G.events.push({e:'shake',p:16});G.events.push({e:'wave',x:T.x,y:T.y-36,r:46,c:'#ffd040'});G.events.push({e:'txt',x:F.x,y:F.y-70,s:'촉디!!',c:'#ff5a3c'})}
       }}
+  }},
+ carlos:{cheer:'아리바~!',
+  name:'카를로스',from:'멕시코',desc:'과달라하라의 마리아치 기타리스트. 큰 솜브레로를 쓰고 기타와 트럼펫, 매운 할라피뇨로 싸운다. 무대 위 축제 분위기를 그대로 싸움터로 가져온다.',
+  jump:9.6,jumps:2,hurt:{w:22,h:46},
+  bars:{hp:7,atk:7,def:6,spd:8},
+  body:{thigh:9,shin:9,torso:15,uarm:8,farm:8,headR:6,limbW:4,legW:5,torsoW:12},
+  col:{skin:'#c88a5a',top:'#d83a3a',topAcc:'#2aa85a',armU:'#f4ecd8',armL:'#f4ecd8',legU:'#1a1a22',legL:'#1a1a22',hand:'#c88a5a',foot:'#5a3a1a',hair:'#1a1210',main:'#ff8a1e'},
+  moves:{
+   // 기타 후려치기: 등에 멘 기타를 휙 돌려 가로로 후려침
+   1:{name:'기타 후려치기',len:26,tip:'fh',prop:'guitar',
+      kf:[K(0),K(4,{lean:-10,fa1:-60,fa2:-20,ba1:-50,ba2:-10,fl1:20,bl1:-24}),K(7,{lean:18,fa1:95,fa2:95,ba1:85,ba2:90,fl1:36,fl2:-8,bl1:-30,bl2:-14}),K(12,{lean:18,fa1:95,fa2:95,ba1:85,ba2:90,fl1:36,fl2:-8,bl1:-30,bl2:-14}),K(26)],
+      hits:[HB(6,9,6,-50,60,30,7,4,5.5,38)],fx:(F,f)=>{if(f===4&&F.gr)F.vx=2*F.face}},
+   // 선인장 심기: 앞쪽 땅에 선인장을 꽂아 둠 (닿은 상대를 찌름, 한 번에 1개, 약 3초)
+   2:{name:'선인장 심기',len:34,
+      kf:[K(0),K(6,{lean:40,head:10,fa1:110,fa2:150,ba1:40,ba2:80,fl1:70,fl2:-70,bl1:-20,bl2:-80}),K(10,{lean:48,head:10,fa1:40,fa2:30,ba1:30,ba2:60,fl1:80,fl2:-80,bl1:-20,bl2:-90}),K(20,{lean:48,head:10,fa1:40,fa2:30,ba1:30,ba2:60,fl1:80,fl2:-80,bl1:-20,bl2:-90}),K(34)],
+      hits:[],fx:(F,f,G)=>{if(f===10){for(const P of G.projs)if(P.k==='cactus'&&P.own===F.id)P.life=0;
+        spawnProj(G,F,{k:'cactus',dx:44,dy:-14,vx:0,vy:0,gr:0.5,life:190,r:12,dmg:7,kb:6,kbg:8,ang:75,roll:1})}}},
+   // 할라피뇨 화염: 할라피뇨를 한 입 깨물고 앞으로 불을 내뿜음 (여러 번 맞고 마지막에 밀려남)
+   3:{name:'할라피뇨 화염',len:46,prop:'chili',
+      kf:[K(0),K(4,{lean:-6,head:-6,fa1:150,fa2:200,ba1:20,ba2:60}),K(10,{lean:-12,head:-14,fa1:150,fa2:200,ba1:20,ba2:60}),K(13,{lean:20,head:12,fa1:40,fa2:90,ba1:-20,ba2:30,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(36,{lean:20,head:12,fa1:40,fa2:90,ba1:-20,ba2:30,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(46)],
+      hits:[HB(13,33,10,-56,72,26,2.5,1.5,1,25,{re:6}),HB(34,37,10,-58,80,30,5,6.5,8.5,35)]},
+   // 트럼펫 부스트: 트럼펫을 아래로 힘껏 불어 그 반동으로 솟구침. 발밑 음파가 아래 상대를 때림 (복귀기, 착지 전 1번)
+   4:{name:'트럼펫 부스트',len:48,prop:'trumpet',up:1,
+      kf:[K(0),K(3,{lean:10,head:20,fa1:60,fa2:20,ba1:40,ba2:20,fl1:40,fl2:-40,bl1:-20,bl2:-40}),K(6,{lean:-4,head:30,fa1:30,fa2:-10,ba1:20,ba2:-10,fl1:30,fl2:-30,bl1:-10,bl2:-30}),K(26,{lean:-4,head:30,fa1:30,fa2:-10,ba1:20,ba2:-10,fl1:30,fl2:-30,bl1:-10,bl2:-30}),K(48,{fl1:30,fl2:-20})],
+      hits:[HB(6,22,-26,-4,52,36,3,3,2,-70,{re:6}),HB(8,24,-22,-60,44,26,3,5,6,88,{re:8})],
+      fx:(F,f,G)=>{if(f===6){F.vy=-10;F.vx=0.8*F.face;F.gr=false;G.events.push({e:'wave',x:F.x,y:F.y+6,r:46,c:'#ffd040'})}if(f>6&&f<22&&f%5===0)F.vy=Math.min(F.vy,-6)}},
+   // 엘 마리아치 세레나데: 기타를 힘껏 긁으면 커다란 음표가 세 번 앞으로 날아감 (뚫고 나감, 마지막 음표가 세게 날림)
+   sp:{name:'엘 마리아치 세레나데',len:70,prop:'guitarPlay',inv:[0,16],
+      kf:[K(0),K(6,{lean:-6,head:-10,fa1:60,fa2:120,ba1:40,ba2:150}),K(12,{lean:6,head:5,fa1:90,fa2:60,ba1:40,ba2:150}),K(16,{lean:-6,head:-10,fa1:60,fa2:120,ba1:40,ba2:150}),K(20,{lean:6,head:5,fa1:90,fa2:60,ba1:40,ba2:150}),K(26,{lean:-6,head:-10,fa1:60,fa2:120,ba1:40,ba2:150}),K(32,{lean:10,head:8,fa1:100,fa2:40,ba1:40,ba2:150}),K(52,{lean:10,head:8,fa1:100,fa2:40,ba1:40,ba2:150}),K(70)],
+      hits:[],fx:(F,f,G)=>{
+        if(f===6)G.events.push({e:'txt',x:F.x,y:F.y-64,s:'♪ 아이 아이 아이~',c:'#ff8a1e'});
+        if(f===12||f===20){spawnProj(G,F,{k:'note',dx:20,dy:-36,vx:6.5,vy:0,gr:0,life:80,r:11,dmg:5,kb:3.5,kbg:2,ang:30});G.projs[G.projs.length-1].nofin=1}
+        if(f===32){spawnProj(G,F,{k:'note',dx:20,dy:-36,vx:7,vy:0,gr:0,life:80,r:16,dmg:13,kb:9,kbg:12,ang:38});G.projs[G.projs.length-1].big=1;G.events.push({e:'shake',p:6})}
+      }}
+  }},
+ zorp:{cheer:'뷔리리~?',
+  name:'조프',from:'안드로메다',desc:'지구 관광을 왔다가 길을 잃은 외계인. 고무처럼 늘어나는 팔, 중력 조작, 순간이동까지 지구 상식이 통하지 않는다. 몸은 가볍고 약하지만 엄청 빠르다.',
+  jump:10.4,jumps:2,hurt:{w:18,h:42},
+  bars:{hp:4,atk:9,def:5,spd:10},
+  body:{thigh:8,shin:8,torso:13,uarm:9,farm:9,headR:8,limbW:3,legW:4,torsoW:10},
+  col:{skin:'#7ad85a',top:'#b8c4d8',topAcc:'#7ae0ff',armU:'#b8c4d8',armL:'#7ad85a',legU:'#b8c4d8',legL:'#b8c4d8',hand:'#7ad85a',foot:'#5a6478',hair:'#111111',main:'#7ae0ff'},
+  moves:{
+   // 고무팔 찌르기: 팔이 고무처럼 쭉 늘어나 멀리 있는 상대를 찌름 (사거리 아주 김, 끝에 닿아야 셈)
+   1:{name:'고무팔 찌르기',len:28,tip:'fh',prop:'stretch',
+      kf:[K(0),K(3,{lean:-6,fa1:40,fa2:80,ba1:-20,ba2:30}),K(6,{lean:12,fa1:92,fa2:90,ba1:-40,ba2:-20,fl1:40,fl2:-10,bl1:-30,bl2:-30}),K(13,{lean:12,fa1:92,fa2:90,ba1:-40,ba2:-20,fl1:40,fl2:-10,bl1:-30,bl2:-30}),K(28)],
+      hits:[HB(6,11,40,-44,48,14,7,4,5,30)]},
+   // 중력장: 주변에 중력장을 펼쳐 가까운 상대를 끌어당긴 뒤, 한가운데서 위로 튕겨냄
+   2:{name:'중력장',len:46,
+      kf:[K(0),K(6,{lean:0,head:-10,fa1:120,fa2:150,ba1:120,ba2:150,fl1:30,fl2:-20,bl1:-30,bl2:-20}),K(28,{lean:0,head:-10,fa1:120,fa2:150,ba1:120,ba2:150,fl1:30,fl2:-20,bl1:-30,bl2:-20}),K(32,{lean:-10,head:-16,fa1:170,fa2:180,ba1:165,ba2:180,fl1:20,bl1:-20}),K(46)],
+      hits:[HB(30,34,-48,-64,96,70,9,7,9,86)],
+      fx:(F,f,G)=>{if(f===8)G.events.push({e:'gfield',x:F.x,y:F.y-24,t:24});
+        if(f>=8&&f<30)for(const T of S2.foes(G,F)){if(T.inv>0)continue;const dx=F.x-T.x,dy=(F.y-24)-(T.y-24);if(dx*dx+dy*dy<120*120&&Math.abs(dx)>8)T.x+=Math.sign(dx)*Math.min(2.6,Math.abs(dx)*0.12)}}},
+   // 순간이동: 그 자리에서 사라졌다가 앞쪽에 나타나며 전기 충격을 터뜨림 (공중에서도 됨)
+   3:{name:'순간이동',len:36,
+      kf:[K(0),K(4,{lean:-8,head:-10,fa1:150,fa2:200,ba1:150,ba2:200,fl1:20,bl1:-20}),K(9,{lean:-8,head:-10,fa1:150,fa2:200,ba1:150,ba2:200,fl1:20,bl1:-20}),K(12,{lean:20,fa1:100,fa2:90,ba1:-100,ba2:-90,fl1:40,fl2:-20,bl1:-30,bl2:-30}),K(18,{lean:20,fa1:100,fa2:90,ba1:-100,ba2:-90,fl1:40,fl2:-20,bl1:-30,bl2:-30}),K(36)],
+      hits:[HB(11,15,-34,-56,68,60,8,6,8,55)],
+      fx:(F,f,G)=>{if(f===9){G.events.push({e:'blink',x:F.x,y:F.y-24});F.x+=F.face*120;F.vx=0;F.vy=Math.min(F.vy,0);G.events.push({e:'blink',x:F.x,y:F.y-24,b:1})}}},
+   // 반중력 쇼크: 반중력으로 몸을 띄워 솟구치며 몸 주위에 전기를 두름 (여러 번 맞음, 복귀기, 착지 전 1번)
+   4:{name:'반중력 쇼크',len:50,prop:'zap',up:1,
+      kf:[K(0),K(4,{lean:0,head:-10,fa1:150,fa2:200,ba1:150,ba2:200,fl1:20,fl2:-30,bl1:-20,bl2:-30}),K(26,{lean:0,head:-10,fa1:150,fa2:200,ba1:150,ba2:200,fl1:20,fl2:-30,bl1:-20,bl2:-30}),K(50)],
+      hits:[HB(5,22,-28,-70,56,74,2,2,2,85,{re:5}),HB(23,26,-32,-74,64,80,6,6,8.5,82)],
+      fx:(F,f)=>{if(f===4){F.vy=-9.8;F.vx=0.8*F.face;F.gr=false}if(f>4&&f<24)F.vy=Math.min(F.vy,-3.4)}},
+   // 애브덕션: 앞쪽 하늘에 UFO를 불러 견인 광선을 쏨. 광선 속 상대는 위로 빨려 올라갔다가 멀리 내던져짐 (정해진 위치)
+   sp:{name:'애브덕션',len:88,inv:[0,22],
+      kf:[K(0),K(6,{lean:-8,head:-14,fa1:160,fa2:190,ba1:40,ba2:120}),K(64,{lean:-8,head:-14,fa1:160,fa2:190,ba1:40,ba2:120}),K(70,{lean:15,fa1:100,fa2:90,ba1:-60,ba2:-40}),K(88)],
+      hits:[],fx:(F,f,G)=>{
+        if(f===4){F.s2x=[F.x+F.face*100,F.y];G.events.push({e:'ufo',x:F.s2x[0],y:F.y-150,gy:F.y,t:70});G.events.push({e:'txt',x:F.x,y:F.y-64,s:'지구인 샘플 채집!',c:'#7ae0ff'})}
+        if(!F.s2x)return;const [ux,gy]=F.s2x;
+        if(f>=18&&f<62){F.s2m=F.s2m||[];
+         for(const T of S2.foes(G,F))if(!F.s2m.includes(T.id)&&S2.inZone(T,ux-30,gy-150,ux+30,gy+10)){if(T.ctr>0){T.ctr=0;T.inv=Math.max(T.inv,20);shieldStun(G,T,F);continue}if(T.inv>0)continue;F.s2m.push(T.id)}
+         for(const id of F.s2m){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;S2.freeze(T,12);T.x+=(ux-T.x)*0.2;T.y+=((gy-112)-T.y)*0.06;if((f-18)%10===0)applyHit(G,F,T,{dmg:2,kb:0,kbg:0,ang:0,nofin:1},F.face,T.x,T.y-26);S2.freeze(T,12)}}
+        if(f===62&&F.s2m){for(const id of F.s2m){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;T.frz=0;applyHit(G,F,T,{dmg:13,kb:10,kbg:12,ang:55,nofin:1},F.face,T.x,T.y-26);G.events.push({e:'wave',x:T.x,y:T.y-20,r:50,c:'#7ae0ff'})}F.s2m=null}
+        if(f===64)F.s2x=null}}
   }}
 };
-const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo','george','cleo','khalid','somchai'];
+const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo','george','cleo','khalid','somchai','carlos','zorp'];
 // 스탯은 포인트(1~10칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
 const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
@@ -524,6 +597,17 @@ MOVE_INFO.somchai={1:'팔을 접어 팔꿈치 끝으로 짧고 날카롭게 벱�
  3:'뒷발로 땅을 박차고 앞쪽 비스듬히 위로 날아오르며 옆차기를 길게 뻗은 채 날아갑니다. 멀리 있는 상대에게 단숨에 닿고, 공중에서도 쓸 수 있어요.',
  4:'무릎을 세우고 앞쪽 대각선 위로 날아오르며 올려친 뒤, 가장 높은 곳에서 팔꿈치로 내려찍습니다. 공중의 상대는 아래로 꽂혀요. 착지 전에 한 번 쓸 수 있어요.',
  sp:'밀어차기가 맞으면 상대는 그 자리에서 기절합니다. 솜차이가 다리를 크게 접었다가 상대 머리에 강력한 하이킥 한 방을 날려 크게 날려버려요. 밀어차기가 빗나가면 큰 빈틈이 생겨요.'};
+
+MOVE_INFO.carlos={1:'등에 멘 기타를 휙 돌려 가로로 후려칩니다. 사거리가 적당하고 쓰기 편한 기본기예요.',
+ 2:'앞쪽 땅에 선인장을 꽂아 둡니다. 약 3초 동안 남아서 닿은 상대를 찔러 띄워요. 선인장은 한 번에 하나만 둘 수 있어요.',
+ 3:'할라피뇨를 한 입 깨물고 앞으로 불을 내뿜습니다. 불 속의 상대는 여러 번 맞고, 마지막에 뜨거워서 밀려나요.',
+ 4:'트럼펫을 아래로 힘껏 불어 그 반동으로 솟구칩니다. 발밑 음파는 아래 상대를 때리고, 몸 위쪽도 맞힐 수 있는 복귀기예요. 착지 전에 한 번 쓸 수 있어요.',
+ sp:'기타를 힘껏 긁어 커다란 음표를 세 번 앞으로 날립니다. 음표는 상대를 뚫고 지나가고, 마지막 큰 음표가 세게 날려버려요.'};
+MOVE_INFO.zorp={1:'팔이 고무처럼 쭉 늘어나 멀리 있는 상대를 찌릅니다. 사거리가 아주 길지만 팔 끝에 닿아야 맞아요.',
+ 2:'주변에 중력장을 펼쳐 가까운 상대를 끌어당긴 뒤, 한가운데서 위로 튕겨냅니다.',
+ 3:'그 자리에서 사라졌다가 앞쪽에 나타나며 전기 충격을 터뜨립니다. 공중에서도 쓸 수 있어서 이동과 공격을 한 번에 할 수 있어요.',
+ 4:'반중력으로 몸을 띄워 솟구치며 몸 주위에 전기를 두릅니다. 닿은 상대는 여러 번 맞는 복귀기예요. 착지 전에 한 번 쓸 수 있어요.',
+ sp:'앞쪽 하늘에 UFO를 불러 견인 광선을 쏩니다. 광선 속의 상대는 위로 빨려 올라갔다가 멀리 내던져져요. 광선 위치는 정해져 있어서 잘 노려야 해요.'};
 
 // ===== 강화 필살기 (필살기 게이지 2칸을 모두 쓰는 초필살기) =====
 // 공통 흐름: 순간 돌진 → 붙잡으면 연속 공격(상대 고정) → 화면이 번쩍이는 마무리 일격. 못 잡으면 큰 빈틈
@@ -622,18 +706,18 @@ const SUPERS={
     G.events.push({e:'wave',x:F.x,y:F.y,r:130,c:'#ffd040'});for(const o of S2.foes(G,F))if(o!==T&&Math.abs(o.x-F.x)<130&&Math.abs(o.y-F.y)<40)S2.hit(G,F,o,{dmg:10,kb:9,kbg:9,ang:70});
     S2.fin(G,F.x,F.y-20,'gold','파워밤!!');F.s2h=null}}},
  // 죠지: 우산 손잡이로 상대를 걸어 붙잡으면 → 둘이 티 테이블에 마주 앉음 → 죠지는 느긋하게 홍차 한 잔 → 다 마시면 테이블을 뒤집어 날려버림
- george:{name:'애프터눈 티 타임',th:'tea',len:104,finF:74,inv:[0,80],prop:'teacup',
+ george:{name:'애프터눈 티 타임',th:'tea',len:140,finF:102,inv:[0,108],prop:'teacup',
   kf:kfs([[0,{}],[4,{lean:15,fa1:60,fa2:70,ba1:-30,ba2:-10}],[7,{lean:28,fa1:100,fa2:110,ba1:-40,ba2:-20,fl1:55,fl2:-20,bl1:-40,bl2:-40}],[14,{lean:28,fa1:100,fa2:110,ba1:-40,ba2:-20,fl1:55,fl2:-20,bl1:-40,bl2:-40}],
-   [20,'sit'],[30,'sit'],[36,'sip'],[56,'sip'],[60,'sit'],[66,'sit'],[70,{lean:32,fa1:60,fa2:80,ba1:50,ba2:70,fl1:70,fl2:-50,bl1:-10,bl2:-40}],[74,{lean:-14,head:-8,fa1:160,fa2:175,ba1:150,ba2:170,fl1:30,fl2:-10,bl1:-30,bl2:-20}],[90,{lean:-14,head:-8,fa1:160,fa2:175,ba1:150,ba2:170,fl1:30,fl2:-10,bl1:-30,bl2:-20}],[104,{}]]),
+   [20,'sit'],[40,'sit'],[46,'sip'],[76,'sip'],[80,'sit'],[94,'sit'],[98,{lean:32,fa1:60,fa2:80,ba1:50,ba2:70,fl1:70,fl2:-50,bl1:-10,bl2:-40}],[102,{lean:-14,head:-8,fa1:160,fa2:175,ba1:150,ba2:170,fl1:30,fl2:-10,bl1:-30,bl2:-20}],[120,{lean:-14,head:-8,fa1:160,fa2:175,ba1:150,ba2:170,fl1:30,fl2:-10,bl1:-30,bl2:-20}],[140,{}]]),
   whiff:{at:15,lag:40},hits:[HB(5,14,10,-40,90,30,3,0,0,0,{g:1,lock:[60,0]})],
   fx:(F,f,G)=>{if(f===4&&F.gr)F.vx=4*F.face;
-   if(f===16){const T=S2.lockT(G,F);if(!T)return;S2.freeze(T,64);T.pz='sit';T.face=-F.face;T.x=F.x+F.face*58;T.y=F.y;F.s2t=T.id;F.vx=0;
-    G.events.push({e:'tea',x:F.x+F.face*29,y:F.y,a:F.x,b:T.x,t:60});G.events.push({e:'txt',x:F.x,y:F.y-62,s:'차 한잔 하시겠소?',c:'#c87a3a'})}
+   if(f===16){const T=S2.lockT(G,F);if(!T)return;S2.freeze(T,92);T.pz='sit';T.face=-F.face;T.x=F.x+F.face*58;T.y=F.y;F.s2t=T.id;F.vx=0;
+    G.events.push({e:'tea',x:F.x+F.face*29,y:F.y,a:F.x,b:T.x,t:100});G.events.push({e:'txt',x:F.x,y:F.y-62,s:'차 한잔 하시겠소?',c:'#c87a3a',l:75})}
    if(F.s2t===undefined)return;const T=G.fighters.find(q=>q.id===F.s2t);if(!T||T.st==='dead'){F.s2t=undefined;return}
-   if(f<74){F.vx=0;F.vy=0;T.x=F.x+F.face*58;T.y=F.y}
-   if(f===38)G.events.push({e:'txt',x:F.x,y:F.y-60,s:'후루룩...',c:'#fff4e0'});
-   if(f===58)G.events.push({e:'txt',x:F.x,y:F.y-60,s:'음~ 훌륭하군.',c:'#fff4e0'});
-   if(f===72){G.events.push({e:'tableflip',x:F.x+F.face*29,y:F.y,face:F.face});T.pz=null;T.frz=0;
+   if(f<102){F.vx=0;F.vy=0;T.x=F.x+F.face*58;T.y=F.y}
+   if(f===50)G.events.push({e:'txt',x:F.x,y:F.y-60,s:'후루룩...',c:'#fff4e0',l:70});
+   if(f===82)G.events.push({e:'txt',x:F.x,y:F.y-60,s:'음~ 훌륭하군.',c:'#fff4e0',l:70});
+   if(f===100){G.events.push({e:'tableflip',x:F.x+F.face*29,y:F.y,face:F.face});T.pz=null;T.frz=0;
     applyHit(G,F,T,{dmg:32,kb:15.5,kbg:17,ang:45,sfin:1},F.face,T.x,T.y-26);S2.fin(G,T.x,T.y-26,'tea','티 타임 끝!!');F.s2t=undefined}}},
  // 클레오파트라: 붕대를 길게 던져 맞은 상대를 그 자리에 칭칭 묶음 → 하늘에 태양을 불러 → 묶인 상대에게 태양 레이저
  cleo:{name:'태양신 라의 심판',th:'sand',len:96,finF:78,inv:[0,82],prop:'bandage2',
@@ -657,6 +741,32 @@ const SUPERS={
     spawnProj(G,F,{k:bill?'bill':'coin',dx,dy:-190-(i%4)*18,vx:0,vy:bill?1.6:3,gr:bill?0.06:0.2,life:110,r:bill?8:6,dmg:2,kb:1.5,kbg:1,ang:90})}
    for(const [ff,dx] of [[30,80],[40,250],[50,165]])if(f===ff)spawnProj(G,F,{k:'goldbar',dx,dy:-220,vx:0,vy:4,gr:0.35,life:70,r:15,dmg:8,kb:5,kbg:4,ang:80});
    if(f===62){G.events.push({e:'txt',x:F.x,y:F.y-70,s:'잭팟이다!',c:'#ffd040'});spawnProj(G,F,{k:'mbar',dx:165,dy:-300,vx:0,vy:5,gr:0.42,life:120,r:34,dmg:26,kb:13,kbg:16,ang:66});G.events.push({e:'warn',x:F.x+F.face*165,y:F.y,c:'#ffd040',t:18})}}},
+ // 카를로스: 땅에서 해골 마리아치 악단 3명이 솟아나 연주 → 음악에 맞춰 마리골드 꽃잎이 터지며 악단 주변 상대를 묶음 → 마지막 합주에 맞춰 악단 자리마다 대폭발 (앞쪽 정해진 3곳)
+ carlos:{name:'죽은 자의 날 카니발',th:'fiesta',len:96,finF:70,inv:[0,74],prop:'guitarPlay',
+  kf:kfs([[0,{}],[6,{lean:-6,head:-10,fa1:60,fa2:120,ba1:40,ba2:150}],[12,{lean:6,head:5,fa1:90,fa2:60,ba1:40,ba2:150}],[18,{lean:-6,head:-10,fa1:60,fa2:120,ba1:40,ba2:150}],[24,{lean:6,head:5,fa1:90,fa2:60,ba1:40,ba2:150}],[30,{lean:-6,head:-10,fa1:60,fa2:120,ba1:40,ba2:150}],[36,{lean:6,head:5,fa1:90,fa2:60,ba1:40,ba2:150}],[42,{lean:-6,head:-10,fa1:60,fa2:120,ba1:40,ba2:150}],[48,{lean:6,head:5,fa1:90,fa2:60,ba1:40,ba2:150}],[54,{lean:-6,head:-10,fa1:60,fa2:120,ba1:40,ba2:150}],[64,'bothUp'],[72,'bothUp'],[96,{}]]),hits:[],
+  fx:(F,f,G)=>{
+   if(f===6){F.s2x=[70,150,230].map(d=>F.x+F.face*d);F.s2y=F.y;for(const [i,x] of F.s2x.entries())G.events.push({e:'calavera',x,y:F.y,i,t:84});G.events.push({e:'txt',x:F.x,y:F.y-66,s:'비바 라 비다!',c:'#ff8a1e'})}
+   if(!F.s2x)return;
+   if(f>=18&&f<=60&&(f-18)%7===0){F.s2m=F.s2m||[];
+    for(const x of F.s2x){G.events.push({e:'marigold',x,y:F.s2y-50});
+     for(const T of S2.foes(G,F))if(S2.inZone(T,x-34,F.s2y-110,x+34,F.s2y+8))if(S2.hit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0})){S2.freeze(T,24);if(!F.s2m.includes(T.id))F.s2m.push(T.id)}}}
+   if(f===70){const done={};for(const x of F.s2x){G.events.push({e:'goldburst',x,y:F.s2y-40});G.events.push({e:'wave',x,y:F.s2y,r:60,c:'#ff8a1e'});
+     for(const T of S2.foes(G,F))if(!done[T.id]&&S2.inZone(T,x-44,F.s2y-130,x+44,F.s2y+10)){done[T.id]=1;T.frz=0;if(S2.hit(G,F,T,{dmg:24,kb:13,kbg:16,ang:70,sfin:1}))S2.fin(G,T.x,T.y-30,'fiesta','피에스타!!')}}
+    F.s2x=null;F.s2m=null}}},
+ // 조프: 앞쪽에 블랙홀을 열어 화면의 모든 상대를 빨아들임 → 블랙홀 안에서 빙글빙글 돌며 계속 맞음 → 초신성 폭발로 날려버림 (정해진 위치에 열림)
+ zorp:{name:'블랙홀 초신성',th:'void',len:104,finF:84,inv:[0,86],
+  kf:kfs([[0,{}],[6,{lean:-6,head:-12,fa1:100,fa2:90,ba1:-100,ba2:-90}],[70,{lean:-6,head:-12,fa1:100,fa2:90,ba1:-100,ba2:-90}],[78,'bothUp'],[90,'bothUp'],[104,{}]]),hits:[],
+  fx:(F,f,G)=>{
+   if(f===8){F.s2x=[F.x+F.face*170,F.y-70];G.events.push({e:'bhole',x:F.s2x[0],y:F.s2x[1],t:84});G.events.push({e:'txt',x:F.x,y:F.y-62,s:'우주의 끝으로~',c:'#c8a0ff'})}
+   if(!F.s2x)return;const [hx,hy]=F.s2x;
+   if(f>=14&&f<80){F.s2m=F.s2m||[];
+    for(const T of S2.foes(G,F)){if(F.s2m.includes(T.id))continue;if(T.inv>0)continue;const dx=hx-T.x,dy=hy-(T.y-24),d=Math.hypot(dx,dy);
+     if(d<34){if(T.ctr>0){T.ctr=0;T.inv=Math.max(T.inv,20);shieldStun(G,T,F);continue}F.s2m.push(T.id);continue}
+     if(d<420){const k=Math.min(d,(f<40?3.2:5))/d;T.x+=dx*k;if(!T.gr||dy<-30)T.y+=dy*k*0.8}}
+    for(const [i,id] of F.s2m.entries()){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;const a=f*0.35+i*2.1;S2.freeze(T,10);T.x=hx+Math.cos(a)*14;T.y=hy+24+Math.sin(a)*10;
+     if(f%8===0)applyHit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0},F.face,T.x,T.y-26);S2.freeze(T,10)}}
+   if(f===84){G.events.push({e:'nova',x:hx,y:hy});for(const T of S2.foes(G,F)){const d=Math.hypot(T.x-hx,(T.y-24)-hy);if(d<130||(F.s2m||[]).includes(T.id)){T.frz=0;if(S2.hit(G,F,T,{dmg:24,kb:13.5,kbg:16,ang:65,sfin:1}))S2.fin(G,hx,hy,'void','초신성!!')}}
+    F.s2x=null;F.s2m=null}}},
  // 솜차이: 밀어차기로 잡고 목 잡기 무릎 3연타 → 회전 팔꿈치 → 상대 허벅지를 밟고 뛰어올라 턱에 날아 무릎
  somchai:{name:'무에타이 킹',th:'muay',len:96,finF:64,inv:[0,72],tip:'fk',
   kf:kfs([[0,{}],[4,'wind'],[8,{lean:-10,fl1:95,fl2:-5,fa1:40,fa2:100}],[16,'knee'],[20,'wind'],[22,'knee'],[26,'wind'],[28,'knee'],[32,'wind'],[34,'knee'],[40,{flip:1,lean:10,fa1:-30,fa2:-60,ba1:20,ba2:60}],[44,'elbow'],[52,{lean:-8,fl1:60,fl2:-90,bl1:-20,bl2:-40,fa1:60,fa2:120,ba1:-40,ba2:-20}],[58,'knee'],[64,{lean:-20,fa1:160,fa2:190,ba1:-150,ba2:-180,fl1:140,fl2:-40,bl1:-40,bl2:-60}],[80,'knee'],[96,{}]]),
@@ -679,6 +789,8 @@ const SP2_INFO={
  george:'우산 손잡이로 상대를 걸면 둘이 티 테이블에 마주 앉습니다. 죠지는 느긋하게 홍차를 한 잔 마시고, 다 마시면 테이블을 확 뒤집어 상대를 크게 날려버려요. (가까이에서 걸어야 해요)',
  cleo:'붕대를 앞으로 길게 던져 맞은 상대를 그 자리에 칭칭 묶습니다(끌어오지 않아요). 하늘에 태양을 불러 묶인 상대에게 태양 레이저를 퍼붓고, 마지막에 폭발시켜요.',
  khalid:'오일 머니 레인의 끝판왕! 앞쪽 넓은 구역에 지폐와 금화가 폭우처럼 쏟아지고, 금괴 3개가 연달아 떨어진 뒤 마지막에 초대형 금괴가 쾅 떨어져요.',
+ carlos:'땅에서 해골 마리아치 악단 세 명이 솟아나 연주를 시작합니다. 음악에 맞춰 마리골드 꽃잎이 터지며 악단 주변 상대를 묶고, 마지막 합주에 맞춰 악단 자리마다 대폭발이 일어나요. (앞쪽 정해진 세 곳)',
+ zorp:'앞쪽 공중에 블랙홀을 엽니다. 화면의 모든 상대를 빨아들여 블랙홀 안에서 빙글빙글 돌리며 계속 때리고, 마지막에 초신성 폭발로 날려버려요. 블랙홀 가까이 있던 상대도 휘말려요.',
  somchai:'밀어차기로 잡고 목을 잡은 채 무릎 3연타, 회전 팔꿈치! 그리고 상대 허벅지를 밟고 뛰어올라 턱에 날아 무릎을 꽂아요.'
 };
 for(const ch in SP2_INFO)if(MOVE_INFO[ch])MOVE_INFO[ch].sp2=SP2_INFO[ch]+' (필살기 게이지 2칸이 모두 차면 필살기 버튼으로 나가요)';

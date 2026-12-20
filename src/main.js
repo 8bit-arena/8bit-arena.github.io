@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.6.1';
+const VERSION='1.7';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -82,7 +82,7 @@ const realCh=ch=>CHARS[ch]?ch:rndCh();
 const chName=ch=>CHARS[ch]?CHARS[ch].name:'🎲 랜덤';
 function makeRandomCard(onPick){
  const d=document.createElement('div');d.className='card rnd';d.dataset.ch='random';
- d.innerHTML='<div class="pv"><div class="q">?</div></div><div class="nm" style="color:#ffd23c">랜덤 <small>누가 나올까?</small></div><div class="ds">게임이 시작될 때 10명 중 한 명이 무작위로 골라져요.</div>';
+ d.innerHTML='<div class="pv"><div class="q">?</div></div><div class="nm" style="color:#ffd23c">랜덤 <small>누가 나올까?</small></div><div class="ds">게임이 시작될 때 '+CHAR_IDS.length+'명 중 한 명이 무작위로 골라져요.</div>';
  d.onclick=()=>{sfx('ui');onPick('random')};
  return d;
 }
