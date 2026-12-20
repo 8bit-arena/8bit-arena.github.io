@@ -1,5 +1,5 @@
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.7';
+const VERSION='1.7.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
@@ -198,12 +198,13 @@ function simTick(){
    const I=readInput('me',myMask());tappedCodes.clear();
    netTick++;
    const am=myAim();
-   if(fastOk(NET.host)){ // 빠른 통로: 매 프레임 현재 입력 + 최근 누름 기록(빠져도 다음에 다시 감)
+   const nowMs=performance.now(),silent=NET.lastRx&&nowMs-NET.lastRx>1500;
+   if(silent&&nowMs-(NET.lastRs||0)>1000){NET.lastRs=nowMs;NET.toHost({t:'rs'})} // 1.5초 넘게 상태가 안 오면 방장에게 '일반 통로로 다시 보내 줘' 요청
+   if(fastOk(NET.host)&&!silent){ // 빠른 통로: 매 프레임 현재 입력 + 최근 누름 기록(빠져도 다음에 다시 감)
     NET.seq=(NET.seq||0)+1;NET.pq=(NET.pq||[]).filter(e=>NET.seq-e[0]<20);if(I.pressed)NET.pq.push([NET.seq,I.pressed]);
     try{NET.host.fast.send(JSON.stringify({t:'in',s:NET.seq,m:I.held,ps:NET.pq,a:am}))}catch(_){}
    }else if(I.pressed||I.held!==NET.lastSent||am!==NET.lastAim||netTick%15===0){NET.toHost({t:'in',m:I.held,p:I.pressed,a:am});NET.lastSent=I.held;NET.lastAim=am}
-   clientPull();
-   if(view)updateFX(view);
+   try{clientPull();if(view)updateFX(view)}catch(e){netErr(e)}
   }
  }
  if(acc>1000)acc=0;
@@ -216,7 +217,8 @@ function frame(){
  tickPreviews();
  simTick();
  if(!running)return;
- if(mode==='client'){if(view)render(ctx,view,meId);
+ if(mode==='client'){if(view)try{render(ctx,view,meId)}catch(e){netErr(e)}
+  if(NET.err&&performance.now()-NET.errT<8000){ctx.save();ctx.font='10px monospace';ctx.textAlign='left';ctx.fillStyle='rgba(0,0,0,0.7)';ctx.fillRect(4,H-18,W-8,14);ctx.fillStyle='#ff8080';ctx.fillText('오류(캡처해서 알려주세요): '+NET.err,8,H-8);ctx.restore()}
   if(view&&NET.lastRx&&performance.now()-NET.lastRx>700){ctx.save();ctx.font='14px Galmuri9, monospace';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(W/2-90,60,180,24);ctx.fillStyle='#ffe066';ctx.fillText('방장과 연결 지연 중...',W/2,77);ctx.restore()}}
  else if(G)render(ctx,viewOf(G),meId);
 }
@@ -375,7 +377,8 @@ function hostData(conn,d){
   if(!running){NET.votes=NET.votes||{};NET.votes[conn.pid]=true;hostCheckVotes()}
  }else if(d.t==='in'&&conn.pid!==undefined){
   const I=NET.inp[conn.pid];if(I){I.held=d.m|0;I.pend|=d.p|0;I.aim=typeof d.a==='number'?d.a:null}
- }
+ }else if(d.t==='rs'&&conn.pid!==undefined){conn.fastPeer=false;conn._ev=[];conn._stuck=0} // 참가자 화면이 멈춤: 이 참가자는 일반 통로로 상태를 보냄
+
 }
 function hostDrop(conn){
  if(conn.pid===undefined||!NET.conns[conn.pid])return;
@@ -432,12 +435,14 @@ function clientState(d){if(d.t!=='s'||!running)return;
   (NET.sq=NET.sq||[]).push(d);if(NET.sq.length>40)NET.sq.shift();return}
  if(NET.lastFr!==undefined&&d.fr<=NET.lastFr)return;NET.lastFr=d.fr;(NET.sq=NET.sq||[]).push(d)}
 function applyView(d){
- view=d;if(d.sg!==undefined&&STAGES[d.sg]!==STAGE)setStage(d.sg);
+ NET.lastApply=performance.now();view=d;if(d.sg!==undefined&&STAGES[d.sg]!==STAGE)setStage(d.sg);
  {const f=d.f&&d.f.find(q=>q.id===meId);if(f&&f.ch!==lblCh){lblCh=f.ch;setSkillLabels(f.ch)}} // 랜덤 픽이면 시작 뒤에 내 캐릭터를 알게 됨
  if(d.ev)for(const ev of d.ev)onEvent(ev,view);
  if(NET.evq){for(const ev of NET.evq)onEvent(ev,view);NET.evq=null}
 }
+function netErr(e){NET.err=String(e&&e.message||e).slice(0,90);NET.errT=performance.now();try{console.error(e)}catch(_){}}
 function clientPull(){const q=NET.sq;if(!q||!q.length)return;
+ if(view&&NET.lastApply&&performance.now()-NET.lastApply>500){NET.lh=[];NET.mg=undefined;const d=q[q.length-1];q.length=0;applyView(d);return} // 감시: 상태는 오는데 0.5초 넘게 화면이 안 바뀌면 최신 상태로 바로 맞춤
  if(q[q.length-1].tk!==undefined&&NET.lh&&NET.lh.length){ // 지터 버퍼: 최근 2.5초 도착 지연 중 가장 빠른 것 기준 + 흔들림 여유만큼 늦게 재생
   const ls=NET.lh.map(e=>e[1]).sort((a,b)=>a-b),base=ls[0],j=ls[Math.floor(ls.length*0.9)]-base;
   const want=Math.max(1,Math.min(9,j+1));NET.mg=NET.mg===undefined?want:(want>NET.mg?want:NET.mg+(want-NET.mg)*0.02); // 늘릴 땐 바로, 줄일 땐 천천히
@@ -453,7 +458,7 @@ function clientData(d){
  if(d.t==='fastok'){if(NET.host)NET.host.fastPeer=true;return}
  if(d.t==='lobby'){NET.players=d.players;meId=d.you;if(d.stage!==undefined){stageSel=d.stage;if(d.items!==undefined)itemsOn=!!d.items;drawStageRows()}if(!running&&!$('result').classList.contains('on'))openLobby();else renderLobby()}
  else if(d.t==='err'){toast(d.m,5000);leaveOnline();show('menu')}
- else if(d.t==='start'){lblCh=null;NET.sq=[];NET.lastFr=undefined;NET.evq=null;NET.pq=[];NET.evN=0;NET.fi={};NET.lastTk=undefined;NET.lh=[];NET.mg=undefined;NET.lastRx=performance.now();/* 입력 번호(seq)는 판이 바뀌어도 계속 이어감: 방장이 이전 판 번호를 기억해서 작은 번호는 무시함 */fxReset();view=null;running=true;show('game');ac();goFull()}
+ else if(d.t==='start'){lblCh=null;NET.sq=[];NET.lastFr=undefined;NET.evq=null;NET.pq=[];NET.evN=0;NET.fi={};NET.lastApply=0;NET.err=null;NET.lastTk=undefined;NET.lh=[];NET.mg=undefined;NET.lastRx=performance.now();/* 입력 번호(seq)는 판이 바뀌어도 계속 이어감: 방장이 이전 판 번호를 기억해서 작은 번호는 무시함 */fxReset();view=null;running=true;show('game');ac();goFull()}
  else if(d.t==='s')clientState(d);
  else if(d.t==='ev'){if(view)for(const ev of d.ev)onEvent(ev,view);else NET.evq=(NET.evq||[]).concat(d.ev)}
  else if(d.t==='over'){running=false;if(view)showResult(view)}

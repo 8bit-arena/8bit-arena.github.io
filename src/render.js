@@ -143,7 +143,9 @@ function jointsOf(C,p){
 
 // --- 캐릭터 그리기 ---
 // FX: 화면용 기억(잔상, 머리카락)
-function drawFighter(ctx,F,opt){
+// 화면 밖 그림(선택창 미리보기, 필살기 띠, 잔상 등)에서 생긴 파티클이 게임 화면 왼쪽 위에 찍히던 버그 방지: 게임 화면에 그릴 때만 파티클을 남김
+function drawFighter(ctx,F,opt){if(opt&&opt.world)return drawFighterRaw(ctx,F,opt);const keep=FX.parts;FX.parts=[];try{return drawFighterRaw(ctx,F,opt)}finally{FX.parts=keep}}
+function drawFighterRaw(ctx,F,opt){
  opt=opt||{};
  const C=CHARS[F.ch],c=C.col,b=C.body;
  const p=opt.pose||poseOf(F);
@@ -343,12 +345,12 @@ function drawProp(ctx,F,W,dir,flash){
   for(let i=0;i<=len;i+=3)pts.push({x:ax+dir*i,y:ay+Math.sin(i*0.3+f)*2.5});
   for(const w of [[6,OL],[4,'#3a8a3a']]){qx=ax;qy=ay;for(const p of pts){seg(ctx,qx,qy,p.x,p.y,w[0],flash?'#fff':w[1]);qx=p.x;qy=p.y}}
   disc(ctx,qx,qy,5,OL);disc(ctx,qx,qy,4,flash?'#fff':'#3a8a3a');rect(ctx,qx+dir*1,qy-2,2,2,'#ffe040');rect(ctx,qx+dir*4-(dir<0?1:0),qy+1,2,1,'#e03030')}
- if(M.prop==='guitar'||M.prop==='guitarPlay'){ // 기타: 후려칠 땐 팔 방향으로, 연주할 땐 몸 앞에 안고
-  let gx,gy,ux,uy;if(M.prop==='guitar'){const ax=W.fh.x-W.fe.x,ay=W.fh.y-W.fe.y,l=Math.hypot(ax,ay)||1;ux=ax/l;uy=ay/l;gx=W.fh.x+ux*16;gy=W.fh.y+uy*16}
-  else{gx=(W.hip.x*0.6+W.neck.x*0.4)+dir*4;gy=(W.hip.y*0.6+W.neck.y*0.4)+2;ux=dir*0.85;uy=-0.5}
-  const nx=gx+ux*20,ny=gy+uy*20;seg(ctx,gx,gy,nx,ny,4,OL);seg(ctx,gx,gy,nx,ny,2,flash?'#fff':'#6a3a1a');rect(ctx,nx-2,ny-2,4,4,OL);
-  ctx.save();ctx.translate(gx,gy);ctx.rotate(Math.atan2(uy,ux));ctx.fillStyle=OL;ctx.beginPath();ctx.ellipse(-4,0,10,8,0,0,7);ctx.fill();ctx.fillStyle=flash?'#fff':'#e8a040';ctx.beginPath();ctx.ellipse(-4,0,9,7,0,0,7);ctx.fill();disc(ctx,-2,0,2,'#3a1a0a');rect(ctx,-11,-1,6,2,'#a85a20');ctx.restore();
-  if(M.prop==='guitarPlay'&&f%10===0)FX.parts.push({x:gx+dir*6,y:gy-10,vx:dir*0.6,vy:-0.9,life:30,ml:30,note:1,c:['#ff8a1e','#ffd23c','#d83aa8'][(f/10|0)%3]})}
+ if(M.prop==='guitar'||M.prop==='guitarPlay'){ // 후려칠 땐 목(넥) 끝을 손에 쥐고 몸통이 바깥쪽, 연주할 땐 몸통을 배 앞에 안고 넥은 앞쪽 위로
+  let bx,by,ux,uy;
+  if(M.prop==='guitar'){const ax=W.fh.x-W.fe.x,ay=W.fh.y-W.fe.y,l=Math.hypot(ax,ay)||1,ox=ax/l,oy=ay/l;bx=W.fh.x+ox*27;by=W.fh.y+oy*27;ux=-ox;uy=-oy}
+  else{bx=W.hip.x*0.7+W.neck.x*0.3+dir*5;by=W.hip.y*0.7+W.neck.y*0.3;ux=dir*0.84;uy=-0.54}
+  drawGuitar(ctx,bx,by,ux,uy,flash);
+  if(M.prop==='guitarPlay'&&f%10===0)FX.parts.push({x:bx+dir*6,y:by-14,vx:dir*0.6,vy:-0.9,life:30,ml:30,note:1,c:['#ff8a1e','#ffd23c','#d83aa8'][(f/10|0)%3]})}
  if(M.prop==='chili'){
   if(f>=3&&f<12){disc(ctx,W.fh.x,W.fh.y-3,4,OL);disc(ctx,W.fh.x,W.fh.y-3,3,'#3ab83a');rect(ctx,W.fh.x-1,W.fh.y-8,2,3,'#2a7a2a')}
   if(f>=13&&f<36){const hx2=W.head.x+dir*6,hy2=W.head.y+2;for(let i=0;i<4;i++){const sp=3+Math.random()*4;FX.parts.push({x:hx2,y:hy2,vx:dir*sp,vy:(Math.random()-0.5)*1.6,life:12+Math.random()*6,ml:18,c:['#ff3020','#ffb030','#fff0a0','#ff6a20'][i],s:3+(i%2)})}}}
@@ -386,6 +388,21 @@ function drawWings(ctx,F,W,dir,flash){
  for(const s of [-1,1])for(let i=4;i>=0;i--){const a=-Math.PI/2+s*(down?1.3+0.28*i:0.22+0.26*i),L=15+i*4;
   const ex=o.x+dir*Math.cos(a)*L,ey=o.y+Math.sin(a)*L;seg(ctx,o.x,o.y,ex,ey,6,OL);seg(ctx,o.x,o.y,ex,ey,4,flash?'#fff':(i%2?'#ffd040':'#e8b830'));disc(ctx,ex,ey,2,'#2a8ab8')}
  ctx.globalAlpha=1;
+}
+// 기타: (bx,by)=몸통 가운데, (ux,uy)=몸통에서 헤드 쪽 방향
+function drawGuitar(ctx,bx,by,ux,uy,flash){
+ const at=d=>({x:bx+ux*d,y:by+uy*d}),nx=-uy,ny=ux;
+ const nk0=at(8),nk1=at(25),hd=at(29);
+ seg(ctx,nk0.x,nk0.y,nk1.x,nk1.y,5,OL);seg(ctx,nk0.x,nk0.y,nk1.x,nk1.y,3,flash?'#fff':'#5a3418'); // 넥
+ for(const d of [12,16,20,24]){const q=at(d);seg(ctx,q.x-nx*1.5,q.y-ny*1.5,q.x+nx*1.5,q.y+ny*1.5,1,'#d8d0c0')} // 프렛
+ seg(ctx,nk1.x,nk1.y,hd.x,hd.y,7,OL);seg(ctx,nk1.x,nk1.y,hd.x,hd.y,5,flash?'#fff':'#3a2010'); // 헤드
+ for(const d of [26,28.5]){const q=at(d);for(const sd of [-1,1])disc(ctx,q.x+nx*sd*4,q.y+ny*sd*4,1.5,flash?'#fff':'#e8e0c0')} // 줄감개
+ const lo=at(-4),up=at(4); // 아래(큰) 둥근 부분 + 위(작은) 둥근 부분 = 8자 몸통
+ disc(ctx,lo.x,lo.y,9,OL);disc(ctx,up.x,up.y,7,OL);disc(ctx,lo.x,lo.y,8,flash?'#fff':'#e8962a');disc(ctx,up.x,up.y,6,flash?'#fff':'#e8962a');
+ disc(ctx,lo.x-nx*2-ux*2,lo.y-ny*2-uy*2,4,flash?'#fff':'#f4b450'); // 하이라이트
+ const sh=at(1.5);disc(ctx,sh.x,sh.y,3,OL);disc(ctx,sh.x,sh.y,2,'#2a1408'); // 울림구멍
+ const br=at(-7);seg(ctx,br.x-nx*3,br.y-ny*3,br.x+nx*3,br.y+ny*3,2,OL); // 브리지
+ seg(ctx,br.x,br.y,hd.x,hd.y,1,'rgba(240,240,230,0.8)'); // 줄
 }
 function drawCanopy(ctx,x,y,ux,uy,r,flash){
  const a=Math.atan2(uy,ux);ctx.fillStyle=OL;ctx.beginPath();ctx.arc(x,y,r+1,a-Math.PI/2,a+Math.PI/2);ctx.closePath();ctx.fill();
@@ -735,7 +752,7 @@ function render(ctx0,view,meId){
   if(F.inv>0&&F.st!=='move'&&(F.an%8<4)){ctx.globalAlpha=0.55}
   const flash=F.st==='hit'&&F.an<3;
   if((F.gauge||0)>=100)drawAura(ctx,F,view.fr||0);
-  const W2=drawFighter(ctx,F,{flash});
+  const W2=drawFighter(ctx,F,{flash,world:1});
   if(F.st==='hit'&&F.pz==='wrap'){const Cw=CHARS[F.ch],hh=Cw.hurt.h,hw=Cw.hurt.w/2+2;for(let i=0;i<8;i++){const yy=F.y-hh+4+i*(hh-6)/8+((view.fr>>3)%2);seg(ctx,F.x-hw,yy+(i%2?3:0),F.x+hw,yy+(i%2?0:3),5,OL);seg(ctx,F.x-hw,yy+(i%2?3:0),F.x+hw,yy+(i%2?0:3),3,'#f0e8d0')}}
   {const hk=holdK(F);if(hk&&W2&&W2.fh){if(hk==='laser'){ctx.save();ctx.translate(W2.fh.x,W2.fh.y);ctx.scale(F.face||1,1);drawItemIcon(ctx,'laser',3,6,0);ctx.restore()}else drawItemIcon(ctx,hk,W2.fh.x,W2.fh.y+5,view.fr)}}
   if(F.st==='throw'){const k=Math.min(1,(F.thrT||0)/60),C3=CHARS[F.ch],bx=Math.round(F.x-14),by=Math.round(F.y-C3.hurt.h-40);rect(ctx,bx,by,28,4,OL);rect(ctx,bx+1,by+1,Math.round(26*k),2,k>=1?'#ff6a3c':'#ffd23c')}
