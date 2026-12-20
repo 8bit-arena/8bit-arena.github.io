@@ -351,11 +351,20 @@ function drawProp(ctx,F,W,dir,flash){
   else{bx=W.hip.x*0.7+W.neck.x*0.3+dir*5;by=W.hip.y*0.7+W.neck.y*0.3;ux=dir*0.84;uy=-0.54}
   drawGuitar(ctx,bx,by,ux,uy,flash);
   if(M.prop==='guitarPlay'&&f%10===0)FX.parts.push({x:bx+dir*6,y:by-14,vx:dir*0.6,vy:-0.9,life:30,ml:30,note:1,c:['#ff8a1e','#ffd23c','#d83aa8'][(f/10|0)%3]})}
- if(M.prop==='chili'){
-  if(f>=3&&f<12){disc(ctx,W.fh.x,W.fh.y-3,4,OL);disc(ctx,W.fh.x,W.fh.y-3,3,'#3ab83a');rect(ctx,W.fh.x-1,W.fh.y-8,2,3,'#2a7a2a')}
+ if(M.prop==='chili'){ // 할라피뇨: 크고 또렷하게 (초록 몸통 + 하이라이트 + 꼭지)
+  if(f>=2&&f<13){const x=W.fh.x+dir*2,y=W.fh.y-6;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.rotate(-0.5);
+   ctx.fillStyle=OL;ctx.beginPath();ctx.ellipse(0,0,9,5,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(6,-3);ctx.lineTo(13,2);ctx.lineTo(6,3);ctx.fill();
+   ctx.fillStyle=flash?'#fff':'#2ec43a';ctx.beginPath();ctx.ellipse(0,0,8,4,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(6,-2);ctx.lineTo(11,2);ctx.lineTo(6,2);ctx.fill();
+   rect(ctx,-5,-3,7,2,'#9af08a');rect(ctx,-12,-3,4,5,OL);rect(ctx,-11,-2,3,3,'#6a4a1a');rect(ctx,-14,-5,3,3,OL);rect(ctx,-13,-4,2,2,'#3a8a2a');ctx.restore();
+   if(f>=8&&f%2===0)FX.parts.push({x:W.head.x+(Math.random()-0.5)*10,y:W.head.y-8,vx:(Math.random()-0.5),vy:-1.2,life:14,ml:14,c:'#ff5030',s:2})}
   if(f>=13&&f<36){const hx2=W.head.x+dir*6,hy2=W.head.y+2;for(let i=0;i<4;i++){const sp=3+Math.random()*4;FX.parts.push({x:hx2,y:hy2,vx:dir*sp,vy:(Math.random()-0.5)*1.6,life:12+Math.random()*6,ml:18,c:['#ff3020','#ffb030','#fff0a0','#ff6a20'][i],s:3+(i%2)})}}}
- if(M.prop==='trumpet'&&f>=3&&f<30){const x=W.head.x+dir*3,y=W.head.y+4;seg(ctx,x,y,x,y+16,4,OL);seg(ctx,x,y,x,y+16,2,flash?'#fff':'#ffd040');ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(x-6,y+21);ctx.lineTo(x+6,y+21);ctx.lineTo(x+2,y+14);ctx.lineTo(x-2,y+14);ctx.fill();ctx.fillStyle=flash?'#fff':'#ffd040';ctx.beginPath();ctx.moveTo(x-5,y+20);ctx.lineTo(x+5,y+20);ctx.lineTo(x+1,y+15);ctx.lineTo(x-1,y+15);ctx.fill();
-  if(f>=6&&f<24&&f%3===0)FX.parts.push({x,y:y+24,ring:1,r:4,c:'#ffd040',life:10,ml:10})}
+ if(M.prop==='trumpet'&&f>=2&&f<32){ // 트럼펫: 금색 관 + 피스톤 3개 + 크게 벌어진 나팔
+  const x=W.head.x+dir*4,y=W.head.y+3,bl=y+26;
+  rect(ctx,x-3,y-1,6,4,OL);seg(ctx,x,y,x,bl-6,6,OL);seg(ctx,x,y,x,bl-6,4,flash?'#fff':'#ffcc30');seg(ctx,x-dir*1,y+2,x-dir*1,bl-8,1,'#fff4b0');
+  for(let i=0;i<3;i++){rect(ctx,x+dir*3-(dir>0?0:5),y+6+i*4,6,3,OL);rect(ctx,x+dir*4-(dir>0?0:3),y+7+i*4,4,1,flash?'#fff':'#e8e0c0')}
+  ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(x-10,bl+1);ctx.lineTo(x+10,bl+1);ctx.lineTo(x+3,bl-9);ctx.lineTo(x-3,bl-9);ctx.fill();
+  ctx.fillStyle=flash?'#fff':'#ffcc30';ctx.beginPath();ctx.moveTo(x-8,bl);ctx.lineTo(x+8,bl);ctx.lineTo(x+2,bl-8);ctx.lineTo(x-2,bl-8);ctx.fill();rect(ctx,x-8,bl-2,16,2,'#c88a10');rect(ctx,x-4,bl-7,2,5,'#fff4b0');
+  if(f>=6&&f<26&&f%3===0)FX.parts.push({x,y:bl+4,ring:1,r:5,c:'#ffd040',life:10,ml:10})}
  if(M.prop==='stretch'&&f>=5&&f<=13){const k=f<=7?(f-4)/3:f<=10?1:(13-f)/3,L=46*k,ax=W.fh.x,ay=W.fh.y;seg(ctx,ax,ay,ax+dir*L,ay+1,5,OL);seg(ctx,ax,ay,ax+dir*L,ay+1,3,flash?'#fff':CHARS[F.ch].col.skin);disc(ctx,ax+dir*L,ay+1,4,OL);disc(ctx,ax+dir*L,ay+1,3,flash?'#fff':CHARS[F.ch].col.skin)}
  if(M.prop==='zap'&&f>=4&&f<=26){const cx=(W.hip.x+W.neck.x)/2,cy=(W.hip.y+W.neck.y)/2-4;ctx.save();ctx.strokeStyle=f%4<2?'#7ae0ff':'#ffffff';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,r=24+((i*7+f)%3)*4;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*1.3;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.restore()}
  if(M.prop==='teacup'){

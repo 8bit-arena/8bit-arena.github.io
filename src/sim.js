@@ -160,6 +160,7 @@ function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb
 
 function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const CA=CHAR(A),CT=CHAR(T);
+ if(T.ch==='carlos'&&hb.dmg>0)for(const P of G.projs)if(P.k==='cactus'&&P.own===T.id&&P.life>0){P.life=0;G.events.push({e:'land',x:P.x,y:P.y+P.r,p:2})} // 카를로스가 맞으면 선인장이 사라짐
  let dmg=hb.dmg*CA.atk/CT.def;
  const pw=melee&&A.pow&&A.st==='move';if(pw)dmg*=2; // 람무아이로 강해진 공격: 데미지 2배
  // 버팀(세르게이 돌진 등): 맞으면 끊기지만 피해가 절반
