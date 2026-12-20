@@ -715,9 +715,9 @@ function render(ctx0,view,meId){
    if(Math.random()<0.5)FX.parts.push({x:P.x+(Math.random()-0.5)*20,y:P.y-8,vx:0,vy:-0.6,life:12,ml:12,c:'#fff0a0',s:2})}
   else if(P.k==='cactus'){const x=P.x,y=P.y+P.r;rect(ctx,x-4,y-26,8,26,OL);rect(ctx,x-3,y-25,6,25,'#3a9a3a');rect(ctx,x-11,y-18,7,4,OL);rect(ctx,x-11,y-24,4,10,OL);rect(ctx,x-10,y-23,2,8,'#3a9a3a');rect(ctx,x-10,y-17,6,2,'#3a9a3a');rect(ctx,x+4,y-14,7,4,OL);rect(ctx,x+7,y-21,4,10,OL);rect(ctx,x+8,y-20,2,8,'#3a9a3a');rect(ctx,x+4,y-13,6,2,'#3a9a3a');
    for(const [dx,dy] of [[-1,-22],[1,-16],[-1,-10],[1,-5]])rect(ctx,x+dx,y+dy,1,1,'#f4f4d0');if(P.life<40&&P.life%6<3)ctx.globalAlpha=1;disc(ctx,x,y-27,2,'#ff6aa0')}
-  else if(P.k==='note'){const r=P.big?1.5:1,x=P.x,y=P.y+Math.sin(P.life*0.4)*3;ctx.save();ctx.globalAlpha=0.35;disc(ctx,x,y,P.r+4,P.big?'#ff8a1e':'#ffd23c');ctx.restore();
+  else if(P.k==='note'){const r=(P.big||P.r>=16)?1.5:1,x=P.x,y=P.y+Math.sin(((view.fr||0)+P.id*5)*0.4)*3,big=P.big||P.r>=16;ctx.save();ctx.globalAlpha=0.35;disc(ctx,x,y,P.r+4,big?'#ff8a1e':'#ffd23c');ctx.restore();
    disc(ctx,x-3*r,y+5*r,5*r,OL);disc(ctx,x-3*r,y+5*r,4*r,'#2a1a3a');rect(ctx,x+1*r,y-10*r,3*r,16*r,OL);rect(ctx,x+1.5*r,y-9*r,2*r,14*r,'#2a1a3a');rect(ctx,x+2*r,y-10*r,7*r,4*r,OL);rect(ctx,x+2.5*r,y-9.5*r,6*r,3*r,'#2a1a3a');
-   if(Math.random()<0.5)FX.parts.push({x:x+(Math.random()-0.5)*12,y:y+(Math.random()-0.5)*12,vx:0,vy:-0.4,life:10,ml:10,c:P.big?'#ff8a1e':'#ffd23c',s:2})}
+   if(Math.random()<0.5)FX.parts.push({x:x+(Math.random()-0.5)*12,y:y+(Math.random()-0.5)*12,vx:0,vy:-0.4,life:10,ml:10,c:big?'#ff8a1e':'#ffd23c',s:2})}
   else if(P.k==='bill'){const w=Math.max(2,Math.abs(Math.cos(P.y*0.08))*8);rect(ctx,P.x-w-1,P.y-5,w*2+2,10,OL);rect(ctx,P.x-w,P.y-4,w*2,8,'#5aa85a');rect(ctx,P.x-1,P.y-4,2,8,'#e8e0a0');rect(ctx,P.x-w,P.y-1,w*2,1,'#3a883a')}
   else if(P.k==='mbar'){const r=P.r;ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(P.x-r-2,P.y+r*0.5+2);ctx.lineTo(P.x+r+2,P.y+r*0.5+2);ctx.lineTo(P.x+r*0.66+2,P.y-r*0.45-2);ctx.lineTo(P.x-r*0.66-2,P.y-r*0.45-2);ctx.fill();
    ctx.fillStyle='#ffd040';ctx.beginPath();ctx.moveTo(P.x-r,P.y+r*0.5);ctx.lineTo(P.x+r,P.y+r*0.5);ctx.lineTo(P.x+r*0.66,P.y-r*0.45);ctx.lineTo(P.x-r*0.66,P.y-r*0.45);ctx.fill();
