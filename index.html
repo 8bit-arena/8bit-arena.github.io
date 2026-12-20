@@ -160,7 +160,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.7.3</div>
+<div class="ver">v1.7.4</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -644,7 +644,7 @@ khalid:{cheer:'마샬라~!',
    // 할라피뇨 화염: 할라피뇨를 한 입 깨물고 앞으로 불을 내뿜음 (여러 번 맞고 마지막에 밀려남)
    3:{name:'할라피뇨 화염',len:46,prop:'chili',
       kf:[K(0),K(4,{lean:-6,head:-6,fa1:150,fa2:200,ba1:20,ba2:60}),K(10,{lean:-12,head:-14,fa1:150,fa2:200,ba1:20,ba2:60}),K(13,{lean:20,head:12,fa1:40,fa2:90,ba1:-20,ba2:30,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(36,{lean:20,head:12,fa1:40,fa2:90,ba1:-20,ba2:30,fl1:30,fl2:-10,bl1:-30,bl2:-20}),K(46)],
-      hits:[HB(13,33,10,-56,72,26,2.5,1.5,1,25,{re:6}),HB(34,37,10,-58,80,30,5,6.5,8.5,35)]},
+      hits:[HB(13,33,10,-56,72,26,2.5,1.5,1,25,{re:6}),HB(34,34,10,-58,92,30,6,8.5,12,38,{re:1})]},
    // 트럼펫 부스트: 트럼펫을 아래로 힘껏 불어 그 반동으로 솟구침. 발밑 음파가 아래 상대를 때림 (복귀기, 착지 전 1번)
    4:{name:'트럼펫 부스트',len:48,prop:'trumpet',up:1,
       kf:[K(0),K(3,{lean:10,head:20,fa1:60,fa2:20,ba1:40,ba2:20,fl1:40,fl2:-40,bl1:-20,bl2:-40}),K(6,{lean:-4,head:30,fa1:30,fa2:-10,ba1:20,ba2:-10,fl1:30,fl2:-30,bl1:-10,bl2:-30}),K(26,{lean:-4,head:30,fa1:30,fa2:-10,ba1:20,ba2:-10,fl1:30,fl2:-30,bl1:-10,bl2:-30}),K(48,{fl1:30,fl2:-20})],
@@ -765,8 +765,8 @@ MOVE_INFO.somchai={1:'팔을 접어 팔꿈치 끝으로 짧고 날카롭게 벱�
  sp:'밀어차기가 맞으면 상대는 그 자리에서 기절합니다. 솜차이가 다리를 크게 접었다가 상대 머리에 강력한 하이킥 한 방을 날려 크게 날려버려요. 밀어차기가 빗나가면 큰 빈틈이 생겨요.'};
 
 MOVE_INFO.carlos={1:'등에 멘 기타를 휙 돌려 가로로 후려칩니다. 사거리가 적당하고 쓰기 편한 기본기예요.',
- 2:'앞쪽 땅에 선인장을 꽂아 둡니다. 약 3초 동안 남아서 닿은 상대를 찔러 띄워요. 상대 체력이 10% 이하면 멀리 날려 마무리할 수 있어요. 선인장은 한 번에 하나만 둘 수 있고, 카를로스가 맞으면 사라져요.',
- 3:'할라피뇨를 한 입 깨물고 앞으로 불을 내뿜습니다. 불 속의 상대는 여러 번 맞고, 마지막에 뜨거워서 밀려나요.',
+ 2:'앞쪽 땅에 선인장을 꽂아 둡니다. 약 3초 동안 남아서 닿은 상대를 찔러 띄워요. 상대 체력이 10% 이하면 멀리 날려 마무리할 수 있어요. 선인장은 한 번에 하나만 둘 수 있고, 상대를 한 번 찌르면 사라져요.',
+ 3:'할라피뇨를 한 입 깨물고 앞으로 불을 내뿜습니다. 불 속의 상대는 여러 번 맞고, 마지막 불길에 세게 날아가요.',
  4:'트럼펫을 아래로 힘껏 불어 그 반동으로 솟구칩니다. 발밑 음파는 아래 상대를 때리고, 몸 위쪽도 맞힐 수 있는 복귀기예요. 착지 전에 한 번 쓸 수 있어요.',
  sp:'기타를 힘껏 긁어 커다란 음표를 세 번 앞으로 날립니다. 음표는 상대를 뚫고 지나가고, 마지막 큰 음표가 세게 날려버려요.'};
 MOVE_INFO.zorp={1:'팔이 고무처럼 쭉 늘어나 멀리 있는 상대를 찌릅니다. 사거리가 아주 길지만 팔 끝에 닿아야 맞아요.',
@@ -1124,7 +1124,6 @@ function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb
 
 function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const CA=CHAR(A),CT=CHAR(T);
- if(T.ch==='carlos'&&hb.dmg>0)for(const P of G.projs)if(P.k==='cactus'&&P.own===T.id&&P.life>0){P.life=0;G.events.push({e:'land',x:P.x,y:P.y+P.r,p:2})} // 카를로스가 맞으면 선인장이 사라짐
  let dmg=hb.dmg*CA.atk/CT.def;
  const pw=melee&&A.pow&&A.st==='move';if(pw)dmg*=2; // 람무아이로 강해진 공격: 데미지 2배
  // 버팀(세르게이 돌진 등): 맞으면 끊기지만 피해가 절반
@@ -1392,7 +1391,7 @@ function stepProjs(G){
   if(P.boom&&A){ // 부메랑: 잠깐 날아간 뒤 주인에게 되돌아옴, 주인 손에 닿으면 사라짐
    P.age++;if(P.age>14){const tx=A.x,ty=A.y-30;P.vx+=Math.sign(tx-P.x)*0.6;P.vx=Math.max(-7,Math.min(7,P.vx));P.vy=(ty-P.y)*0.1;
     if(Math.abs(tx-P.x)<14&&Math.abs(ty-P.y)<26){P.life=0;continue}}else P.vx*=0.96}
-  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bill'||P.k==='bullet'||P.k==='toss')&&Object.keys(P.hitMap).length)P.life=0}
+  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='cactus'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bill'||P.k==='bullet'||P.k==='toss')&&Object.keys(P.hitMap).length)P.life=0}
   if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
  }
  G.projs=G.projs.filter(P=>P.life>0);
@@ -2611,7 +2610,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.7.3';
+const VERSION='1.7.4';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client

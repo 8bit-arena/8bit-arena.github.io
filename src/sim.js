@@ -160,7 +160,6 @@ function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb
 
 function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const CA=CHAR(A),CT=CHAR(T);
- if(T.ch==='carlos'&&hb.dmg>0)for(const P of G.projs)if(P.k==='cactus'&&P.own===T.id&&P.life>0){P.life=0;G.events.push({e:'land',x:P.x,y:P.y+P.r,p:2})} // 카를로스가 맞으면 선인장이 사라짐
  let dmg=hb.dmg*CA.atk/CT.def;
  const pw=melee&&A.pow&&A.st==='move';if(pw)dmg*=2; // 람무아이로 강해진 공격: 데미지 2배
  // 버팀(세르게이 돌진 등): 맞으면 끊기지만 피해가 절반
@@ -428,7 +427,7 @@ function stepProjs(G){
   if(P.boom&&A){ // 부메랑: 잠깐 날아간 뒤 주인에게 되돌아옴, 주인 손에 닿으면 사라짐
    P.age++;if(P.age>14){const tx=A.x,ty=A.y-30;P.vx+=Math.sign(tx-P.x)*0.6;P.vx=Math.max(-7,Math.min(7,P.vx));P.vy=(ty-P.y)*0.1;
     if(Math.abs(tx-P.x)<14&&Math.abs(ty-P.y)<26){P.life=0;continue}}else P.vx*=0.96}
-  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bill'||P.k==='bullet'||P.k==='toss')&&Object.keys(P.hitMap).length)P.life=0}
+  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='cactus'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bill'||P.k==='bullet'||P.k==='toss')&&Object.keys(P.hitMap).length)P.life=0}
   if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
  }
  G.projs=G.projs.filter(P=>P.life>0);
