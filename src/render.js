@@ -281,6 +281,7 @@ function drawItemIcon(ctx,k,x,y,t){ // x,y = 아랫면 가운데
  x=Math.round(x);y=Math.round(y);
  if(k==='bomb'){disc(ctx,x,y-6,7,OL);disc(ctx,x,y-6,6,'#2a2a38');rect(ctx,x-3,y-10,2,2,'#6a6a80');rect(ctx,x+1,y-15,3,3,OL);rect(ctx,x+2,y-14,1,2,'#c8a060');
   if(((t||0)>>2)%2)rect(ctx,x+2,y-17,2,2,'#ffd23c');else rect(ctx,x+3,y-18,1,1,'#ff6a3c')}
+ else if(k==='laser'){rect(ctx,x-10,y-12,20,7,OL);rect(ctx,x-9,y-11,18,5,'#e8e8f0');rect(ctx,x-9,y-11,18,1,'#ffffff');rect(ctx,x+5,y-10,4,3,'#ff2030');rect(ctx,x-6,y-10,6,2,'#ff6a70');rect(ctx,x-9,y-6,6,7,OL);rect(ctx,x-8,y-5,4,5,'#3a3a48');rect(ctx,x-2,y-6,3,3,OL)}
  else if(k==='revolver'){rect(ctx,x-9,y-11,18,6,OL);rect(ctx,x-8,y-10,16,4,'#a8b0c0');rect(ctx,x-8,y-10,16,1,'#e0e4f0');rect(ctx,x-3,y-11,5,6,'#7a8090');rect(ctx,x-9,y-6,6,7,OL);rect(ctx,x-8,y-5,4,5,'#8a5a30');rect(ctx,x-2,y-6,3,3,OL)}
  else if(k==='counter'){ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(x-8,y-15);ctx.lineTo(x+8,y-15);ctx.lineTo(x+8,y-7);ctx.lineTo(x,y);ctx.lineTo(x-8,y-7);ctx.fill();
   ctx.fillStyle='#3a8adf';ctx.beginPath();ctx.moveTo(x-7,y-14);ctx.lineTo(x+7,y-14);ctx.lineTo(x+7,y-7);ctx.lineTo(x,y-1);ctx.lineTo(x-7,y-7);ctx.fill();
@@ -504,6 +505,7 @@ function onEvent(ev,view){
   case 'shake':FX.shake=Math.max(FX.shake,ev.p);break;
   case 'boom':burst(ev.x,ev.y,26,['#ffffff','#ffd23c','#ff6a3c','#5a5a6a'],5,26,4,0.05);FX.parts.push({x:ev.x,y:ev.y,ring:1,r:44,c:'#ffb040',life:14,ml:14});FX.flash=Math.max(FX.flash,3);sfx('boom');break;
   case 'pick':burst(ev.x,ev.y,8,['#fff6c0','#ffffff'],2,14,2,-0.03);sfx('pick');break;
+  case 'laser':FX.parts.push({lz:1,x0:ev.x0,y0:ev.y0,x1:ev.x1,y1:ev.y1,life:16,ml:16});burst(ev.x0,ev.y0,8,['#ff2030','#ffffff','#ff8a90'],3,12,2,0);FX.flash=Math.max(FX.flash,2);FX.shake=Math.max(FX.shake,4);sfx('laser');break;
   case 'shot':burst(ev.x,ev.y,5,['#ffffff','#ffe066'],2.5,8,2,0);sfx('shot');break;
   case 'shield':FX.parts.push({x:ev.x,y:ev.y,ring:1,r:34,c:'#7ad8ff',life:16,ml:16});burst(ev.x,ev.y,16,['#7ad8ff','#ffffff','#3a8adf'],3.5,18,2,0);FX.flash=Math.max(FX.flash,2);sfx('shield');break;
   case 'heal':burst(ev.x,ev.y,14,['#60ff80','#c0ffd0','#ffffff'],2,24,2,-0.06);sfx('heal');break;
@@ -670,7 +672,7 @@ function render(ctx0,view,meId){
   if((F.gauge||0)>=100)drawAura(ctx,F,view.fr||0);
   const W2=drawFighter(ctx,F,{flash});
   if(F.st==='hit'&&F.pz==='wrap'){const Cw=CHARS[F.ch],hh=Cw.hurt.h,hw=Cw.hurt.w/2+2;for(let i=0;i<8;i++){const yy=F.y-hh+4+i*(hh-6)/8+((view.fr>>3)%2);seg(ctx,F.x-hw,yy+(i%2?3:0),F.x+hw,yy+(i%2?0:3),5,OL);seg(ctx,F.x-hw,yy+(i%2?3:0),F.x+hw,yy+(i%2?0:3),3,'#f0e8d0')}}
-  {const hk=holdK(F);if(hk&&W2&&W2.fh){if(hk==='revolver'){ctx.save();ctx.translate(W2.fh.x,W2.fh.y);ctx.scale(F.face||1,1);drawItemIcon(ctx,'revolver',3,6,0);ctx.restore()}else drawItemIcon(ctx,hk,W2.fh.x,W2.fh.y+5,view.fr)}}
+  {const hk=holdK(F);if(hk&&W2&&W2.fh){if(hk==='laser'){ctx.save();ctx.translate(W2.fh.x,W2.fh.y);ctx.scale(F.face||1,1);drawItemIcon(ctx,'laser',3,6,0);ctx.restore()}else drawItemIcon(ctx,hk,W2.fh.x,W2.fh.y+5,view.fr)}}
   if(F.st==='throw'){const k=Math.min(1,(F.thrT||0)/60),C3=CHARS[F.ch],bx=Math.round(F.x-14),by=Math.round(F.y-C3.hurt.h-40);rect(ctx,bx,by,28,4,OL);rect(ctx,bx+1,by+1,Math.round(26*k),2,k>=1?'#ff6a3c':'#ffd23c')}
   if((F.ctr||0)>0){const C2=CHARS[F.ch];ctx.save();ctx.globalAlpha=0.45+0.3*Math.sin((view.fr||0)*0.6);ctx.strokeStyle='#7ad8ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(F.x,F.y-C2.hurt.h/2,C2.hurt.w/2+10,C2.hurt.h/2+8,0,0,7);ctx.stroke();ctx.restore()}
   ctx.globalAlpha=1;
@@ -717,6 +719,7 @@ function render(ctx0,view,meId){
   if(p.bolt){let s=p.seed,yy=p.y-480,xx=p.x;const pts=[[xx,yy]];while(yy<p.y){yy+=24;s=(s*16807)%2147483647;xx=p.x+((s%100)/100-0.5)*p.w*1.6;pts.push([xx,Math.min(yy,p.y)])}
    ctx.globalAlpha=k;for(const [lw,c] of [[p.big?16:9,'rgba(160,184,255,0.5)'],[p.big?8:4,'#fff6a0'],[p.big?3:2,'#ffffff']]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const q of pts)ctx.lineTo(q[0],q[1]);ctx.stroke()}ctx.globalAlpha=1;continue}
   if(p.sbeam){const top=(FX.sun?FX.sun.y:FX.eye?FX.eye.y:p.y-300)+10,k=p.w||1;ctx.globalAlpha=0.35;rect(ctx,p.x-30*k,top,60*k,p.y-top+8,'#ffe080');ctx.globalAlpha=0.7;rect(ctx,p.x-16*k,top,32*k,p.y-top+8,'#fff0b0');ctx.globalAlpha=1;rect(ctx,p.x-6*k,top,12*k,p.y-top+8,'#ffffff');continue}
+  if(p.lz){const k=p.life/p.ml;ctx.save();ctx.lineCap='round';ctx.globalAlpha=0.35*k;ctx.strokeStyle='#ff2030';ctx.lineWidth=14*k+2;ctx.beginPath();ctx.moveTo(p.x0,p.y0);ctx.lineTo(p.x1,p.y1);ctx.stroke();ctx.globalAlpha=k;ctx.lineWidth=6*k+1;ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=2*k+1;ctx.stroke();ctx.restore();continue}
   if(p.tflip){const a=(p.ml-p.life)*0.35*p.d;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);rect(ctx,-21,-4,42,7,OL);rect(ctx,-20,-3,40,5,'#ffffff');for(let i=-18;i<19;i+=6)rect(ctx,i,0,3,2,'#d84a6a');rect(ctx,-2,3,4,16,OL);rect(ctx,-1,3,2,15,'#6a3a1a');ctx.restore();continue}
   if(p.geyser){const g=Math.min(1,(p.ml-p.life)/6),h=180*g*(0.6+0.4*k),w=34;ctx.globalAlpha=Math.min(1,k*2);
    rect(ctx,p.x-w/2-2,p.y-h-2,w+4,h+2,OL);rect(ctx,p.x-w/2,p.y-h,w,h,k>0.5?'#1a1a1a':'#c89a20');rect(ctx,p.x-w/4,p.y-h,w/4,h,k>0.5?'#3a3a3a':'#ffd040');disc(ctx,p.x,p.y-h,w*0.7,k>0.5?'#2a2a2a':'#ffd040');ctx.globalAlpha=1;continue}
@@ -866,7 +869,7 @@ function drawHUD(ctx,view,meId){
   {const bx=x0+pw-16,by=py0-6;ctx.fillStyle='rgba(20,10,30,0.85)';ctx.fillRect(bx,by,16,16);ctx.strokeStyle=F.bag?'#5ae0c8':'#4a3a5a';ctx.lineWidth=1;ctx.strokeRect(bx+0.5,by+0.5,15,15);
    if(F.bag){ctx.save();ctx.translate(bx+8,by+15);ctx.scale(0.8,0.8);drawItemIcon(ctx,F.bag,0,0,0);ctx.restore()}
    const hk=holdK(F);if(hk){ctx.save();ctx.translate(bx-12,by+15);ctx.scale(0.8,0.8);drawItemIcon(ctx,hk,0,0,0);ctx.restore();
-    if(hk==='revolver'){const am=typeof F.hold==='object'?F.hold.ammo:F.ammo;ctx.font='9px Galmuri9, monospace';ctx.textAlign='right';ctx.fillStyle='#ffe066';ctx.fillText('x'+am,bx-20,by+12)}}}
+   }}
   if(F.gone||F.out){ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(x0,y0,pw,40);ctx.fillStyle=F.gone?'#fff':'#ff6060';ctx.textAlign='center';ctx.fillText(F.gone?'나감':'탈락',x0+pw/2,y0+24)}
  });
  // 타이머

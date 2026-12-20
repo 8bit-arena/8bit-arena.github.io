@@ -63,9 +63,9 @@ function placeFighters(G){
  G.projs=[];G.items=[];G.itemT=itemDelay();
 }
 // ===== 아이템 =====
-// 무기류(리볼버)/투척류(폭탄): 손에 듦 → 다른 기술 못 씀, 공격 짧게=사용, 공격 꾹=버리기(던짐)
+// 무기류(레이저총)/투척류(폭탄): 손에 듦 → 다른 기술 못 씀, 공격 짧게=사용, 공격 꾹=버리기(던짐)
 // 사용류(카운터 어택/회복제): 아이템칸(1칸)에 들어감 → 아이템 키로 사용
-const ITEM_MAX=3,ITEM_KINDS=['bomb','revolver','counter','heal'],HAND_ITEMS={bomb:1,revolver:1},TOSS_HOLD=18;
+const ITEM_MAX=3,ITEM_KINDS=['bomb','laser','counter','heal'],HAND_ITEMS={bomb:1,laser:1},TOSS_HOLD=8; // v1.6: 꾹 누르면 0.13초 만에 던지기 준비
 const itemDelay=()=>600+Math.floor(Math.random()*601); // 10~20초
 function spawnItem(G){
  const surf=[...solids(),...STAGE.plats.filter(p=>!p.mx)];const s=surf[Math.random()*surf.length|0];
@@ -84,7 +84,7 @@ function stepItems(G){
   // 줍기: 몸에 닿으면 자동
   if(!I.dead)for(const F of G.fighters){if(F.gone||F.st==='dead'||F.st==='hit')continue;const C=CHAR(F);
    if(Math.abs(F.x-I.x)<C.hurt.w/2+10&&I.y>F.y-C.hurt.h-8&&I.y<F.y+8){
-    if(HAND_ITEMS[I.k]&&!F.hold){F.hold={k:I.k,ammo:I.k==='revolver'?6:1};F.atkH=0;F.icd=6}
+    if(HAND_ITEMS[I.k]&&!F.hold){F.hold={k:I.k,ammo:1};F.atkH=0;F.icd=6}
     else if(!HAND_ITEMS[I.k]&&!F.bag)F.bag=I.k;else continue;
     I.dead=1;G.events.push({e:'pick',x:I.x,y:I.y-10,k:I.k});break}}
  }
@@ -100,13 +100,20 @@ function itemControl(G,F,h,p,dir){ // 손에 아이템을 든 동안 공격 키 
  F.icd=F.icd||0;F.atkH=F.atkH||0;if(F.icd>0)F.icd--;
  const down=!!(h&ATK_BITS)||!!(p&ATK_BITS);
  if(F.hold.k==='bomb'){if((p&ATK_BITS)&&F.icd<=0)startThrow(G,F,dir);return} // 폭탄: 누르는 순간부터 던지기 준비
- // 리볼버: 짧게 누르면 발사, 꾹 누르면 던져 버리기 준비
+ // 레이저총: 짧게 누르면 붉은 레이저 한 발(꿰뚫음), 꾹 누르면 던져 버리기 준비
  if(down){if(F.atkH>=0)F.atkH++;if(F.atkH>=TOSS_HOLD){F.atkH=-1;startThrow(G,F,dir)}}
  else{
   if(F.atkH>0&&F.icd<=0){const v=aimVec(F,0);if(Math.abs(v.x)>0.15)F.face=v.x>0?1:-1;
-   spawnProj(G,F,{k:'bullet',dx:20,dy:-33,vx:0,vy:0,life:45,r:4,dmg:6,kb:2.5,kbg:4,ang:18});const B=G.projs[G.projs.length-1];B.x=F.x+v.x*20;B.y=F.y-33+v.y*20;B.vx=v.x*13;B.vy=v.y*13;
-   F.hold.ammo--;F.icd=28;G.events.push({e:'shot',x:B.x,y:B.y,d:F.face});if(F.hold.ammo<=0)F.hold=null}
+   fireLaser(G,F,v);F.hold=null;F.icd=10;F.st='tend';F.lag=14;F.an=0}
   F.atkH=0}
+}
+function fireLaser(G,F,v){ // 붉은 레이저: 조준 방향으로 즉시 뻗어 나가는 광선, 닿은 상대 모두 맞음
+ const L=520,x0=F.x+v.x*18,y0=F.y-33+v.y*18,x1=x0+v.x*L,y1=y0+v.y*L;
+ G.events.push({e:'laser',x0,y0,x1,y1});
+ for(const T of G.fighters){if(T===F||T.st==='dead'||T.gone)continue;const h=hurtRect(T);
+  let hit=false;for(let i=0;i<=52&&!hit;i++){const px=x0+(x1-x0)*i/52,py=y0+(y1-y0)*i/52;if(px>h.x-5&&px<h.x+h.w+5&&py>h.y-5&&py<h.y+h.h+5)hit=true}
+  if(!hit)continue;if(T.ctr>0){T.ctr=0;T.inv=Math.max(T.inv,20);shieldStun(G,T,F);continue}if(T.inv>0)continue;
+  applyHit(G,F,T,{dmg:16,kb:8.5,kbg:10,ang:Math.round(Math.max(10,Math.min(80,-Math.atan2(v.y,Math.abs(v.x))*180/Math.PI+20)))},v.x>=0?1:-1,T.x,T.y-26,false)}
 }
 // 던지기: 준비하는 동안 제자리에 멈춤(공중이면 수직 낙하), 방향만 바꿀 수 있고 취소 불가. 오래 누를수록 빨리 날아감
 function startThrow(G,F,dir){if(dir)F.face=dir;F.st='throw';F.thrT=0;F.an=0;F.vx=0;F.mv=null}
@@ -114,8 +121,8 @@ function stepThrow(G,F,h,dir,act){
  if(dir&&act)F.face=dir;F.vx=0;F.thrT++;
  physics(G,F,GRAV,0);F.vx=0;
  const down=!!(h&ATK_BITS);
- if((!down&&F.thrT>=6)||F.thrT>=90){ // 손을 떼면 던짐 (너무 오래 누르면 자동으로 던짐)
-  const k=Math.min(F.thrT,60)/60,spd=5+k*9,v=aimVec(F,0.35);if(Math.abs(v.x)>0.15)F.face=v.x>0?1:-1;
+ if((!down&&F.thrT>=2)||F.thrT>=90){ // 손을 떼면 던짐 (너무 오래 누르면 자동으로 던짐)
+  const k=Math.min(F.thrT,30)/30,spd=7+k*7,v=aimVec(F,0.35);if(Math.abs(v.x)>0.15)F.face=v.x>0?1:-1;
   const it=F.hold?F.hold.k:'bomb',bomb=it==='bomb';
   spawnProj(G,F,{k:bomb?'bomb':'toss',dx:12,dy:-34,vx:0,vy:0,gr:bomb?0.32:0.3,life:150,r:bomb?7:8,dmg:bomb?16:5,kb:bomb?8:3,kbg:bomb?11:3,ang:bomb?50:35});
   const P=G.projs[G.projs.length-1];P.x=F.x+v.x*14;P.y=F.y-34+v.y*14;P.vx=v.x*spd;P.vy=v.y*spd;if(!bomb)P.it=it;

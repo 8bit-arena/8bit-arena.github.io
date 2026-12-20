@@ -6,7 +6,7 @@ const LOBBY_K=0.55,SFX_K=0.7; // 로비 음악과 효과음 기본 크기 (바 1
 function setVol(kind,v){v=Math.max(0,Math.min(100,Math.round(v/5)*5));if(kind==='bgm'){VOL_BGM=v;if(BGM)BGM.volume=v/100*LOBBY_K;if(BAT)BAT.volume=v/100*LOBBY_K*0.5;bgmUpdate()}else VOL_SFX=v;try{localStorage.setItem(kind==='bgm'?'pxVolBgm':'pxVolSfx',v)}catch(e){}return v}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();loadSounds()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 // 녹음된 효과음 (sounds 폴더). 못 불러오면 합성음으로 대신함
-const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill',ui1:'ui_click1.wav',ui2:'ui_click2.wav'};
+const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill',ui1:'ui_click1.wav',ui2:'ui_click2.wav',pick:'get_item'};
 function loadSounds(){if(!AC||loadSounds.done)return;loadSounds.done=1;
  for(const k in SND_FILES)fetch('sounds/'+SND_FILES[k]+(SND_FILES[k].includes('.')?'':'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SND[k]=buf}).catch(()=>{})}
 function playS(k,vol){const a=ac();if(!a)return true;if(MUTE||!VOL_SFX)return true;if(!SND[k])return false;
@@ -50,7 +50,8 @@ function sfx(k,p){
   case 'attack':if(now-(sfx.la||0)<40)return;sfx.la=now;if(!playS('attack',0.6))noise(0.05,0.12,3000);break;
   case 'ready':if(!playS('ready',0.5))tone('square',523,1046,0.15,0.04);break;
   case 'boom':noise(0.6,0.6,900);tone('sine',120,30,0.6,0.5);break;
-  case 'pick':tone('square',700,1400,0.08,0.05);tone('square',1050,1600,0.08,0.04,0.06);break;
+  case 'pick':if(playS('pick',0.8))break;tone('square',700,1400,0.08,0.05);tone('square',1050,1600,0.08,0.04,0.06);break;
+  case 'laser':noise(0.1,0.25,6000);tone('sawtooth',1800,200,0.25,0.12);tone('square',900,120,0.3,0.06,0.02);break;
   case 'shot':noise(0.12,0.4,4000);tone('square',300,60,0.1,0.12);break;
   case 'shield':tone('sine',900,300,0.3,0.12);tone('square',1400,700,0.15,0.05);break;
   case 'heal':tone('triangle',520,780,0.15,0.1);tone('triangle',780,1170,0.2,0.08,0.12);break;

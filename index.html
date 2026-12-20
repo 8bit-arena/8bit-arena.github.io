@@ -107,7 +107,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
   모두 <b>목숨 3개</b>로 시작해요. 화면 밖으로 날아가면 목숨이 하나 줄고, <b>목숨을 다 잃으면 탈락</b>이에요. 마지막까지 남은 사람이 라운드 승리, 90초가 다 되면 목숨이 가장 많이 남은 사람이 승리, <b>2라운드 먼저 이기면 최종 승리!</b>
   공격을 맞히거나 맞으면 필살기 게이지가 차고, 가득 차면 필살기를 쓸 수 있어요. 게이지는 <b>2칸</b>까지 쌓여요. 1칸이면 필살기, <b>2칸이 꽉 차면 필살기 버튼이 무조건 더 강하고 화려한 초필살</b>로 나가요. (필살기로 맞힌 건 게이지가 안 차고, 라운드마다 게이지는 0부터)<br><br>
   <b>아이템</b> (맵 고르는 곳에서 끄고 켤 수 있어요) 10~20초마다 하나씩 떨어지고, 맵에는 최대 3개까지 있어요. 몸에 닿으면 주워요.<br>
-  &nbsp;· 💣 <b>폭탄</b>, 🔫 <b>리볼버(6발)</b>: 손에 들고 있는 동안은 기술 대신 폭탄은 공격 키를 누르고 있으면 던질 준비(제자리에 멈춤, 오래 누를수록 멀리), 떼면 던져요. 리볼버는 공격 키로 쏘고, <b>꾹</b> 누르면 던져 버려요(맞으면 5 데미지). 방향키(위/아래/좌/우, 두 개 같이 누르면 대각선)로 조준해요, 모바일은 조이스틱 방향<br>
+  &nbsp;· 💣 <b>폭탄</b>, 🔴 <b>레이저총(1발)</b>: 손에 들고 있는 동안은 기술 대신 폭탄은 공격 키를 누르면 바로 던질 준비(제자리에 멈춤, 오래 누를수록 멀리), 떼면 던져요. 레이저총은 공격 키를 짧게 누르면 붉은 레이저를 한 발 쏘고(뚫고 나가요, 16 데미지), <b>꾹</b> 누르면 던져 버려요(맞으면 5 데미지). 방향키(위/아래/좌/우, 두 개 같이 누르면 대각선)로 조준해요, 모바일은 조이스틱 방향<br>
   &nbsp;· 🛡 <b>에너지 쉴드</b>, ➕ <b>회복제</b>: 아이템칸(1칸)에 들어가고 <b>아이템 키(L/Q, 모바일 '템')</b>로 사용. 에너지 쉴드는 0.5초 동안 켜지고, 그동안 맞으면 피해를 무시하고 때린 상대가 1초 기절(맞으면 바로 풀림), 회복제는 체력 20 회복<br>
   &nbsp;· 아이템은 다음 라운드로 넘어가지 않아요<br><br>
   <b>간단 조작</b> 공격 버튼 하나에 방향을 섞으면 기술 4개가 나가요.<br>
@@ -160,7 +160,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.5.3</div>
+<div class="ver">v1.6</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -915,9 +915,9 @@ function placeFighters(G){
  G.projs=[];G.items=[];G.itemT=itemDelay();
 }
 // ===== 아이템 =====
-// 무기류(리볼버)/투척류(폭탄): 손에 듦 → 다른 기술 못 씀, 공격 짧게=사용, 공격 꾹=버리기(던짐)
+// 무기류(레이저총)/투척류(폭탄): 손에 듦 → 다른 기술 못 씀, 공격 짧게=사용, 공격 꾹=버리기(던짐)
 // 사용류(카운터 어택/회복제): 아이템칸(1칸)에 들어감 → 아이템 키로 사용
-const ITEM_MAX=3,ITEM_KINDS=['bomb','revolver','counter','heal'],HAND_ITEMS={bomb:1,revolver:1},TOSS_HOLD=18;
+const ITEM_MAX=3,ITEM_KINDS=['bomb','laser','counter','heal'],HAND_ITEMS={bomb:1,laser:1},TOSS_HOLD=8; // v1.6: 꾹 누르면 0.13초 만에 던지기 준비
 const itemDelay=()=>600+Math.floor(Math.random()*601); // 10~20초
 function spawnItem(G){
  const surf=[...solids(),...STAGE.plats.filter(p=>!p.mx)];const s=surf[Math.random()*surf.length|0];
@@ -936,7 +936,7 @@ function stepItems(G){
   // 줍기: 몸에 닿으면 자동
   if(!I.dead)for(const F of G.fighters){if(F.gone||F.st==='dead'||F.st==='hit')continue;const C=CHAR(F);
    if(Math.abs(F.x-I.x)<C.hurt.w/2+10&&I.y>F.y-C.hurt.h-8&&I.y<F.y+8){
-    if(HAND_ITEMS[I.k]&&!F.hold){F.hold={k:I.k,ammo:I.k==='revolver'?6:1};F.atkH=0;F.icd=6}
+    if(HAND_ITEMS[I.k]&&!F.hold){F.hold={k:I.k,ammo:1};F.atkH=0;F.icd=6}
     else if(!HAND_ITEMS[I.k]&&!F.bag)F.bag=I.k;else continue;
     I.dead=1;G.events.push({e:'pick',x:I.x,y:I.y-10,k:I.k});break}}
  }
@@ -952,13 +952,20 @@ function itemControl(G,F,h,p,dir){ // 손에 아이템을 든 동안 공격 키 
  F.icd=F.icd||0;F.atkH=F.atkH||0;if(F.icd>0)F.icd--;
  const down=!!(h&ATK_BITS)||!!(p&ATK_BITS);
  if(F.hold.k==='bomb'){if((p&ATK_BITS)&&F.icd<=0)startThrow(G,F,dir);return} // 폭탄: 누르는 순간부터 던지기 준비
- // 리볼버: 짧게 누르면 발사, 꾹 누르면 던져 버리기 준비
+ // 레이저총: 짧게 누르면 붉은 레이저 한 발(꿰뚫음), 꾹 누르면 던져 버리기 준비
  if(down){if(F.atkH>=0)F.atkH++;if(F.atkH>=TOSS_HOLD){F.atkH=-1;startThrow(G,F,dir)}}
  else{
   if(F.atkH>0&&F.icd<=0){const v=aimVec(F,0);if(Math.abs(v.x)>0.15)F.face=v.x>0?1:-1;
-   spawnProj(G,F,{k:'bullet',dx:20,dy:-33,vx:0,vy:0,life:45,r:4,dmg:6,kb:2.5,kbg:4,ang:18});const B=G.projs[G.projs.length-1];B.x=F.x+v.x*20;B.y=F.y-33+v.y*20;B.vx=v.x*13;B.vy=v.y*13;
-   F.hold.ammo--;F.icd=28;G.events.push({e:'shot',x:B.x,y:B.y,d:F.face});if(F.hold.ammo<=0)F.hold=null}
+   fireLaser(G,F,v);F.hold=null;F.icd=10;F.st='tend';F.lag=14;F.an=0}
   F.atkH=0}
+}
+function fireLaser(G,F,v){ // 붉은 레이저: 조준 방향으로 즉시 뻗어 나가는 광선, 닿은 상대 모두 맞음
+ const L=520,x0=F.x+v.x*18,y0=F.y-33+v.y*18,x1=x0+v.x*L,y1=y0+v.y*L;
+ G.events.push({e:'laser',x0,y0,x1,y1});
+ for(const T of G.fighters){if(T===F||T.st==='dead'||T.gone)continue;const h=hurtRect(T);
+  let hit=false;for(let i=0;i<=52&&!hit;i++){const px=x0+(x1-x0)*i/52,py=y0+(y1-y0)*i/52;if(px>h.x-5&&px<h.x+h.w+5&&py>h.y-5&&py<h.y+h.h+5)hit=true}
+  if(!hit)continue;if(T.ctr>0){T.ctr=0;T.inv=Math.max(T.inv,20);shieldStun(G,T,F);continue}if(T.inv>0)continue;
+  applyHit(G,F,T,{dmg:16,kb:8.5,kbg:10,ang:Math.round(Math.max(10,Math.min(80,-Math.atan2(v.y,Math.abs(v.x))*180/Math.PI+20)))},v.x>=0?1:-1,T.x,T.y-26,false)}
 }
 // 던지기: 준비하는 동안 제자리에 멈춤(공중이면 수직 낙하), 방향만 바꿀 수 있고 취소 불가. 오래 누를수록 빨리 날아감
 function startThrow(G,F,dir){if(dir)F.face=dir;F.st='throw';F.thrT=0;F.an=0;F.vx=0;F.mv=null}
@@ -966,8 +973,8 @@ function stepThrow(G,F,h,dir,act){
  if(dir&&act)F.face=dir;F.vx=0;F.thrT++;
  physics(G,F,GRAV,0);F.vx=0;
  const down=!!(h&ATK_BITS);
- if((!down&&F.thrT>=6)||F.thrT>=90){ // 손을 떼면 던짐 (너무 오래 누르면 자동으로 던짐)
-  const k=Math.min(F.thrT,60)/60,spd=5+k*9,v=aimVec(F,0.35);if(Math.abs(v.x)>0.15)F.face=v.x>0?1:-1;
+ if((!down&&F.thrT>=2)||F.thrT>=90){ // 손을 떼면 던짐 (너무 오래 누르면 자동으로 던짐)
+  const k=Math.min(F.thrT,30)/30,spd=7+k*7,v=aimVec(F,0.35);if(Math.abs(v.x)>0.15)F.face=v.x>0?1:-1;
   const it=F.hold?F.hold.k:'bomb',bomb=it==='bomb';
   spawnProj(G,F,{k:bomb?'bomb':'toss',dx:12,dy:-34,vx:0,vy:0,gr:bomb?0.32:0.3,life:150,r:bomb?7:8,dmg:bomb?16:5,kb:bomb?8:3,kbg:bomb?11:3,ang:bomb?50:35});
   const P=G.projs[G.projs.length-1];P.x=F.x+v.x*14;P.y=F.y-34+v.y*14;P.vx=v.x*spd;P.vy=v.y*spd;if(!bomb)P.it=it;
@@ -1338,7 +1345,7 @@ const LOBBY_K=0.55,SFX_K=0.7; // 로비 음악과 효과음 기본 크기 (바 1
 function setVol(kind,v){v=Math.max(0,Math.min(100,Math.round(v/5)*5));if(kind==='bgm'){VOL_BGM=v;if(BGM)BGM.volume=v/100*LOBBY_K;if(BAT)BAT.volume=v/100*LOBBY_K*0.5;bgmUpdate()}else VOL_SFX=v;try{localStorage.setItem(kind==='bgm'?'pxVolBgm':'pxVolSfx',v)}catch(e){}return v}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();loadSounds()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 // 녹음된 효과음 (sounds 폴더). 못 불러오면 합성음으로 대신함
-const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill',ui1:'ui_click1.wav',ui2:'ui_click2.wav'};
+const SND={},SND_FILES={attack:'attack',fight:'fight',ko:'ko',ready:'ready',sp:'ultimate_skill',ui1:'ui_click1.wav',ui2:'ui_click2.wav',pick:'get_item'};
 function loadSounds(){if(!AC||loadSounds.done)return;loadSounds.done=1;
  for(const k in SND_FILES)fetch('sounds/'+SND_FILES[k]+(SND_FILES[k].includes('.')?'':'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SND[k]=buf}).catch(()=>{})}
 function playS(k,vol){const a=ac();if(!a)return true;if(MUTE||!VOL_SFX)return true;if(!SND[k])return false;
@@ -1382,7 +1389,8 @@ function sfx(k,p){
   case 'attack':if(now-(sfx.la||0)<40)return;sfx.la=now;if(!playS('attack',0.6))noise(0.05,0.12,3000);break;
   case 'ready':if(!playS('ready',0.5))tone('square',523,1046,0.15,0.04);break;
   case 'boom':noise(0.6,0.6,900);tone('sine',120,30,0.6,0.5);break;
-  case 'pick':tone('square',700,1400,0.08,0.05);tone('square',1050,1600,0.08,0.04,0.06);break;
+  case 'pick':if(playS('pick',0.8))break;tone('square',700,1400,0.08,0.05);tone('square',1050,1600,0.08,0.04,0.06);break;
+  case 'laser':noise(0.1,0.25,6000);tone('sawtooth',1800,200,0.25,0.12);tone('square',900,120,0.3,0.06,0.02);break;
   case 'shot':noise(0.12,0.4,4000);tone('square',300,60,0.1,0.12);break;
   case 'shield':tone('sine',900,300,0.3,0.12);tone('square',1400,700,0.15,0.05);break;
   case 'heal':tone('triangle',520,780,0.15,0.1);tone('triangle',780,1170,0.2,0.08,0.12);break;
@@ -1676,6 +1684,7 @@ function drawItemIcon(ctx,k,x,y,t){ // x,y = 아랫면 가운데
  x=Math.round(x);y=Math.round(y);
  if(k==='bomb'){disc(ctx,x,y-6,7,OL);disc(ctx,x,y-6,6,'#2a2a38');rect(ctx,x-3,y-10,2,2,'#6a6a80');rect(ctx,x+1,y-15,3,3,OL);rect(ctx,x+2,y-14,1,2,'#c8a060');
   if(((t||0)>>2)%2)rect(ctx,x+2,y-17,2,2,'#ffd23c');else rect(ctx,x+3,y-18,1,1,'#ff6a3c')}
+ else if(k==='laser'){rect(ctx,x-10,y-12,20,7,OL);rect(ctx,x-9,y-11,18,5,'#e8e8f0');rect(ctx,x-9,y-11,18,1,'#ffffff');rect(ctx,x+5,y-10,4,3,'#ff2030');rect(ctx,x-6,y-10,6,2,'#ff6a70');rect(ctx,x-9,y-6,6,7,OL);rect(ctx,x-8,y-5,4,5,'#3a3a48');rect(ctx,x-2,y-6,3,3,OL)}
  else if(k==='revolver'){rect(ctx,x-9,y-11,18,6,OL);rect(ctx,x-8,y-10,16,4,'#a8b0c0');rect(ctx,x-8,y-10,16,1,'#e0e4f0');rect(ctx,x-3,y-11,5,6,'#7a8090');rect(ctx,x-9,y-6,6,7,OL);rect(ctx,x-8,y-5,4,5,'#8a5a30');rect(ctx,x-2,y-6,3,3,OL)}
  else if(k==='counter'){ctx.fillStyle=OL;ctx.beginPath();ctx.moveTo(x-8,y-15);ctx.lineTo(x+8,y-15);ctx.lineTo(x+8,y-7);ctx.lineTo(x,y);ctx.lineTo(x-8,y-7);ctx.fill();
   ctx.fillStyle='#3a8adf';ctx.beginPath();ctx.moveTo(x-7,y-14);ctx.lineTo(x+7,y-14);ctx.lineTo(x+7,y-7);ctx.lineTo(x,y-1);ctx.lineTo(x-7,y-7);ctx.fill();
@@ -1899,6 +1908,7 @@ function onEvent(ev,view){
   case 'shake':FX.shake=Math.max(FX.shake,ev.p);break;
   case 'boom':burst(ev.x,ev.y,26,['#ffffff','#ffd23c','#ff6a3c','#5a5a6a'],5,26,4,0.05);FX.parts.push({x:ev.x,y:ev.y,ring:1,r:44,c:'#ffb040',life:14,ml:14});FX.flash=Math.max(FX.flash,3);sfx('boom');break;
   case 'pick':burst(ev.x,ev.y,8,['#fff6c0','#ffffff'],2,14,2,-0.03);sfx('pick');break;
+  case 'laser':FX.parts.push({lz:1,x0:ev.x0,y0:ev.y0,x1:ev.x1,y1:ev.y1,life:16,ml:16});burst(ev.x0,ev.y0,8,['#ff2030','#ffffff','#ff8a90'],3,12,2,0);FX.flash=Math.max(FX.flash,2);FX.shake=Math.max(FX.shake,4);sfx('laser');break;
   case 'shot':burst(ev.x,ev.y,5,['#ffffff','#ffe066'],2.5,8,2,0);sfx('shot');break;
   case 'shield':FX.parts.push({x:ev.x,y:ev.y,ring:1,r:34,c:'#7ad8ff',life:16,ml:16});burst(ev.x,ev.y,16,['#7ad8ff','#ffffff','#3a8adf'],3.5,18,2,0);FX.flash=Math.max(FX.flash,2);sfx('shield');break;
   case 'heal':burst(ev.x,ev.y,14,['#60ff80','#c0ffd0','#ffffff'],2,24,2,-0.06);sfx('heal');break;
@@ -2065,7 +2075,7 @@ function render(ctx0,view,meId){
   if((F.gauge||0)>=100)drawAura(ctx,F,view.fr||0);
   const W2=drawFighter(ctx,F,{flash});
   if(F.st==='hit'&&F.pz==='wrap'){const Cw=CHARS[F.ch],hh=Cw.hurt.h,hw=Cw.hurt.w/2+2;for(let i=0;i<8;i++){const yy=F.y-hh+4+i*(hh-6)/8+((view.fr>>3)%2);seg(ctx,F.x-hw,yy+(i%2?3:0),F.x+hw,yy+(i%2?0:3),5,OL);seg(ctx,F.x-hw,yy+(i%2?3:0),F.x+hw,yy+(i%2?0:3),3,'#f0e8d0')}}
-  {const hk=holdK(F);if(hk&&W2&&W2.fh){if(hk==='revolver'){ctx.save();ctx.translate(W2.fh.x,W2.fh.y);ctx.scale(F.face||1,1);drawItemIcon(ctx,'revolver',3,6,0);ctx.restore()}else drawItemIcon(ctx,hk,W2.fh.x,W2.fh.y+5,view.fr)}}
+  {const hk=holdK(F);if(hk&&W2&&W2.fh){if(hk==='laser'){ctx.save();ctx.translate(W2.fh.x,W2.fh.y);ctx.scale(F.face||1,1);drawItemIcon(ctx,'laser',3,6,0);ctx.restore()}else drawItemIcon(ctx,hk,W2.fh.x,W2.fh.y+5,view.fr)}}
   if(F.st==='throw'){const k=Math.min(1,(F.thrT||0)/60),C3=CHARS[F.ch],bx=Math.round(F.x-14),by=Math.round(F.y-C3.hurt.h-40);rect(ctx,bx,by,28,4,OL);rect(ctx,bx+1,by+1,Math.round(26*k),2,k>=1?'#ff6a3c':'#ffd23c')}
   if((F.ctr||0)>0){const C2=CHARS[F.ch];ctx.save();ctx.globalAlpha=0.45+0.3*Math.sin((view.fr||0)*0.6);ctx.strokeStyle='#7ad8ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(F.x,F.y-C2.hurt.h/2,C2.hurt.w/2+10,C2.hurt.h/2+8,0,0,7);ctx.stroke();ctx.restore()}
   ctx.globalAlpha=1;
@@ -2112,6 +2122,7 @@ function render(ctx0,view,meId){
   if(p.bolt){let s=p.seed,yy=p.y-480,xx=p.x;const pts=[[xx,yy]];while(yy<p.y){yy+=24;s=(s*16807)%2147483647;xx=p.x+((s%100)/100-0.5)*p.w*1.6;pts.push([xx,Math.min(yy,p.y)])}
    ctx.globalAlpha=k;for(const [lw,c] of [[p.big?16:9,'rgba(160,184,255,0.5)'],[p.big?8:4,'#fff6a0'],[p.big?3:2,'#ffffff']]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const q of pts)ctx.lineTo(q[0],q[1]);ctx.stroke()}ctx.globalAlpha=1;continue}
   if(p.sbeam){const top=(FX.sun?FX.sun.y:FX.eye?FX.eye.y:p.y-300)+10,k=p.w||1;ctx.globalAlpha=0.35;rect(ctx,p.x-30*k,top,60*k,p.y-top+8,'#ffe080');ctx.globalAlpha=0.7;rect(ctx,p.x-16*k,top,32*k,p.y-top+8,'#fff0b0');ctx.globalAlpha=1;rect(ctx,p.x-6*k,top,12*k,p.y-top+8,'#ffffff');continue}
+  if(p.lz){const k=p.life/p.ml;ctx.save();ctx.lineCap='round';ctx.globalAlpha=0.35*k;ctx.strokeStyle='#ff2030';ctx.lineWidth=14*k+2;ctx.beginPath();ctx.moveTo(p.x0,p.y0);ctx.lineTo(p.x1,p.y1);ctx.stroke();ctx.globalAlpha=k;ctx.lineWidth=6*k+1;ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=2*k+1;ctx.stroke();ctx.restore();continue}
   if(p.tflip){const a=(p.ml-p.life)*0.35*p.d;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);rect(ctx,-21,-4,42,7,OL);rect(ctx,-20,-3,40,5,'#ffffff');for(let i=-18;i<19;i+=6)rect(ctx,i,0,3,2,'#d84a6a');rect(ctx,-2,3,4,16,OL);rect(ctx,-1,3,2,15,'#6a3a1a');ctx.restore();continue}
   if(p.geyser){const g=Math.min(1,(p.ml-p.life)/6),h=180*g*(0.6+0.4*k),w=34;ctx.globalAlpha=Math.min(1,k*2);
    rect(ctx,p.x-w/2-2,p.y-h-2,w+4,h+2,OL);rect(ctx,p.x-w/2,p.y-h,w,h,k>0.5?'#1a1a1a':'#c89a20');rect(ctx,p.x-w/4,p.y-h,w/4,h,k>0.5?'#3a3a3a':'#ffd040');disc(ctx,p.x,p.y-h,w*0.7,k>0.5?'#2a2a2a':'#ffd040');ctx.globalAlpha=1;continue}
@@ -2261,7 +2272,7 @@ function drawHUD(ctx,view,meId){
   {const bx=x0+pw-16,by=py0-6;ctx.fillStyle='rgba(20,10,30,0.85)';ctx.fillRect(bx,by,16,16);ctx.strokeStyle=F.bag?'#5ae0c8':'#4a3a5a';ctx.lineWidth=1;ctx.strokeRect(bx+0.5,by+0.5,15,15);
    if(F.bag){ctx.save();ctx.translate(bx+8,by+15);ctx.scale(0.8,0.8);drawItemIcon(ctx,F.bag,0,0,0);ctx.restore()}
    const hk=holdK(F);if(hk){ctx.save();ctx.translate(bx-12,by+15);ctx.scale(0.8,0.8);drawItemIcon(ctx,hk,0,0,0);ctx.restore();
-    if(hk==='revolver'){const am=typeof F.hold==='object'?F.hold.ammo:F.ammo;ctx.font='9px Galmuri9, monospace';ctx.textAlign='right';ctx.fillStyle='#ffe066';ctx.fillText('x'+am,bx-20,by+12)}}}
+   }}
   if(F.gone||F.out){ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(x0,y0,pw,40);ctx.fillStyle=F.gone?'#fff':'#ff6060';ctx.textAlign='center';ctx.fillText(F.gone?'나감':'탈락',x0+pw/2,y0+24)}
  });
  // 타이머
@@ -2394,7 +2405,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.5.3';
+const VERSION='1.6';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
