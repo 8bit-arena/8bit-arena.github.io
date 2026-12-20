@@ -959,7 +959,8 @@ function drawHUD(ctx,view,meId){
   ctx.fillStyle='rgba(20,10,30,0.78)';ctx.fillRect(x0,py0,14+WIN_ROUNDS*9,9);
   for(let r=0;r<WIN_ROUNDS;r++){const px=x0+4+r*9,py=py0+2;rect(ctx,px,py,6,5,OL);rect(ctx,px+1,py+1,4,3,r<rw?'#ffd23c':'#4a3a5a')}
   // 아이템칸 (사용류) + 든 무기
-  {const bx=x0+pw-16,by=py0-6;ctx.fillStyle='rgba(20,10,30,0.85)';ctx.fillRect(bx,by,16,16);ctx.strokeStyle=F.bag?'#5ae0c8':'#4a3a5a';ctx.lineWidth=1;ctx.strokeRect(bx+0.5,by+0.5,15,15);
+  {const bx=x0+pw-16,by=top?py0:py0-6; // 모바일(위쪽 상태창)은 상태창 아래로 내려서 하트·체력 숫자를 안 가림
+  ctx.fillStyle='rgba(20,10,30,0.85)';ctx.fillRect(bx,by,16,16);ctx.strokeStyle=F.bag?'#5ae0c8':'#4a3a5a';ctx.lineWidth=1;ctx.strokeRect(bx+0.5,by+0.5,15,15);
    if(F.bag){ctx.save();ctx.translate(bx+8,by+15);ctx.scale(0.8,0.8);drawItemIcon(ctx,F.bag,0,0,0);ctx.restore()}
    const hk=holdK(F);if(hk){ctx.save();ctx.translate(bx-12,by+15);ctx.scale(0.8,0.8);drawItemIcon(ctx,hk,0,0,0);ctx.restore();
    }}
