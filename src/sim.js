@@ -158,6 +158,7 @@ const hurtRect=F=>{const h=CHAR(F).hurt;return {x:F.x-h.w/2,y:F.y-h.h,w:h.w,h:h.
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function hbRect(F,hb){const x=F.face>0?F.x+hb.x:F.x-hb.x-hb.w;return {x,y:F.y+hb.y,w:hb.w,h:hb.h}}
 
+const KB_ZERO=36; // 체력 0일 때 최소 넉백 (큰 맵은 더 크게)
 function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  const CA=CHAR(A),CT=CHAR(T);
  let dmg=hb.dmg*CA.atk/CT.def;
@@ -178,9 +179,12 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  let kb=(hb.kb+hb.kbg*r100*(1+0.7*r100))/CT.wt;
  if(hb.fin&&pct>=90)kb=Math.max(kb,(6+12*r100*(1+0.7*r100))/CT.wt); // 마무리 강화(죠지 실크해트): 남은 체력 10% 이하면 멀리 날림
  if(pct>=100)kb*=1.3;
+ const zero=pct>=100&&!hb.lock&&(hb.kb>0||hb.kbg>0); // 체력 0: 어떤 공격(약한 공격 포함)이든 크게 날아감
+ if(zero)kb=Math.max(kb,KB_ZERO*(1+0.72*((STAGE.s||1)-1))/CT.wt);
  if(pw)kb*=1.15;
  let ang=hb.ang;
  if(hb.air!==undefined&&A.mvAir)ang=hb.air;
+ if(zero&&ang>=0&&ang<38)ang=38; // 바닥에 끌리지 않게 비스듬히 위로
  if(ang<0&&T.gr)ang=Math.abs(ang)*0.6;
  const r=ang*Math.PI/180;
  T.vx=Math.cos(r)*kb*dirX;T.vy=-Math.sin(r)*kb;
