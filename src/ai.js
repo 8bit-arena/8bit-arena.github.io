@@ -30,16 +30,20 @@ function aiNearestFoe(G,F){let best=null,bd=1e9;for(const o of G.fighters){if(o=
 function aiRecMove(ch){ // 위로 가장 많이 올라가는 복귀기
  const m=AI_DATA.m[ch];let best=null,b=40;for(const k of ['1','2','3','4'])if(m[k].up&&m[k].my>b){b=m[k].my;best=k}return best}
 function aiSideMove(ch){const m=AI_DATA.m[ch];let best=null,b=60;for(const k of ['1','2','3','4'])if(Math.abs(m[k].mx)>b&&!m[k].wl){b=Math.abs(m[k].mx);best=k}return best}
+function aiHomeSolid(F){let best=null,bd=1e9;for(const m of solids()){if(m.rest)continue;const gx=F.x<m.x0?m.x0-F.x:F.x>m.x1?F.x-m.x1:0;const d=gx+Math.max(0,F.y-m.y)*0.5;if(d<bd){bd=d;best=m}}return best||STAGE.main}
 function aiEdgeSafe(F,dir){return overSolid(F.x+dir*26)}
 // 기술을 쓰고 난 뒤 위치가 무대 위인지 (돌진기/내려찍기로 자멸 방지)
 function aiMoveSafe(F,k,dir){
- const md=AI_DATA.m[F.ch][k];if(!md)return true;const m0=STAGE.main;
- if(F.gr){const g=md.gx||0;return g<25||(overSolid(F.x+dir*(g+18))&&overSolid(F.x+dir*g*0.5))}
- // 공중: 기술 동안 떨어지는 거리(dn)와 앞으로 가는 거리(mx)를 보고 무대 위에 남는지
- const ex=F.x+dir*md.mx;
- if(!overSolid(F.x)||F.y>m0.y-10)return md.dn<60&&overSolid(ex)&&md.my>=0;
- if(overSolid(ex)&&overSolid(F.x+dir*(md.mx+40)))return true;
- return md.dn<30&&Math.abs(md.mx)<30;
+ const md=AI_DATA.m[F.ch][k];if(!md)return true;
+ // 기술 동안 지나갈 길(앞으로 가는 거리 + 지금 속도)이 전부 땅 위인지 30px 간격으로 확인 (구멍 위로 돌진 금지)
+ const reach=Math.max(Math.abs(md.mx||0),md.gx||0),sl=F.vx*(F.gr?12:Math.min(md.len,40)),end=dir*(reach+(reach>25?30:12))+sl;
+ const n=Math.max(1,Math.ceil(Math.abs(end)/30));
+ for(let i=0;i<=n;i++)if(!overSolid(F.x+end*i/n))return false;
+ if(!F.gr&&sl*dir<0&&!overSolid(F.x+sl+(sl>0?20:-20)))return false; // 공중에서 밀려가는 쪽도 확인
+ if(F.gr)return true;
+ const hs=aiHomeSolid(F);
+ if(F.y>hs.y-10)return md.dn<60&&F.jumps>0; // 땅 높이보다 아래(무대 옆)면 떨어지는 기술 금지
+ return true;
 }
 // 상대 기술이 나를 곧 때릴지 (위협) 계산
 function aiThreat(G,F){
@@ -53,23 +57,28 @@ function aiInput(G,F,mem){
  const me=mem[F.id]||(mem[F.id]={t:0,q:[],react:8,cool:0,lastAtk:-99,usedSide:0,plan:null,dropT:0,jumpCd:0});me.t++;
  const out=(h,p,aim)=>({held:h|p,pressed:p,aim});
  if(F.gr){me.usedSide=0}
- if(me.q.length){const s=me.q.shift();return out(s.h,s.p,s.a)}
+ if(me.q.length){const s=me.q.shift();return out(s.h|(s.hh||0),s.p,s.a)}
  const S=AI_STYLE[F.ch]||{st:'bal',ideal:60,agg:0.7},C=CHAR(F),m0=STAGE.main;
  const T=aiNearestFoe(G,F);
  const busy=F.st!=='idle'&&F.st!=='air'&&F.st!=='run'&&F.st!=='walk';
  // 1) 복귀: 무대 밖이거나 땅보다 아래로 떨어지는 중
- const cx=(m0.x0+m0.x1)/2,offX=!overSolid(F.x),below=F.y>m0.y+6;
+ // 돌아갈 땅: 가장 가까운 땅 (땅이 여러 개인 맵 대응)
+ const tg=aiHomeSolid(F),cx=(tg.x0+tg.x1)/2,offX=!overSolid(F.x),below=F.y>tg.y+6;
  if(!F.gr&&F.st!=='hit'&&F.st!=='move'&&(offX||below)){
-  let h=F.x<cx?IN.R:IN.L;const dirC=F.x<cx?1:-1;const edgeX=F.x<cx?m0.x0:m0.x1,hd=Math.abs(edgeX-F.x);
+  let h=F.x<cx?IN.R:IN.L;const edgeX=F.x<cx?tg.x0:tg.x1,hd=Math.abs(edgeX-F.x);
   let p=0;
   me.rjc=(me.rjc||0)-1;
   if(F.wl&&me.rjc<=0){p|=IN.J;me.rjc=6} // 벽에 붙었으면 벽 점프
-  else if(me.rjc<=0&&F.jumps>0&&(F.vy>0.5||F.y>m0.y-30)){p|=IN.J;me.rjc=10}
+  else if(me.rjc<=0&&F.jumps>0&&(F.vy>0.5||F.y>tg.y-30)){p|=IN.J;me.rjc=10}
+  else if(F.jumps<=0&&F.vy>0&&F.hold&&F.y<tg.y+30){ // 손에 아이템이 있으면 복귀기를 못 쓰므로 먼저 써버림
+   if(F.hold.k==='laser')p|=IN.A1;else{me.q=[];for(let i=0;i<9;i++)me.q.push({h,p:0,hh:IN.A1});me.q.push({h,p:0});return out(h|IN.A1,IN.A1)}
+  }
   else if(F.jumps<=0&&F.vy>0){
    const side=aiSideMove(F.ch),rec=aiRecMove(F.ch),md=AI_DATA.m[F.ch];
-   if(side&&!me.usedSide&&hd>md[side].mx*0.5&&F.y<m0.y+60){p|=AI_KEY[side];me.usedSide=1}
-   else if(rec&&!(F.airUp&(1<<rec))&&(F.y>m0.y-50||hd<md[rec].mx+60))p|=AI_KEY[rec];
+   if(side&&!me.usedSide&&hd>md[side].mx*0.5&&F.y<tg.y+60){p|=AI_KEY[side];me.usedSide=1}
+   else if(rec&&!(F.airUp&(1<<rec))&&(F.y>tg.y-50||hd<md[rec].mx+60)&&(md[rec].dn<120||hd<Math.abs(md[rec].mx)+30))p|=AI_KEY[rec];
   }
+  if(F.wl&&!(p&IN.J))h=F.wl>0?IN.R:IN.L; // 벽에 붙어 있으면 벽 쪽 유지
   return out(h,p);
  }
  if(busy||!T||G.phase!=='fight')return out(0,0);
@@ -82,7 +91,7 @@ function aiInput(G,F,mem){
  if(th&&(th.proj||th.T.mf>=me.react)){
   if(F.bag==='counter'&&th.left<=10)return out(0,IN.IT);
   // 내가 더 빨리 때릴 수 있으면 끊어 치기
-  if(th.T){let fast=null;for(const k of ['1','2','3','4']){const c=aiCell(F.ch,k,adx,dy);if(c&&c.h+2<th.left&&(!fast||c.h<fast.h))fast={k,h:c.h}}
+  if(th.T){let fast=null;for(const k of ['1','2','3','4']){if(!aiMoveSafe(F,k,dir))continue;const c=aiCell(F.ch,k,adx,dy);if(c&&c.h+2<th.left&&(!fast||c.h<fast.h))fast={k,h:c.h}}
    if(fast&&Math.random()<0.7){me.react=6+Math.random()*8|0;return out(dir>0?IN.R:IN.L,AI_KEY[fast.k])}}
   if(Math.random()<0.75){me.react=6+Math.random()*8|0;
    if(F.gr&&th.left>=3){const away=-dir;if(Math.random()<0.55||!aiEdgeSafe(F,away))return out(0,IN.J);me.q=[{h:away>0?IN.R:IN.L,p:0},{h:away>0?IN.R:IN.L,p:0},{h:away>0?IN.R:IN.L,p:0}];return out(away>0?IN.R:IN.L,0)}
@@ -142,11 +151,26 @@ function aiInput(G,F,mem){
   // 같은 프레임에 방향 + 공격 (보는 방향 바꾸기)
   return out(dir>0?IN.R:IN.L,AI_KEY[best.k]);
  }
+ // 5.5) 공중에서 상대 머리 위로 떨어질 때: 그대로 내려가면 대공기에 맞으므로 착지를 섞음
+ if(F.gr||F.st!=='air'||dy<20||adx>120)me.land=null;
+ else if(T.st!=='hit'||T.stun<10){
+  if(!me.land){const r=Math.random(),aw=-dir;
+   let pl=r<0.45?'away':r<0.65?'cross':r<0.85&&F.jumps>0?'delay':'away';
+   if(pl==='away'&&!overSolid(F.x+aw*90))pl='cross';
+   if(pl==='cross'&&!overSolid(T.x+dir*70))pl=overSolid(F.x+aw*90)?'away':'delay';
+   me.land={pl,d:pl==='cross'?dir:aw,j:pl==='delay'?1:0}}
+  const L=me.land;let lh=L.d>0?IN.R:IN.L,lp=0;
+  if(L.j&&F.jumps>0&&F.vy>-1){lp|=IN.J;L.j=0} // 공중 점프로 타이밍 늦추고 옆으로
+  const side=(F.x-T.x)*L.d;
+  if(side>40&&F.vy>0)lh|=IN.D; // 충분히 비켜났으면 빨리 내려앉기
+  if(!overSolid(F.x+L.d*40)&&side>20)lh&=~(IN.L|IN.R); // 무대 밖으로는 안 나감
+  return out(lh,lp);
+ }
  // 6) 캐릭터 고유 습관
  if(F.gr&&T.st!=='hit'){
   if(F.ch==='somchai'&&!F.buff&&adx>150&&Math.random()<0.04)return out(0,IN.A2);
-  if(F.ch==='carlos'&&adx>70&&adx<220&&!G.projs.some(P=>P.k==='cactus'&&P.own===F.id)&&Math.random()<0.05)return out(dir>0?IN.R:IN.L,IN.A2);
-  if(F.ch==='zorp'&&adx>140&&adx<200&&Math.random()<0.02)return out(dir>0?IN.R:IN.L,IN.A3);
+  if(F.ch==='carlos'&&aiMoveSafe(F,'2',dir)&&adx>70&&adx<220&&!G.projs.some(P=>P.k==='cactus'&&P.own===F.id)&&Math.random()<0.05)return out(dir>0?IN.R:IN.L,IN.A2);
+  if(F.ch==='zorp'&&aiMoveSafe(F,'3',dir)&&adx>140&&adx<200&&Math.random()<0.02)return out(dir>0?IN.R:IN.L,IN.A3);
  }
  // 7) 주변 아이템 줍기 (상대가 멀 때)
  let h=0,p=0;
@@ -156,16 +180,22 @@ function aiInput(G,F,mem){
  let ideal=S.ideal;if(pct>90&&S.st==='zone')ideal*=0.7;if(myPct>110)ideal*=1.2;
  if(F.gauge>=200)ideal=Math.min(ideal,70);
  const err=adx-ideal;
- if(err>18){if(aiEdgeSafe(F,dir)||!F.gr)h|=dir>0?IN.R:IN.L}
+ if(err>18){if(aiEdgeSafe(F,dir)||!F.gr)h|=dir>0?IN.R:IN.L;
+  else if(F.gr&&F.jumps>0){ // 앞에 낙사 구멍: 건너편 땅이 가까우면 점프 + 공중 점프로 건너감
+   let g=1e9;for(const m of solids()){const e=dir>0?m.x0-F.x:F.x-m.x1;if(e>0&&e<g)g=e}
+   if(g<230&&adx>g){const d=dir>0?IN.R:IN.L;me.q=[];for(let i=0;i<18;i++)me.q.push({h:d,p:0});me.q.push({h:d,p:IN.J});for(let i=0;i<26;i++)me.q.push({h:d,p:0});return out(d,IN.J)}
+  }}
  else if(err<-22&&S.st!=='rush'&&S.st!=='grab'){if(aiEdgeSafe(F,-dir))h|=dir>0?IN.L:IN.R;else if(F.gr&&Math.random()<0.05)p|=IN.J}
  else if(me.t%30<4&&Math.random()<0.5){h|=(Math.random()<0.5?IN.L:IN.R)} // 살짝 흔들기
+ // 앞에 벽(높은 땅/블록)이 막고 있으면 점프로 넘기
+ if(F.gr&&(h&(IN.L|IN.R))&&--me.jumpCd<=0){const d=(h&IN.R)?1:-1;if(solids().some(m=>m.y<F.y-4&&(d>0?m.x0-F.x:F.x-m.x1)>0&&(d>0?m.x0-F.x:F.x-m.x1)<40)){p|=IN.J;me.jumpCd=20}}
  // 높이: 위에 있으면 점프, 아래 발판이면 내려가기
  if(F.gr&&dy<-50&&adx<130&&--me.jumpCd<=0){p|=IN.J;me.jumpCd=24}
  if(F.gr&&dy>40&&adx<160&&onPlatOnly(F)){h|=IN.D}
  // 돌진형: 가끔 점프로 파고들기
  if(F.gr&&S.st==='rush'&&adx>90&&adx<200&&Math.random()<0.015)p|=IN.J;
  // 공중에서: 상대 쪽으로
- if(!F.gr&&adx>10)h|=dir>0?IN.R:IN.L;
+ if(!F.gr&&adx>10&&(overSolid(F.x+dir*50)||(F.jumps>0&&F.y<aiHomeSolid(F).y-80)))h|=dir>0?IN.R:IN.L;
  if(F.gr&&(((h&IN.L)&&!aiEdgeSafe(F,-1))||((h&IN.R)&&!aiEdgeSafe(F,1))))h&=~(IN.L|IN.R);
  return out(h,p);
 }

@@ -665,7 +665,7 @@ function render(ctx0,view,meId){
  const sx=FX.shake?Math.round((Math.random()-0.5)*FX.shake):0,sy=FX.shake?Math.round((Math.random()-0.5)*FX.shake):0;
  ctx.translate(sx,sy);
  ctx.drawImage(BG,0,0);
- drawPlats(ctx,view.fr);
+ drawPlats(ctx,view.pf??view.fr);
  if(FX.spFlash){ctx.fillStyle='rgba(10,0,20,'+(0.55*Math.min(1,FX.spFlash.t/12))+')';ctx.fillRect(-20,-20,WW+40,WH+40)}
  if(FX.sp2){ // 강화 필살기: 화면 전체가 테마 색으로 물들고, 캐릭터에서 뻗어 나가는 집중선
   const s=FX.sp2,f=view.f.find(q=>q.id===s.id),cols=SP2_COL[s.th],a=Math.min(1,s.t/15);
@@ -823,12 +823,14 @@ function render(ctx0,view,meId){
  }
  for(const t of FX.texts){ctx.font=t.sz+'px Galmuri11, monospace';ctx.textAlign='center';ctx.fillStyle=OL;ctx.fillText(t.s,Math.round(t.x)+1,Math.round(t.y)+1);ctx.fillStyle=t.c;ctx.globalAlpha=Math.min(1,t.life/15);ctx.fillText(t.s,Math.round(t.x),Math.round(t.y));ctx.globalAlpha=1}
  ctx.restore();
- // 큰 맵: 화면이 내 캐릭터를 따라 움직임 (원래 크기 그대로)
+ // 모든 맵: 화면이 내 캐릭터를 따라 움직임 (원래 크기 그대로)
  let cx=0,cy=0;CAM.cx=0;CAM.cy=0;
  if(SC!==1){
   const me=view.f.find(F=>F.id===meId&&!F.gone);let tx,ty;
-  if(me&&me.st!=='dead'){tx=me.x;ty=me.y-50}
-  else if(me&&!me.out){const m=STAGE.main;tx=(m.x0+m.x1)/2;ty=m.y-200}
+  const al2=view.f.filter(F=>F.st!=='dead'&&!F.gone);
+  if(typeof mode!=='undefined'&&mode==='local'&&al2.length){tx=al2.reduce((a,F)=>a+F.x,0)/al2.length;ty=al2.reduce((a,F)=>a+F.y,0)/al2.length-50} // 한 화면 2인: 두 사람 가운데
+  else if(me&&me.st!=='dead'){tx=me.x;ty=me.y-50}
+  else if(me&&!me.out){tx=stageCx();ty=STAGE.main.y-200}
   else{const al=view.f.filter(F=>F.st!=='dead'&&!F.gone);tx=al.length?al.reduce((a,F)=>a+F.x,0)/al.length:WW/2;ty=al.length?al.reduce((a,F)=>a+F.y,0)/al.length-50:WH/2}
   tx=Math.max(0,Math.min(WW-W,tx-W/2));ty=Math.max(0,Math.min(WH-H,ty-H/2+40));
   if(CAM.st!==STAGE||Math.abs(CAM.x-tx)>W){CAM.x=tx;CAM.y=ty;CAM.st=STAGE}
@@ -969,7 +971,7 @@ function drawHUD(ctx,view,meId){
  // 타이머
  const sec=Math.max(0,Math.ceil(view.tm/60));
  ctx.fillStyle='rgba(20,10,30,0.7)';ctx.fillRect(W/2-34,4,68,26);
- ctx.font='18px Galmuri14, Galmuri11, monospace';ctx.textAlign='center';ctx.fillStyle=sec<=10&&view.ph==='fight'?'#ff6060':'#ffffff';
+ ctx.font='18px Galmuri14, Galmuri11, monospace';ctx.textAlign='center';ctx.fillStyle=view.sfz?'#7ad8ff':sec<=10&&view.ph==='fight'?'#ff6060':'#ffffff'; // 필살기 시간 정지 중엔 하늘색
  ctx.fillText(sec,W/2,24);ctx.font='9px Galmuri9, monospace';ctx.fillStyle='#bba8d0';ctx.fillText('ROUND '+view.rd,W/2,40);
  // 배너
  let b=null,c='#ffffff';

@@ -3,36 +3,53 @@ const W=800,H=450;
 // 맵 목록. main=본 무대(벽 붙기 가능), plats=아래에서 뚫고 올라갈 수 있는 발판
 // th=배경 테마(0 노을,1 얼음,2 벚꽃,3 사막,4 도시), s=맵 크기 배율(1.5면 화면이 1.5배 넓게 보임, 3~4인용 big:1)
 const STAGES=[
- {name:'노을 신전',th:0,main:{x0:150,x1:650,y:340,b:410},plats:[{x0:212,x1:342,y:262},{x0:458,x1:588,y:262},{x0:340,x1:460,y:186}],blast:{l:-110,r:910,t:-210,b:590}},
- {name:'얼음 호수',th:1,main:{x0:120,x1:680,y:350,b:405},plats:[{x0:190,x1:310,y:272},{x0:490,x1:610,y:272}],blast:{l:-110,r:910,t:-210,b:590}},
- {name:'벚꽃 성',th:2,main:{x0:215,x1:585,y:330,b:420},plats:[{x0:95,x1:205,y:262},{x0:595,x1:705,y:262},{x0:335,x1:465,y:200}],blast:{l:-110,r:910,t:-210,b:590}},
- // 사막 오아시스: 발판 없는 넓은 맨땅
- {name:'사막 오아시스',th:3,main:{x0:150,x1:650,y:345,b:410},plats:[],blast:{l:-110,r:910,t:-210,b:590}},
- // 네온 시티 옥상: 같은 높이의 발판 2개가 서로 반대로 좌우 왕복 (mx=움직이는 폭, mp=왕복 프레임)
- {name:'네온 시티 옥상',th:4,main:{x0:140,x1:660,y:335,b:400},plats:[{x0:175,x1:275,y:250,mx:75,mp:330},{x0:525,x1:625,y:250,mx:-75,mp:330}],blast:{l:-110,r:910,t:-210,b:590}},
- // ---- 3~4인용 큰 맵 (1.5배). ex=추가 땅(벽 붙기 가능, 뚫고 못 지나감), rest=다른 땅 위에 얹힌 블록 ----
+ // ---- 1대1 맵 (v1.9: 1.4배 크기, 화면이 내 캐릭터를 따라감). sp=시작/부활 위치(x), my=발판 위아래 움직임 폭 ----
+ // 노을 쌍둥이 신전: 땅 2개 사이 낙사 구멍 + 구멍 한참 위를 좌우로 오가는 발판
+ {name:'노을 쌍둥이 신전',th:0,s:1.4,main:{x0:170,x1:500,y:440,b:550},ex:[{x0:620,x1:950,y:440,b:550}],
+  plats:[{x0:250,x1:370,y:350},{x0:750,x1:870,y:350},{x0:500,x1:620,y:240,mx:150,mp:360}],sp:[330,790,230,890]},
+ // 얼음 호수: 가운데 큰 얼음판 + 양옆 낮은 얼음 조각(사이 틈은 낙사) + 위아래로 떠다니는 얼음 발판
+ {name:'얼음 호수',th:1,s:1.4,main:{x0:300,x1:820,y:450,b:560},ex:[{x0:120,x1:240,y:500,b:610},{x0:880,x1:1000,y:500,b:610}],
+  plats:[{x0:360,x1:470,y:365},{x0:650,x1:760,y:365},{x0:505,x1:615,y:290,my:55,mp:300}],sp:[420,700,180,940]},
+ // 벚꽃 성: 가운데 성벽 블록(올라서거나 벽에 붙을 수 있음) + 무대 밖 양쪽 떠 있는 정자 발판
+ {name:'벚꽃 성',th:2,s:1.4,main:{x0:240,x1:880,y:450,b:560},ex:[{x0:505,x1:615,y:375,b:450,rest:1}],
+  plats:[{x0:310,x1:420,y:360},{x0:700,x1:810,y:360},{x0:490,x1:630,y:270},{x0:95,x1:195,y:390},{x0:925,x1:1025,y:390}],sp:[360,760,280,840]},
+ // 사막 오아시스: 발판 없이 모래 언덕(낮은 블록) 2개가 있는 넓은 땅
+ {name:'사막 오아시스',th:3,s:1.4,main:{x0:160,x1:960,y:455,b:565},ex:[{x0:300,x1:430,y:425,b:455,rest:1},{x0:690,x1:820,y:425,b:455,rest:1}],plats:[],sp:[470,650,230,890]},
+ // 네온 시티 옥상: 빌딩 3채(가운데가 더 높음, 빌딩 사이 틈은 낙사) + 같은 높이에서 반대로 움직이는 발판 2개
+ {name:'네온 시티 옥상',th:4,s:1.4,main:{x0:450,x1:670,y:400,b:520},ex:[{x0:130,x1:370,y:465,b:575},{x0:750,x1:990,y:465,b:575}],
+  plats:[{x0:300,x1:400,y:300,mx:70,mp:330},{x0:720,x1:820,y:300,mx:-70,mp:330}],sp:[250,870,500,620]},
+ // ---- 3~4인용 큰 맵 (1.8배). ex=추가 땅(벽 붙기 가능, 뚫고 못 지나감), rest=다른 땅 위에 얹힌 블록 ----
  // 노을 대신전: 오른쪽으로 올라가는 신전 계단 + 양옆 떠 있는 유적 바위
- {name:'노을 대신전',th:0,s:1.5,big:1,main:{x0:290,x1:910,y:500,b:590},ex:[{x0:70,x1:220,y:425,b:470},{x0:980,x1:1130,y:425,b:470}],
-  plats:[{x0:330,x1:450,y:425},{x0:480,x1:600,y:355},{x0:630,x1:750,y:285},{x0:780,x1:880,y:400}],blast:{l:-165,r:1365,t:-315,b:885}},
+ {name:'노을 대신전',th:0,s:1.8,big:1,kz:1.36,k:1.2,main:{x0:290,x1:910,y:500,b:590},ex:[{x0:70,x1:220,y:425,b:470},{x0:980,x1:1130,y:425,b:470}],
+  plats:[{x0:330,x1:450,y:425},{x0:480,x1:600,y:355},{x0:630,x1:750,y:285},{x0:780,x1:880,y:400}]},
  // 얼음 대빙하: 갈라진 빙하 두 덩어리(오른쪽이 더 높음) + 틈 위를 오가는 얼음 조각
- {name:'얼음 대빙하',th:1,s:1.5,big:1,main:{x0:150,x1:575,y:520,b:610},ex:[{x0:715,x1:1050,y:480,b:560}],
-  plats:[{x0:585,x1:705,y:430,mx:95,mp:400},{x0:250,x1:390,y:420},{x0:800,x1:960,y:375}],blast:{l:-165,r:1365,t:-315,b:885}},
+ {name:'얼음 대빙하',th:1,s:1.8,big:1,kz:1.36,k:1.2,main:{x0:150,x1:575,y:520,b:610},ex:[{x0:715,x1:1050,y:480,b:560}],
+  plats:[{x0:585,x1:705,y:430,mx:95,mp:400},{x0:250,x1:390,y:420},{x0:800,x1:960,y:375}],sp:[300,450,800,950]},
  // 사막 대피라미드: 계단식 피라미드(단단한 땅 3층) + 양 끝 발판
- {name:'사막 대피라미드',th:3,s:1.5,big:1,main:{x0:190,x1:1010,y:520,b:600},ex:[{x0:410,x1:790,y:455,b:520,rest:1},{x0:520,x1:680,y:390,b:455,rest:1}],
-  plats:[{x0:235,x1:355,y:420},{x0:845,x1:965,y:420}],blast:{l:-165,r:1365,t:-315,b:885}}
+ {name:'사막 대피라미드',th:3,s:1.8,big:1,kz:1.36,k:1.2,main:{x0:190,x1:1010,y:520,b:600},ex:[{x0:410,x1:790,y:455,b:520,rest:1},{x0:520,x1:680,y:390,b:455,rest:1}],
+  plats:[{x0:235,x1:355,y:420},{x0:845,x1:965,y:420}]}
 ];
+// 큰 맵은 좌표를 k배로 키우고, 날아가 죽는 경계(blast)는 땅 끝에서 일정 거리로 자동 계산
+for(const S of STAGES){const k=S.k||1;
+ if(k!==1){const sc=o=>{o.x0*=k;o.x1*=k;o.y*=k;if(o.b)o.b*=k;if(o.mx)o.mx*=k};sc(S.main);(S.ex||[]).forEach(sc);S.plats.forEach(sc);if(S.sp)S.sp=S.sp.map(x=>x*k)}
+ const sol=[S.main,...(S.ex||[])],x0=Math.min(...sol.map(m=>m.x0)),x1=Math.max(...sol.map(m=>m.x1)),y=Math.min(...sol.map(m=>m.y)),yb=Math.max(...sol.map(m=>m.y));
+ const mg=S.big?1.3:1;S.blast={l:x0-260*mg,r:x1+260*mg,t:y-560*mg,b:yb+220*mg};
+}
 let STAGE=STAGES[0];
 function setStage(i){STAGE=STAGES[i]||STAGES[0];platsAt(0)}
 // 땅 목록: 본 무대 + 추가 땅
 function solids(){return STAGE.sol||(STAGE.sol=[STAGE.main,...(STAGE.ex||[])])}
+function groundAt(x){let y=null;for(const m of solids())if(x>=m.x0&&x<=m.x1&&(y===null||m.y<y))y=m.y;return y===null?STAGE.main.y:y}
+function stageCx(){const sol=solids();return (Math.min(...sol.map(m=>m.x0))+Math.max(...sol.map(m=>m.x1)))/2}
 function overSolid(x){return solids().some(m=>x>=m.x0-5&&x<=m.x1+5)}
 // 움직이는 발판 위치는 프레임 번호로 정해짐 (방장/손님 화면이 똑같이 그림)
-function platsAt(fr){for(const p of STAGE.plats)if(p.mx){if(p.ox===undefined){p.ox=p.x0;p.ow=p.x1-p.x0}const o=Math.round(p.mx*Math.sin(fr*2*Math.PI/p.mp)*10)/10;p.x0=p.ox+o;p.x1=p.x0+p.ow}}
+function platsAt(fr){for(const p of STAGE.plats)if(p.mx||p.my){if(p.ox===undefined){p.ox=p.x0;p.ow=p.x1-p.x0;p.oy=p.y}const t=Math.sin(fr*2*Math.PI/p.mp);p.x0=p.ox+Math.round((p.mx||0)*t*10)/10;p.x1=p.x0+p.ow;p.y=p.oy+Math.round((p.my||0)*t*10)/10}}
 function movePlats(G){
- const mv=STAGE.plats.filter(p=>p.mx);if(!mv.length)return;
+ const mv=STAGE.plats.filter(p=>p.mx||p.my);if(!mv.length)return;
  const riders=mv.map(p=>G.fighters.filter(F=>F.gr&&!F.gone&&F.st!=='dead'&&Math.abs(F.y-p.y)<0.5&&F.x>=p.x0&&F.x<=p.x1));
- const old=mv.map(p=>p.x0);platsAt(G.frame);
- mv.forEach((p,i)=>{const dx=p.x0-old[i];for(const F of riders[i])F.x+=dx});
+ const rI=mv.map(p=>G.items.filter(I=>I.gr===p));
+ const old=mv.map(p=>[p.x0,p.y]);platsAt(G.pf);
+ mv.forEach((p,i)=>{const dx=p.x0-old[i][0],dy=p.y-old[i][1];for(const F of riders[i]){F.x+=dx;F.y+=dy}for(const I of rI[i]){I.x+=dx;I.y+=dy}});
 }
 const WALL_JUMPS=3,WALL_TIME=150;
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
@@ -42,7 +59,7 @@ const IN={L:1,R:2,U:4,D:8,A1:16,A2:32,A3:64,A4:128,SP:256,J:512,AT:1024,EM:2048,
 
 function newGame(players,stage,opt){
  setStage(stage|0);
- const G={itemsOn:!(opt&&opt.items===false),items:[],itemT:0,stage:stage|0,frame:0,round:1,phase:'intro',pt:0,timer:ROUND_SEC*60,fighters:[],projs:[],events:[],roundWins:{},hitstop:0,winner:null,roundWinner:null,pid:0};
+ const G={pf:0,sfz:0,itemsOn:!(opt&&opt.items===false),items:[],itemT:0,stage:stage|0,frame:0,round:1,phase:'intro',pt:0,timer:ROUND_SEC*60,fighters:[],projs:[],events:[],roundWins:{},hitstop:0,winner:null,roundWinner:null,pid:0};
  players.forEach(p=>{G.roundWins[p.id]=0;G.fighters.push(newFighter(p))});
  placeFighters(G);
  return G;
@@ -55,8 +72,9 @@ function placeFighters(G){
  G.fighters.forEach((F,i)=>{
   const C=CHARS[F.ch];
   F.x=STAGE.main.x0+60+i*((STAGE.main.x1-STAGE.main.x0-120)/Math.max(1,n-1));
-  const cx=(STAGE.main.x0+STAGE.main.x1)/2;if(n===1)F.x=cx;
-  F.y=STAGE.main.y;F.vx=F.vy=0;F.face=F.x<cx?1:-1;F.gr=true;F.jumps=C.jumps-1;
+  const cx=stageCx();if(n===1)F.x=cx;
+  if(STAGE.sp)F.x=STAGE.sp[F.slot%STAGE.sp.length];
+  F.y=groundAt(F.x);F.vx=F.vy=0;F.face=F.x<cx?1:-1;F.gr=true;F.jumps=C.jumps-1;
   F.dmg=0;F.buff=0;F.pow=0;F.st='idle';F.mv=null;F.mf=0;F.stun=0;F.inv=0;F.dead=0;F.score=0;F.stock=STOCKS;F.out=false;F.lastBy=-1;F.airUp=0;F.tum=0;
   F.gauge=0;F.hold=null;F.bag=null;F.ctr=0;F.atkH=0;F.icd=0; // 라운드마다 필살기 게이지/아이템 초기화
  });
@@ -170,7 +188,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  T.shStun=0; // 쉴드 기절 중이면 한 대 맞는 순간 풀림 (기절 시간은 이번 타격 기준으로)
  // 필살기를 맞히면 (미트볼 같은 투사체 포함) 공중 점프 1번과 ↑기술을 다시 쓸 수 있음
  const fromSp=(melee!==false&&A.st==='move'&&(A.mv==='sp'||A.mv==='sp2'))||!!hb.sp;
- if(fromSp){A.jumps=Math.max(A.jumps,1);A.airUp=0}
+ if(fromSp){A.jumps=Math.max(A.jumps,1);A.airUp=0;G.sfzT=Math.max(G.sfzT||0,45)} // 필살기가 맞으면 잠깐 시간 정지 (투사체 포함)
  // 필살기 마무리타(붙잡는 타격이 아니고 날려보내는 타격)가 맞으면 후딜 없이 바로 행동 가능
  if(fromSp&&!hb.lock&&!hb.nofin&&hb.k!=='coin'&&A.st==='move'&&(A.mv==='sp'||(A.mv==='sp2'&&hb.sfin)))A.spDone=1; // 초필살은 마무리 일격(sfin)이 맞았을 때만
  const pct=T.dmg/CT.hp*100;
@@ -180,7 +198,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  if(hb.fin&&pct>=90)kb=Math.max(kb,(6+12*r100*(1+0.7*r100))/CT.wt); // 마무리 강화(죠지 실크해트): 남은 체력 10% 이하면 멀리 날림
  if(pct>=100)kb*=1.3;
  const zero=pct>=100&&!hb.lock&&(hb.kb>0||hb.kbg>0); // 체력 0: 어떤 공격(약한 공격 포함)이든 크게 날아감
- if(zero)kb=Math.max(kb,KB_ZERO*(1+0.72*((STAGE.s||1)-1))/CT.wt);
+ if(zero)kb=Math.max(kb,KB_ZERO*(STAGE.kz||1)/CT.wt);
  if(pw)kb*=1.15;
  let ang=hb.ang;
  if(hb.air!==undefined&&A.mvAir)ang=hb.air;
@@ -278,15 +296,28 @@ function physics(G,F,grav,drag){
 }
 // 벽 붙기: 본 무대 옆 벽에 공중에서 벽 쪽으로 누르고 있으면 천천히 미끄러짐
 // 무한 벽타기 방지: 착지 전까지 벽 점프 WALL_JUMPS번, 붙어있는 시간 WALL_TIME프레임
+function wallSide(F){
+ const C=CHAR(F),hw=C.hurt.w/2;
+ if(!F.gr)for(const m of solids())if(F.y>m.y+6&&F.y-C.hurt.h<m.b-4){
+  if(Math.abs(F.x-(m.x0-hw))<1.5)return 1;if(Math.abs(F.x-(m.x1+hw))<1.5)return -1;
+ }
+ return 0;
+}
 function wallCheck(F,dir,h){
  if(F.wcd>0)F.wcd--;
- const C=CHAR(F),hw=C.hurt.w/2;
- let side=0;
- if(!F.gr)for(const m of solids())if(F.y>m.y+6&&F.y-C.hurt.h<m.b-4){
-  if(Math.abs(F.x-(m.x0-hw))<1.5){side=1;break}else if(Math.abs(F.x-(m.x1+hw))<1.5){side=-1;break}
- }
- const ok=side&&dir===side&&!(h&IN.D)&&!(F.wcd>0)&&(F.wj||0)<WALL_JUMPS&&(F.wt||0)<WALL_TIME;
- if(ok){if(!F.wl)F.an=0;F.wl=side;F.face=side;F.wt=(F.wt||0)+1;F.vx=side*0.6}else F.wl=0;
+ const side=wallSide(F);
+ if(!side||dir===-side||(h&IN.D))F.wstk=0; // 기술 뒤 붙은 상태는 반대 방향/↓/점프로 떨어짐
+ const ok=side&&(dir===side||(F.wstk&&!dir))&&!(h&IN.D)&&!(F.wcd>0)&&(F.wj||0)<WALL_JUMPS&&(F.wt||0)<WALL_TIME;
+ if(ok){if(!F.wl)F.an=0;F.wl=side;F.face=side;F.wt=(F.wt||0)+1;F.vx=side*0.6}else{F.wl=0;F.wstk=0}
+}
+// v1.9: 기술 쓰는 중/후딜 중에도 벽에 닿으면 붙어서 천천히 미끄러짐 (기술이 끝나도 계속 붙어 있음)
+function wallStickMove(F){
+ const side=wallSide(F);
+ if(!side||(F.wt||0)>=WALL_TIME||(F.wj||0)>=WALL_JUMPS){F.mwl=0;return false}
+ F.mwl=side;F.wstk=1;F.wt=(F.wt||0)+1;F.ff=0;
+ if(F.vy>0.7)F.vy=0.7; // 올라가는 복귀기는 그대로, 떨어지는 건 천천히
+ if(F.vx*side>0)F.vx=side*0.3;
+ return true;
 }
 function koCheck(G,F){
  const b=STAGE.blast;
@@ -303,7 +334,7 @@ function koCheck(G,F){
 function respawn(F){
  F.buff=0;F.pow=0;
  const C=CHAR(F);
- const sc=STAGE.s||1;F.x=(STAGE.main.x0+STAGE.main.x1)/2+(F.slot%2?-36:36)*(F.slot>>1?2:1)*sc;F.y=STAGE.main.y-290*sc;F.vx=0;F.vy=0;F.st='air';F.gr=false;F.inv=120;F.dmg=0;F.jumps=C.jumps-1;F.airUp=0;F.wj=0;F.wt=0;F.wl=0;F.mv=null;F.an=0;
+ const sc=STAGE.s||1;F.x=STAGE.sp?STAGE.sp[F.slot%STAGE.sp.length]:(STAGE.main.x0+STAGE.main.x1)/2+(F.slot%2?-36:36)*(F.slot>>1?2:1)*sc;F.y=groundAt(F.x)-290*sc;F.vx=0;F.vy=0;F.st='air';F.gr=false;F.inv=120;F.dmg=0;F.jumps=C.jumps-1;F.airUp=0;F.wj=0;F.wt=0;F.wl=0;F.mv=null;F.an=0;
 }
 
 function stepFighter(G,F,inp){
@@ -341,12 +372,15 @@ function stepFighter(G,F,inp){
   physics(G,F,GRAV,0);
   if(F.gr||Math.abs(F.vx)>C.spd*1.1)F.vx*=0.88;else F.vx*=0.99; // 공중 돌진도 땅에서와 같은 거리만 가게
   const mx=C.spd*1.0;if(!F.gr&&Math.abs(F.vx)>Math.max(mx,10))F.vx*=0.95;
+  const onW=!M.hits.some(h=>h.lock)&&wallStickMove(F);
+  // 벽에 붙은 채로 마지막 공격 판정이 끝났으면 후딜 없이 벽 붙기로 (필살기 제외)
+  if(onW&&F.mv!=='sp'&&F.mv!=='sp2'&&!M.up&&M.hits.length&&F.mf>M._la+1){F.st='air';F.mv=null;F.wl=F.mwl;F.face=F.mwl;F.an=0;koCheck(G,F);return}
   for(const hb of M.hits)if(F.mf>=hb.f0&&F.mf<=hb.f1)checkHits(G,F,F,hbRect(F,hb),hb,F.face,hb.g);
   // 연타 필살기: 첫 타가 빗나가면 후속타 없이 후딜레이
   if(M.whiff&&F.mf===M.whiff.at&&!Object.keys(F.hitMap).length){F.st='lag';F.lag=M.whiff.lag;F.an=0;F.inv=0;G.events.push({e:'txt',x:F.x,y:F.y-50,s:'헛침!',c:'#9ab0c8'})}
   else if((F.mv==='sp'||F.mv==='sp2')&&F.spDone){F.spDone=0;F.jumps=Math.max(F.jumps,1);F.airUp=0;F.st=F.gr?'idle':'air';F.mv=null}
   else if(F.mf>=M.len){if((F.mv==='sp'||F.mv==='sp2')&&!F.gr&&Object.keys(F.hitMap).length){F.jumps=Math.max(F.jumps,1);F.airUp=0} // 필살기 맞힌 뒤 공중이면 복귀용 점프 돌려줌
-   F.st=F.gr?'idle':'air';F.mv=null}
+   F.st=F.gr?'idle':'air';F.mv=null;if(F.mwl&&!F.gr){F.wl=F.mwl;F.face=F.mwl}}
  }else if(F.st==='emote'){ // 세레머니 춤: 다른 키를 누르면 바로 멈춤
   physics(G,F,GRAV,0);F.vx*=0.7;
   if(--F.emT<=0||!F.gr||(act&&(h&~IN.EM)))F.st=F.gr?'idle':'air';
@@ -354,7 +388,8 @@ function stepFighter(G,F,inp){
   F.lag--;
   physics(G,F,GRAV,0);
   if(F.gr)F.vx*=0.8;else F.vx*=0.97;
-  if(F.lag<=0){F.st=F.gr?'idle':'air';F.mv=null}
+  if(wallStickMove(F)){F.st='air';F.mv=null;F.lag=0;F.wl=F.mwl;F.face=F.mwl;F.an=0} // 헛친 후딜도 벽에 닿으면 바로 벽 붙기
+  else if(F.lag<=0){F.st=F.gr?'idle':'air';F.mv=null}
  }else{
   if(act){
    if(F.gr){
@@ -441,11 +476,14 @@ function step(G,inputs){
  if(G.phase==='over')return;
  if(G.hitstop>0){G.hitstop--;return}
  G.frame++;G.pt++;
- movePlats(G);
+ // 필살기/초필살이 맞는 동안은 시간 정지: 남은 시간, 움직이는 발판, 아이템(생성/낙하)이 멈춤
+ if(G.sfzT>0)G.sfzT--;
+ G.sfz=G.phase==='fight'&&(G.sfzT>0||G.fighters.some(F=>(F.st==='move'&&(F.mv==='sp'||F.mv==='sp2')&&Object.keys(F.hitMap).length)||(F.st==='hit'&&(F.frz>0||(F.lock&&(F.lock.mv==='sp'||F.lock.mv==='sp2'))))))?1:0;
+ if(!G.sfz){G.pf++;movePlats(G)}
  const none={held:0,pressed:0};
  if(G.phase==='intro'&&G.pt>=INTRO){G.phase='fight';G.pt=0;G.events.push({e:'fight'})}
  if(G.phase==='fight'){
-  G.timer--;
+  if(!G.sfz)G.timer--;
   const alive=G.fighters.filter(f=>!f.gone&&!f.out);
   if(G.timer<=0||alive.length<2)endRound(G);
  }
@@ -456,7 +494,7 @@ function step(G,inputs){
  }
  for(const F of G.fighters)stepFighter(G,F,inputs[F.id]||none);
  stepProjs(G);
- stepItems(G);
+ if(!G.sfz)stepItems(G);
 }
 function endRound(G){
  G.phase='outro';G.pt=0;
@@ -477,13 +515,13 @@ function endRound(G){
 // 네트워크 전송용 상태
 function snapshot(G){
  const r=v=>Math.round(v*10)/10;
- return {sg:G.stage,fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
+ return {sg:G.stage,fr:G.frame,pf:G.pf,sfz:G.sfz,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,
   f:G.fighters.map(F=>({lag:F.lag,id:F.id,name:F.name,ch:F.ch,slot:F.slot,x:r(F.x),y:r(F.y),vx:r(F.vx),vy:r(F.vy),face:F.face,gr:F.gr,st:F.st,mv:F.mv,mf:F.mf,an:F.an,dmg:r(F.dmg),gauge:Math.round(F.gauge),score:F.score,stock:F.stock,out:F.out,inv:F.inv,stun:F.stun,tum:F.tum,gone:F.gone,mvAir:F.mvAir,wl:F.wl,buff:F.buff||0,pow:F.pow||0,hold:F.hold?F.hold.k:null,ammo:F.hold?F.hold.ammo:0,bag:F.bag||null,ctr:F.ctr||0,thrT:F.st==='throw'?F.thrT:0,pz:F.st==='hit'?(F.pz||null):null})),
   it:G.items.map(I=>({id:I.id,k:I.k,x:Math.round(I.x),y:Math.round(I.y)})),
   p:G.projs.map(P=>({id:P.id,k:P.k,own:P.own,x:r(P.x),y:r(P.y),r:P.r,spin:r(P.spin),vx:r(P.vx),it:P.it})),
   ev:G.events};
 }
 function viewOf(G){ // 로컬/방장도 같은 모양으로 그림
- return {fr:G.frame,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,f:G.fighters,p:G.projs,it:G.items};
+ return {fr:G.frame,pf:G.pf,sfz:G.sfz,rd:G.round,ph:G.phase,pt:G.pt,tm:G.timer,rw:G.roundWins,w:G.winner,rwn:G.roundWinner,hs:G.hitstop,f:G.fighters,p:G.projs,it:G.items};
 }
 if(typeof module!=='undefined')module.exports={newGame,step,snapshot,IN,STAGES,solids,overSolid};
