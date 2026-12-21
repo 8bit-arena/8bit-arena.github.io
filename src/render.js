@@ -832,7 +832,7 @@ function render(ctx0,view,meId){
   else if(me&&me.st!=='dead'){tx=me.x;ty=me.y-50}
   else if(me&&!me.out){tx=stageCx();ty=STAGE.main.y-200}
   else{const al=view.f.filter(F=>F.st!=='dead'&&!F.gone);tx=al.length?al.reduce((a,F)=>a+F.x,0)/al.length:WW/2;ty=al.length?al.reduce((a,F)=>a+F.y,0)/al.length-50:WH/2}
-  tx=Math.max(0,Math.min(WW-W,tx-W/2));ty=Math.max(0,Math.min(WH-H,ty-H/2+40));
+  tx=Math.max(0,Math.min(WW-W,tx-W/2));ty=Math.max(0,Math.min(WH-H,ty-H/2-30)); // 캐릭터가 화면 가운데보다 살짝 아래에 오게
   if(CAM.st!==STAGE||Math.abs(CAM.x-tx)>W){CAM.x=tx;CAM.y=ty;CAM.st=STAGE}
   CAM.x+=(tx-CAM.x)*0.14;CAM.y+=(ty-CAM.y)*0.14;cx=Math.round(CAM.x);cy=Math.round(CAM.y);CAM.cx=cx;CAM.cy=cy;
   ctx0.drawImage(WC,cx,cy,W,H,0,0,W,H);
