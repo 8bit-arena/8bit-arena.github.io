@@ -510,8 +510,10 @@ function makeBG(){
  // 큰 맵(3~4인용): 배경 풍경을 맵 배율만큼 키운 뒤 그 위에 무대를 그림
  const SC=STAGE.s||1;if(SC!==1){const big=document.createElement('canvas');big.width=Math.round(W*SC);big.height=Math.round(H*SC);const bg=big.getContext('2d');bg.imageSmoothingEnabled=false;bg.drawImage(c,0,0,big.width,big.height);c=big;g=bg}
  // 땅(본 무대 + 추가 땅): 윗면 + 매달릴 수 있는 곧은 절벽 벽 + 아래로 좁아지는 바위(얹힌 블록은 생략)
- for(const m of solids()){
- g.fillStyle=OL;g.fillRect(m.x0-1,m.y-1,m.x1-m.x0+2,m.b-m.y+2);
+ for(const m0 of solids()){
+ // 얹힌 블록(rest)은 아래 땅의 윗면 띠까지 벽 무늬를 이어서 그려서 땅과 한 덩어리로 보이게
+ const m=m0.rest?{...m0,b:m0.b+10}:m0;
+ g.fillStyle=OL;g.fillRect(m.x0-1,m.y-1,m.x1-m.x0+2,m.b-m.y+(m0.rest?1:2));
  for(let y=m.y+10;y<m.b;y++){g.fillStyle=((y-m.y)%12<6)?pal.wallA:pal.wallB;g.fillRect(m.x0,y,m.x1-m.x0,1)}
  for(let y=m.y+10;y<m.b;y+=12)for(let x=m.x0+((y/12|0)%2?8:0);x<m.x1;x+=16){g.fillStyle=pal.brick;g.fillRect(x,y,1,6)}
  g.fillStyle=pal.rim;g.fillRect(m.x0,m.y+10,2,m.b-m.y-10);g.fillRect(m.x1-2,m.y+10,2,m.b-m.y-10);

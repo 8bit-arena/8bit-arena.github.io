@@ -160,7 +160,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.9.1</div>
+<div class="ver">v1.9.2</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -977,8 +977,8 @@ const STAGES=[
  // 벚꽃 성: 가운데 성벽 블록(올라서거나 벽에 붙을 수 있음) + 무대 밖 양쪽 떠 있는 정자 발판
  {name:'벚꽃 성',th:2,s:1.4,main:{x0:240,x1:880,y:450,b:560},ex:[{x0:505,x1:615,y:375,b:450,rest:1}],
   plats:[{x0:310,x1:420,y:360},{x0:700,x1:810,y:360},{x0:490,x1:630,y:270},{x0:95,x1:195,y:390},{x0:925,x1:1025,y:390}],sp:[360,760,280,840]},
- // 사막 오아시스: 발판 없이 모래 언덕(낮은 블록) 2개가 있는 넓은 땅
- {name:'사막 오아시스',th:3,s:1.4,main:{x0:160,x1:960,y:455,b:565},ex:[{x0:300,x1:430,y:425,b:455,rest:1},{x0:690,x1:820,y:425,b:455,rest:1}],plats:[],sp:[470,650,230,890]},
+ // 사막 오아시스: 발판 없는 넓고 평평한 땅
+ {name:'사막 오아시스',th:3,s:1.4,main:{x0:160,x1:960,y:455,b:565},plats:[],sp:[470,650,230,890]},
  // 네온 시티 옥상: 빌딩 3채(가운데가 더 높음, 빌딩 사이 틈은 낙사) + 같은 높이에서 반대로 움직이는 발판 2개
  {name:'네온 시티 옥상',th:4,s:1.4,main:{x0:450,x1:670,y:400,b:520},ex:[{x0:130,x1:370,y:465,b:575},{x0:750,x1:990,y:465,b:575}],
   plats:[{x0:300,x1:400,y:300,mx:70,mp:330},{x0:720,x1:820,y:300,mx:-70,mp:330}],sp:[250,870,500,620]},
@@ -2274,8 +2274,10 @@ function makeBG(){
  // 큰 맵(3~4인용): 배경 풍경을 맵 배율만큼 키운 뒤 그 위에 무대를 그림
  const SC=STAGE.s||1;if(SC!==1){const big=document.createElement('canvas');big.width=Math.round(W*SC);big.height=Math.round(H*SC);const bg=big.getContext('2d');bg.imageSmoothingEnabled=false;bg.drawImage(c,0,0,big.width,big.height);c=big;g=bg}
  // 땅(본 무대 + 추가 땅): 윗면 + 매달릴 수 있는 곧은 절벽 벽 + 아래로 좁아지는 바위(얹힌 블록은 생략)
- for(const m of solids()){
- g.fillStyle=OL;g.fillRect(m.x0-1,m.y-1,m.x1-m.x0+2,m.b-m.y+2);
+ for(const m0 of solids()){
+ // 얹힌 블록(rest)은 아래 땅의 윗면 띠까지 벽 무늬를 이어서 그려서 땅과 한 덩어리로 보이게
+ const m=m0.rest?{...m0,b:m0.b+10}:m0;
+ g.fillStyle=OL;g.fillRect(m.x0-1,m.y-1,m.x1-m.x0+2,m.b-m.y+(m0.rest?1:2));
  for(let y=m.y+10;y<m.b;y++){g.fillStyle=((y-m.y)%12<6)?pal.wallA:pal.wallB;g.fillRect(m.x0,y,m.x1-m.x0,1)}
  for(let y=m.y+10;y<m.b;y+=12)for(let x=m.x0+((y/12|0)%2?8:0);x<m.x1;x+=16){g.fillStyle=pal.brick;g.fillRect(x,y,1,6)}
  g.fillStyle=pal.rim;g.fillRect(m.x0,m.y+10,2,m.b-m.y-10);g.fillRect(m.x1-2,m.y+10,2,m.b-m.y-10);
@@ -2862,7 +2864,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.9.1';
+const VERSION='1.9.2';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
