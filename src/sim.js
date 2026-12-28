@@ -51,7 +51,7 @@ function movePlats(G){
  const old=mv.map(p=>[p.x0,p.y]);platsAt(G.pf);
  mv.forEach((p,i)=>{const dx=p.x0-old[i][0],dy=p.y-old[i][1];for(const F of riders[i]){F.x+=dx;F.y+=dy}for(const I of rI[i]){I.x+=dx;I.y+=dy}});
 }
-const WALL_JUMPS=3,WALL_TIME=150;
+const WALL_JUMPS=3,WALL_TIME=240; // v1.9.3: 벽에 4초까지 붙어 있음
 const GRAV=0.5,HITGRAV=0.38,MAXFALL=8,FASTFALL=11;
 const ROUND_SEC=90,INTRO=110,OUTRO=170,WIN_ROUNDS=2,STOCKS=3,GAUGE_MAX=200; // 필살기 게이지 2칸
 // 입력 비트
@@ -306,16 +306,16 @@ function wallSide(F){
 function wallCheck(F,dir,h){
  if(F.wcd>0)F.wcd--;
  const side=wallSide(F);
- if(!side||dir===-side||(h&IN.D))F.wstk=0; // 기술 뒤 붙은 상태는 반대 방향/↓/점프로 떨어짐
- const ok=side&&(dir===side||(F.wstk&&!dir))&&!(h&IN.D)&&!(F.wcd>0)&&(F.wj||0)<WALL_JUMPS&&(F.wt||0)<WALL_TIME;
- if(ok){if(!F.wl)F.an=0;F.wl=side;F.face=side;F.wt=(F.wt||0)+1;F.vx=side*0.6}else{F.wl=0;F.wstk=0}
+ if(!side||dir===-side||(h&IN.D))F.wstk=0; // 한 번 붙으면 방향키를 떼도 붙어 있음: 반대 방향/↓/점프로만 떨어짐
+ const ok=side&&(dir===side||F.wstk||F.wl===side)&&dir!==-side&&!(h&IN.D)&&!(F.wcd>0)&&(F.wj||0)<WALL_JUMPS&&(F.wt||0)<WALL_TIME;
+ if(ok){if(!F.wl)F.an=0;F.wl=side;F.wstk=1;F.face=side;F.wt=(F.wt||0)+1;F.vx=side*0.6}else{F.wl=0;F.wstk=0}
 }
 // v1.9: 기술 쓰는 중/후딜 중에도 벽에 닿으면 붙어서 천천히 미끄러짐 (기술이 끝나도 계속 붙어 있음)
 function wallStickMove(F){
  const side=wallSide(F);
  if(!side||(F.wt||0)>=WALL_TIME||(F.wj||0)>=WALL_JUMPS){F.mwl=0;return false}
  F.mwl=side;F.wstk=1;F.wt=(F.wt||0)+1;F.ff=0;
- if(F.vy>0.7)F.vy=0.7; // 올라가는 복귀기는 그대로, 떨어지는 건 천천히
+ if(F.vy>0.65)F.vy=0.65; // 올라가는 복귀기는 그대로, 떨어지는 건 천천히
  if(F.vx*side>0)F.vx=side*0.3;
  return true;
 }
@@ -395,7 +395,7 @@ function stepFighter(G,F,inp){
    if(F.gr){
     if(dir){F.vx+=(dir*C.spd-F.vx)*0.35;F.face=dir}else F.vx*=0.7;
    }else{
-    if(dir){F.vx+=dir*0.32;const lim=C.spd*0.95;if(Math.abs(F.vx)>lim)F.vx*=0.94}else F.vx*=0.985;
+    if(dir){F.vx+=dir*0.32;const lim=C.spd*0.95;if(Math.abs(F.vx)>lim)F.vx*=0.94;if(!F.wl)F.face=dir}else F.vx*=0.985; // 공중에서도 좌우 방향 전환
    }
    if((p&IN.J)&&F.wl&&!F.gr){ // 벽 점프 (공중에 있는 동안 최대 WALL_JUMPS번)
     F.vy=-C.jump*0.95;F.vx=-F.wl*2.2;F.face=-F.wl;F.ff=0;F.wj=(F.wj||0)+1;F.wl=0;F.wcd=8;
@@ -420,7 +420,7 @@ function stepFighter(G,F,inp){
   if(F.st==='emote'){physics(G,F,GRAV,0);koCheck(G,F);return}
   if(F.st==='throw'){F.vx=0}
   else if(F.st!=='move'){
-   if(F.wl){F.vy=Math.min(F.vy,0.7);F.ff=0}
+   if(F.wl){F.vy=Math.min(F.vy,0.15);F.ff=0} // 벽에서는 천천히 (한 프레임 0.65px)
    physics(G,F,GRAV,0);
    F.st=F.gr?(Math.abs(F.vx)>0.4&&dir&&act?'run':'idle'):'air';
    wallCheck(F,act?dir:0,h);
