@@ -406,6 +406,10 @@ function drawProp(ctx,F,W,dir,flash){
  if(M.prop==='bowl'&&f>=3&&f<=34){ // 싱잉볼: 앞손에 든 금빛 그릇 + 뒷손의 나무 막대
   const bx=W.fh.x+dir*3,by=W.fh.y;ctx.fillStyle=OL;ctx.beginPath();ctx.arc(bx,by-1,8,0,Math.PI);ctx.fill();ctx.fillStyle=flash?'#fff':'#e8b030';ctx.beginPath();ctx.arc(bx,by-1,7,0,Math.PI);ctx.fill();rect(ctx,bx-8,by-2,16,2,flash?'#fff':'#fff0a0');
   seg(ctx,W.bh.x,W.bh.y,W.bh.x+dir*8,W.bh.y-6,3,OL);seg(ctx,W.bh.x,W.bh.y,W.bh.x+dir*8,W.bh.y-6,1,'#8a5a2a')}
+ if(M.prop==='mala'&&f>=3&&f<=30){ // 108 염주: 앞손에서 머리 뒤 → 앞 아래로 반원을 그리며 휘두름
+  const ph=f<=7?-0.9:f>=18?2.0:-0.9+(f-7)/11*2.9,L=f<=7?40:58;
+  for(let i=1;i<=11;i++){const k=i/11,a=ph-(1-k)*0.35*(f>7&&f<18?1:0),bx=W.fh.x+dir*Math.sin(a)*L*k,by=W.fh.y-Math.cos(a)*L*k;disc(ctx,bx,by,2.6,OL);disc(ctx,bx,by,1.8,flash?'#fff':(i===11?'#c83020':'#6a3a1a'))}
+  if(f>8&&f<19)for(let i=0;i<3;i++){const a=ph-0.25*(i+1);ctx.save();ctx.globalAlpha=0.3-i*0.08;ctx.strokeStyle='#ffd040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W.fh.x,W.fh.y);ctx.lineTo(W.fh.x+dir*Math.sin(a)*L,W.fh.y-Math.cos(a)*L);ctx.stroke();ctx.restore()}}
  if(M.prop==='float'&&f>=4&&f<=50){ // 공중 부양: 황금 기운 + 발밑 연꽃
   const cx=(W.hip.x+W.neck.x)/2,cy=(W.hip.y+W.neck.y)/2;ctx.save();ctx.globalAlpha=0.35+0.15*Math.sin(f*0.4);ctx.fillStyle='#ffd040';ctx.beginPath();ctx.ellipse(cx,cy+4,26,32,0,0,7);ctx.fill();ctx.restore();
   const ly=F.y+4;for(let i=-2;i<=2;i++){ctx.fillStyle=OL;ctx.beginPath();ctx.ellipse(F.x+i*6,ly-Math.abs(i)*-1,5,3,i*0.4,0,7);ctx.fill();ctx.fillStyle=i%2?'#ff8ac0':'#ffc0dc';ctx.beginPath();ctx.ellipse(F.x+i*6,ly-Math.abs(i)*-1,4,2,i*0.4,0,7);ctx.fill()}
@@ -788,6 +792,7 @@ function render(ctx0,view,meId){
    for(const [dx,dy] of [[-1,-22],[1,-16],[-1,-10],[1,-5]])rect(ctx,x+dx,y+dy,1,1,'#f4f4d0');if(P.life<40&&P.life%6<3)ctx.globalAlpha=1;disc(ctx,x,y-27,2,'#ff6aa0')}
   else if(P.k==='cracker'){const x=P.x,y=P.y+P.r-4;for(let i=-2;i<=2;i++){const xx=x+i*6,yy=y-Math.abs(i)*1.5;rect(ctx,xx-3,yy-7,6,9,OL);rect(ctx,xx-2,yy-6,4,7,'#d82020');rect(ctx,xx-2,yy-6,4,1,'#ffd040')}seg(ctx,x-14,y-6,x+14,y-6,1,'#ffd040');
    if(Math.random()<0.5)FX.parts.push({x:x+(Math.random()-0.5)*26,y:y-8,vx:(Math.random()-0.5)*2,vy:-1-Math.random()*2,life:10,ml:10,c:['#ffe066','#ff6a3c','#ffffff'][Math.random()*3|0],s:2,g:0.1})}
+  else if(P.k==='bpalm'){drawBPalm(ctx,P.x,P.y,P.vx>=0?1:-1,P.life);if(Math.random()<0.6)FX.parts.push({x:P.x-Math.sign(P.vx)*(34+Math.random()*10),y:P.y+(Math.random()-0.5)*90,vx:-Math.sign(P.vx)*0.8,vy:-0.3,life:20,ml:20,c:['#ffd040','#fff0a0','#ff9a1e'][Math.random()*3|0],s:2,g:0})}
   else if(P.k==='lotus'){const d=P.vx>=0?1:-1,x=P.x,y=P.y;ctx.save();ctx.globalAlpha=0.35;disc(ctx,x,y,16,'#ffd040');ctx.restore(); // 연꽃 기운
    for(const [a,l] of [[-1.2,10],[-0.6,12],[0,13],[0.6,12],[1.2,10]]){ctx.save();ctx.translate(x,y+4);ctx.rotate(a);ctx.fillStyle=OL;ctx.beginPath();ctx.ellipse(0,-l/2,4,l/2+1,0,0,7);ctx.fill();ctx.fillStyle=Math.abs(a)>1?'#ff8ac0':'#ffc0dc';ctx.beginPath();ctx.ellipse(0,-l/2,3,l/2,0,0,7);ctx.fill();ctx.restore()}
    disc(ctx,x,y+3,3,'#ffd040');if(Math.random()<0.5)FX.parts.push({x:x-d*10,y:y+(Math.random()-0.5)*10,vx:-d*0.5,vy:-0.3,life:16,ml:16,c:['#ffd040','#ffc0dc'][Math.random()*2|0],s:2,g:0})}
@@ -1092,3 +1097,20 @@ function drawBell(ctx,B,fr){
  ctx.restore();
  if(B.ring>0&&Math.random()<0.7)FX.parts.push({x:x+(Math.random()-0.5)*90,y:y-Math.random()*100,vx:(Math.random()-0.5)*1.5,vy:-0.8,life:18,ml:18,c:['#ffd040','#fff0a0'][Math.random()*2|0],s:2,g:0});
 }
+// ===== 아난다 초필살: 황금 여래신장 (손바닥이 앞을 향하고 손가락이 위로 선 거대한 손, 가로 80 세로 100) =====
+function drawBPalm(ctx,x,y,d,life){
+ const a=Math.min(1,life/10),t=(FX.tick||0);ctx.save();ctx.globalAlpha=a;
+ ctx.save();ctx.globalAlpha=a*(0.25+0.08*Math.sin(life*0.3));ctx.fillStyle='#ffd040';ctx.beginPath();ctx.ellipse(x,y,52,62,0,0,7);ctx.fill();ctx.restore();
+ ctx.translate(x,y);ctx.scale(d,1);
+ const G1='#f0b830',G2='#fff0a0',G3='#c88a20';
+ const fing=[[-26,-50,12,38],[-12,-58,13,46],[3,-56,13,44],[18,-48,12,36]];
+ for(const [fx,fy,fw,fh] of fing){ctx.fillStyle=OL;rr(ctx,fx-1,fy-1,fw+2,fh+6,6);ctx.fillStyle=G1;rr(ctx,fx,fy,fw,fh+4,5);ctx.fillStyle=G2;ctx.fillRect(fx+2,fy+3,3,fh-6);ctx.fillStyle=G3;ctx.fillRect(fx+1,fy+14,fw-2,1)}
+ ctx.fillStyle=OL;rr(ctx,-30,-18,62,56,12);ctx.fillStyle=G1;rr(ctx,-29,-17,60,54,11);
+ ctx.fillStyle=OL;ctx.save();ctx.translate(-30,10);ctx.rotate(-0.7);rr(ctx,-7,-24,14,30,6);ctx.fillStyle=G1;rr(ctx,-6,-23,12,28,5);ctx.restore(); // 엄지
+ ctx.fillStyle=G2;ctx.fillRect(-20,-12,6,40);
+ ctx.strokeStyle=G3;ctx.lineWidth=2;ctx.beginPath();ctx.arc(2,10,11,0,7);ctx.stroke();for(let i=0;i<8;i++){const q=i/8*Math.PI*2;ctx.beginPath();ctx.moveTo(2,10);ctx.lineTo(2+Math.cos(q)*11,10+Math.sin(q)*11);ctx.stroke()} // 법륜
+ disc(ctx,2,10,3,G2);
+ ctx.fillStyle=OL;ctx.fillRect(-22,36,48,14);ctx.fillStyle='#e8801e';ctx.fillRect(-21,37,46,12);ctx.fillStyle='#8a2a1a';ctx.fillRect(-21,37,46,3); // 가사 소매
+ ctx.restore();
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fill()}

@@ -174,7 +174,7 @@ function aiInput(G,F,mem){
   if(F.ch==='somchai'&&!F.buff&&adx>150&&Math.random()<0.04)return out(0,IN.A2);
   if(F.ch==='carlos'&&aiMoveSafe(F,'2',dir)&&adx>70&&adx<220&&!G.projs.some(P=>P.k==='cactus'&&P.own===F.id)&&Math.random()<0.05)return out(dir>0?IN.R:IN.L,IN.A2);
   if(F.ch==='wei'&&adx>80&&adx<200&&!G.projs.some(P=>P.k==='cracker'&&P.own===F.id)&&Math.random()<0.04)return out(dir>0?IN.R:IN.L,IN.A2); // 폭죽 깔기
-  if(F.ch==='ananda'&&adx>110&&adx<230&&Math.random()<0.03)return out(dir>0?IN.R:IN.L,IN.A3); // 연화장 견제
+  if(F.ch==='ananda'&&adx>40&&adx<95&&Math.abs(dy)<90&&Math.random()<0.05)return out(dir>0?IN.R:IN.L,IN.A3); // 염주 휘두르기 (점프로 다가오는 상대 견제)
   if(F.ch==='zorp'&&aiMoveSafe(F,'3',dir)&&adx>140&&adx<200&&Math.random()<0.02)return out(dir>0?IN.R:IN.L,IN.A3);
  }
  // 7) 주변 아이템 줍기 (상대가 멀 때)

@@ -450,6 +450,17 @@ function stepProjs(G){
     if(hit){G.events.push({e:'sfin',th:'money',x:P.x,y:P.y,s:'잭팟!!'});G.hitstop=Math.max(G.hitstop,20)}else G.events.push({e:'shake',p:12});
     continue}
   }
+  if(P.k==='bpalm'){ // 아난다 초필살: 천천히 날아가는 황금 여래신장. 닿으면 붙어서 5프레임마다 도트 피해, 10번 맞으면 마무리 (끝날 때 붙어 있어도 마무리)
+   const A=G.fighters.find(f=>f.id===P.own);P.hc=P.hc||{};P.ht=P.ht||{};const NT=10,box={x:P.x-40,y:P.y-50,w:80,h:100};
+   const end=P.life<=1||P.x<STAGE.blast.l||P.x>STAGE.blast.r;if(end)P.life=0;
+   for(const T of G.fighters){if(T.id===P.own||T.st==='dead'||T.gone)continue;let c=P.hc[T.id]||0;if(c<0)continue;
+    if(c===0){if(end||!overlap(box,hurtRect(T)))continue;if(T.ctr>0){T.ctr=0;T.inv=Math.max(T.inv,20);shieldStun(G,T,A||T);P.hc[T.id]=-1;continue}if(T.inv>0)continue}
+    else{T.x+=P.vx;T.x+=((P.x+Math.sign(P.vx)*4)-T.x)*0.15;T.vx=0;T.vy=0}
+    if(!end&&(P.ht[T.id]=(P.ht[T.id]||0)-1)>0)continue;P.ht[T.id]=5;c++;P.hc[T.id]=c;
+    const d=P.vx>=0?1:-1;
+    if(c<NT&&!end){applyHit(G,A||T,T,{dmg:2.5,kb:0,kbg:0,ang:0,sp:1,nofin:1},d,T.x,T.y-26,false);T.lock=null;T.st='hit';T.mv=null;T.frz=10;T.vx=0;T.vy=0;G.events.push({e:'palm',x:P.x+d*28,y:T.y-20-(c%3)*8,d})}
+    else{P.hc[T.id]=-1;T.frz=0;applyHit(G,A||T,T,{dmg:16,kb:13.5,kbg:16,ang:45,sp:1,sfin:1},d,T.x,T.y-26,false);G.events.push({e:'palm',x:P.x+d*20,y:T.y-30,d,big:1});G.events.push({e:'sfin',th:'zen',x:T.x,y:T.y-30,s:'해탈!!'});G.hitstop=Math.max(G.hitstop,24)}}
+   continue}
   if(P.k==='gpizza'){ // 베니토 초필살: 하늘에서 떨어지는 거대 피자
    const touch=G.fighters.some(T=>T.id!==P.own&&T.st!=='dead'&&!T.gone&&overlap({x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2},hurtRect(T)));
    const ground=P.vy>0&&solids().some(m=>P.x>=m.x0-P.r&&P.x<=m.x1+P.r&&P.y+P.r*0.5>=m.y&&P.y<m.b);
