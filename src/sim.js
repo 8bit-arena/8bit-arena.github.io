@@ -470,7 +470,7 @@ function stepProjs(G){
    P.age++;if(P.age>14){const tx=A.x,ty=A.y-30;P.vx+=Math.sign(tx-P.x)*0.6;P.vx=Math.max(-7,Math.min(7,P.vx));P.vy=(ty-P.y)*0.1;
     if(Math.abs(tx-P.x)<14&&Math.abs(ty-P.y)<26){P.life=0;continue}}else P.vx*=0.96}
   if(P.arm>0){P.arm--;if(!P.arm)G.events.push({e:'cpop',x:P.x,y:P.y})}
-  else if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='cactus'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bill'||P.k==='bullet'||P.k==='toss'||P.k==='garland')&&Object.keys(P.hitMap).length)P.life=0}
+  else if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='cactus'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bill'||P.k==='bullet'||P.k==='toss'||P.k==='lotus')&&Object.keys(P.hitMap).length)P.life=0}
   if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
  }
  G.projs=G.projs.filter(P=>P.life>0);
