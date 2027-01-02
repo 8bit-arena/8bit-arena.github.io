@@ -14,7 +14,9 @@ const AI_STYLE={
  khalid:{st:'zone',ideal:165,agg:0.5},
  somchai:{st:'rush',ideal:40,agg:0.85},
  carlos:{st:'zone',ideal:95,agg:0.6},
- zorp:{st:'bal',ideal:85,agg:0.75}
+ zorp:{st:'bal',ideal:85,agg:0.75},
+ wei:{st:'bal',ideal:60,agg:0.75},
+ raju:{st:'bal',ideal:80,agg:0.7}
 };
 // 초필살이 필살기보다 얼마나 센지 (측정표의 평균 피해 비율, 1이면 같음)
 const AI_SP2V=(()=>{const r={};for(const ch in AI_DATA.t){let a=0,b=0;for(const dx of [0,30,60,90,150])for(const dy of [0,-15]){const x=aiCell(ch,'sp',dx,dy),y=aiCell(ch,'sp2',dx,dy);a+=x?x.d:0;b+=y?y.d:0}r[ch]=Math.max(0.6,Math.min(2,(b+1)/(a*2+1)*1.6))}return r})();
@@ -120,6 +122,7 @@ function aiInput(G,F,mem){
   if(F.hold&&k!=='sp'&&k!=='sp2')continue;
   if(k==='2'&&F.ch==='somchai')continue; // 람무아이는 따로
   if(k==='2'&&F.ch==='carlos')continue; // 선인장은 따로
+  if(k==='2'&&F.ch==='wei'&&G.projs.some(P=>P.k==='cracker'&&P.own===F.id))continue;
   const md=AI_DATA.m[F.ch][k];if(md.up&&F.airUp&(1<<k))continue;
   if(!aiMoveSafe(F,k,dir))continue; // 기술 쓰고 무대 밖으로 떨어지면 안 씀
   let c=aiCell(F.ch,k,adx,dy);if(!c)continue;
@@ -170,6 +173,8 @@ function aiInput(G,F,mem){
  if(F.gr&&T.st!=='hit'){
   if(F.ch==='somchai'&&!F.buff&&adx>150&&Math.random()<0.04)return out(0,IN.A2);
   if(F.ch==='carlos'&&aiMoveSafe(F,'2',dir)&&adx>70&&adx<220&&!G.projs.some(P=>P.k==='cactus'&&P.own===F.id)&&Math.random()<0.05)return out(dir>0?IN.R:IN.L,IN.A2);
+  if(F.ch==='wei'&&adx>80&&adx<200&&!G.projs.some(P=>P.k==='cracker'&&P.own===F.id)&&Math.random()<0.04)return out(dir>0?IN.R:IN.L,IN.A2); // 폭죽 깔기
+  if(F.ch==='raju'&&adx>90&&adx<220&&Math.random()<0.03)return out(dir>0?IN.R:IN.L,IN.A2); // 홀리 구름 견제
   if(F.ch==='zorp'&&aiMoveSafe(F,'3',dir)&&adx>140&&adx<200&&Math.random()<0.02)return out(dir>0?IN.R:IN.L,IN.A3);
  }
  // 7) 주변 아이템 줍기 (상대가 멀 때)

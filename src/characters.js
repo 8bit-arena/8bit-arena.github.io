@@ -533,7 +533,86 @@ khalid:{cheer:'마샬라~!',
         if(f===64)F.s2x=null}}
   }}
 };
-const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo','george','cleo','khalid','somchai','carlos','zorp'];
+// ===== v2.0 신규: 웨이룽(중국), 라주(인도) =====
+// 웨이룽: 경극 무대 출신 쿵후 고수. 긴 곤(봉)과 폭죽, 변검(얼굴 가면 바꾸기)
+const WEI_SW={lean:10,fa1:80,fa2:100,ba1:60,ba2:100,fl1:30,fl2:-10,bl1:-30,bl2:-20};
+CHARS.wei={cheer:'하오~!',
+ name:'웨이룽',from:'중국',desc:'경극 무대에서 곤봉 묘기를 하던 배우 출신 쿵후 고수. 긴 곤을 빙글빙글 돌리고, 장대처럼 짚고 날아오르고, 폭죽까지 던진다. 얼굴의 경극 분장이 순식간에 바뀐다.',
+ jump:9.8,jumps:2,hurt:{w:20,h:44},
+ bars:{hp:6,atk:8,def:6,spd:8},
+ body:{thigh:9,shin:9,torso:14,uarm:8,farm:8,headR:6,limbW:4,legW:5,torsoW:12},
+ col:{skin:'#f0c898',top:'#c8202a',topAcc:'#ffd040',armU:'#c8202a',armL:'#c8202a',legU:'#1a1a24',legL:'#1a1a24',hand:'#f0c898',foot:'#101010',hair:'#101010',main:'#e8302a'},
+ moves:{
+  // 곤 회전 치기: 앞에서 곤을 바람개비처럼 빠르게 돌려 여러 번 때리고 마지막에 밀어냄
+  1:{name:'곤 회전 치기',len:30,tip:'fh',prop:'staffSpin',
+     kf:[K(0),K(3,{lean:6,fa1:90,fa2:95,ba1:70,ba2:95,fl1:24,bl1:-26}),K(18,{lean:10,fa1:95,fa2:95,ba1:75,ba2:95,fl1:30,fl2:-8,bl1:-30,bl2:-14}),K(22,{lean:16,fa1:100,fa2:90,ba1:80,ba2:90,fl1:36,fl2:-8,bl1:-30,bl2:-14}),K(30)],
+     hits:[HB(4,16,6,-58,48,46,2,1.2,0.8,40,{re:4}),HB(18,19,6,-60,54,48,4,5,7,38,{re:1})]},
+  // 폭죽 던지기: 폭죽 한 줄을 앞으로 던지면 바닥에 떨어져 타닥타닥 여러 번 터짐 (한 번에 1개)
+  2:{name:'폭죽 던지기',len:32,
+     kf:[K(0),K(7,{lean:-14,fa1:-120,fa2:-150,ba1:30,ba2:70,fl1:20,bl1:-24}),K(11,{lean:16,fa1:110,fa2:90,ba1:-30,ba2:-10,fl1:30,bl1:-30}),K(18,{lean:16,fa1:110,fa2:90,ba1:-30,ba2:-10,fl1:30,bl1:-30}),K(32)],
+     hits:[],fx:(F,f,G)=>{if(f===11){for(const P of G.projs)if(P.k==='cracker'&&P.own===F.id)P.life=0;
+       spawnProj(G,F,{k:'cracker',dx:16,dy:-40,vx:4.2,vy:-3.5,gr:0.32,life:110,r:16,dmg:2,kb:2,kbg:1.5,ang:70,roll:1,re:9});G.projs[G.projs.length-1].arm=16}}},
+  // 장대 도약 차기: 곤을 앞 땅에 짚고 장대높이뛰기처럼 날아올라 두 발로 내려 차기 (공중에서도 됨)
+  3:{name:'장대 도약 차기',len:42,prop:'staffVault',
+     kf:[K(0),K(4,{lean:20,fa1:130,fa2:110,ba1:120,ba2:110,fl1:30,fl2:-20,bl1:-40,bl2:-40}),K(8,{lean:-20,fa1:150,fa2:170,ba1:140,ba2:170,fl1:60,fl2:20,bl1:40,bl2:10}),K(16,{lean:-40,fa1:170,fa2:200,ba1:160,ba2:200,fl1:100,fl2:95,bl1:95,bl2:90}),K(28,{lean:-40,fa1:170,fa2:200,ba1:160,ba2:200,fl1:100,fl2:95,bl1:95,bl2:90}),K(34,{lean:10,fl1:40,fl2:-10,bl1:-20,bl2:-20}),K(42)],
+     hits:[HB(14,28,6,-36,40,30,9,6.5,9,40)],
+     fx:(F,f,G)=>{if(f===7){F.vy=F.gr?-7.4:-4;F.vx=4.6*F.face;F.gr=false;G.events.push({e:'land',x:F.x+F.face*20,y:F.y,p:1})}}},
+  // 천장봉: 곤을 발밑에 세우면 쭉 늘어나며 몸을 하늘로 밀어 올리고, 곤 끝이 머리 위 상대를 때림 (복귀기, 착지 전 1번)
+  4:{name:'천장봉',len:46,prop:'staffPole',up:1,
+     kf:[K(0),K(4,{lean:0,head:-10,fa1:170,fa2:180,ba1:165,ba2:180,fl1:10,fl2:-6,bl1:-10,bl2:-10}),K(22,{lean:0,head:-10,fa1:170,fa2:180,ba1:165,ba2:180,fl1:6,fl2:-4,bl1:-6,bl2:-6}),K(30,{lean:-10,fa1:150,fa2:170,ba1:140,ba2:160,fl1:30,fl2:-20,bl1:-20,bl2:-30}),K(46)],
+     hits:[HB(6,20,-12,-96,24,48,3,3,3,88,{re:5}),HB(21,24,-16,-104,32,44,5,6,8.5,85,{re:1})],
+     fx:(F,f,G)=>{if(f===5){F.vy=-11;F.vx=0.6*F.face;F.gr=false}if(f>5&&f<20)F.vy=Math.min(F.vy,-4.2)}},
+  // 변검 연무: 곤을 크게 휘둘러 맞으면, 경극 가면이 붉은색→푸른색→금색으로 바뀔 때마다 곤 연타 → 마지막 가면에서 폭죽과 함께 크게 날림
+  sp:{name:'변검 연무',len:92,tip:'fh',prop:'staff',inv:[0,70],
+     kf:[K(0),K(3,{lean:-14,fa1:-60,fa2:-40,ba1:-40,ba2:-20,fl1:24,bl1:-26}),K(8,{lean:24,fa1:95,fa2:95,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-40,bl2:-20}),K(20,{lean:24,fa1:95,fa2:95,ba1:80,ba2:95,fl1:40,fl2:-10,bl1:-40,bl2:-20}),
+        K(26,{lean:-10,fa1:160,fa2:175,ba1:150,ba2:175}),K(30,WEI_SW),K(38,{lean:-10,fa1:160,fa2:175,ba1:150,ba2:175}),K(42,WEI_SW),K(50,{lean:-10,fa1:160,fa2:175,ba1:150,ba2:175}),K(54,WEI_SW),K(62,{lean:-20,fa1:170,fa2:185,ba1:165,ba2:185,fl1:30,bl1:-30}),K(68,{lean:30,fa1:100,fa2:80,ba1:90,ba2:80,fl1:45,fl2:-10,bl1:-45,bl2:-30}),K(80,{lean:30,fa1:100,fa2:80,ba1:90,ba2:80,fl1:45,fl2:-10,bl1:-45,bl2:-30}),K(92)],
+     whiff:{at:14,lag:50},
+     hits:[HB(6,13,4,-56,58,44,4,0,0,0,{g:1,lock:[30,-4]})],
+     fx:(F,f,G)=>{if(f===5)F.vx=5*F.face;
+       const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;F.vx*=0.5;
+       for(const [ff,m] of [[24,'red'],[36,'blue'],[48,'gold']])if(f===ff){G.events.push({e:'mask',id:F.id,m});G.events.push({e:'txt',x:F.x,y:F.y-66,s:m==='red'?'홍!':m==='blue'?'청!':'금!',c:m==='red'?'#ff4040':m==='blue'?'#5a9aff':'#ffd040'})}
+       if(f===30||f===42||f===54){applyHit(G,F,T,{dmg:5,kb:0,kbg:0,ang:0,lock:[30,-4]},F.face,T.x,T.y-30);G.events.push({e:'cpop',x:T.x,y:T.y-34})}
+       if(f===68){T.lock=null;applyHit(G,F,T,{dmg:16,kb:10,kbg:13,ang:42},F.face,T.x,T.y-34);G.events.push({e:'fwork',x:T.x,y:T.y-40});G.events.push({e:'shake',p:12})}}}
+ }};
+// 라주: 발리우드 영화 스타. 모든 기술이 영화 장면처럼 과장됨 (꽃잎, 색 가루, 화환, 군무)
+CHARS.raju={cheer:'발리우드~!',
+ name:'라주',from:'인도',desc:'뭄바이 영화판의 국민 배우. 싸움도 영화처럼! 주먹 한 방에 꽃잎이 날리고, 색색의 홀리 가루를 뿌리고, 위기에는 백댄서들이 나타나 군무를 춘다.',
+ jump:9.6,jumps:2,hurt:{w:20,h:46},
+ bars:{hp:7,atk:7,def:7,spd:7},
+ body:{thigh:9,shin:10,torso:15,uarm:8,farm:8,headR:6,limbW:4,legW:5,torsoW:12},
+ col:{skin:'#b47850',top:'#f8f4ec',topAcc:'#ff7a1e',armU:'#f8f4ec',armL:'#f8f4ec',legU:'#243a78',legL:'#243a78',hand:'#b47850',foot:'#3a2414',hair:'#0c0808',main:'#ff5ac8'},
+ moves:{
+  // 히어로 펀치: 영화 속 주인공처럼 크게 젖혔다 내지르는 주먹 (맞으면 잠깐 슬로모션처럼 멈춤)
+  1:{name:'히어로 펀치',len:26,tip:'fh',
+     kf:[K(0),K(4,{lean:-14,fa1:-50,fa2:-20,ba1:40,ba2:80,fl1:20,bl1:-30}),K(7,{lean:18,fa1:92,fa2:92,ba1:-30,ba2:-10,fl1:40,fl2:-10,bl1:-34,bl2:-24}),K(13,{lean:18,fa1:92,fa2:92,ba1:-30,ba2:-10,fl1:40,fl2:-10,bl1:-34,bl2:-24}),K(26)],
+     hits:[HB(6,9,8,-54,40,22,7,4.5,6.5,35,{hs:5})],fx:(F,f)=>{if(f===5&&F.gr)F.vx=2.4*F.face}},
+  // 홀리 컬러 파우더: 색 가루를 한 움큼 뿌리면 색 구름이 천천히 앞으로 떠가며 안에 있는 상대를 여러 번 때림
+  2:{name:'홀리 컬러 파우더',len:34,
+     kf:[K(0),K(6,{lean:-8,fa1:30,fa2:60,ba1:20,ba2:60,fl1:20,bl1:-20}),K(10,{lean:14,fa1:120,fa2:150,ba1:-20,ba2:10,fl1:30,bl1:-30}),K(20,{lean:14,fa1:120,fa2:150,ba1:-20,ba2:10,fl1:30,bl1:-30}),K(34)],
+     hits:[],fx:(F,f,G)=>{if(f===10){spawnProj(G,F,{k:'holi',dx:26,dy:-40,vx:2,vy:0,gr:0,life:56,r:22,dmg:2,kb:1.5,kbg:1,ang:60,re:10});G.events.push({e:'holi',x:F.x+F.face*26,y:F.y-40})}}},
+  // 화환 던지기: 마리골드 화환을 던져 상대 목에 걸면 상대가 수줍어하며 잠깐 멈춤 (한 명 맞히면 사라짐)
+  3:{name:'화환 던지기',len:36,
+     kf:[K(0),K(6,{lean:-10,fa1:-100,fa2:-80,ba1:20,ba2:60,fl1:20,bl1:-24}),K(10,{lean:18,fa1:95,fa2:100,ba1:-20,ba2:0,fl1:36,bl1:-30}),K(20,{lean:18,fa1:95,fa2:100,ba1:-20,ba2:0,fl1:36,bl1:-30}),K(36)],
+     hits:[],fx:(F,f,G)=>{if(f===10){spawnProj(G,F,{k:'garland',dx:18,dy:-44,vx:6,vy:-0.4,gr:0.02,life:42,r:11,dmg:4,kb:0.5,kbg:0,ang:60});const P=G.projs[G.projs.length-1];P.stunF=42}}},
+  // 두파타 회오리: 주황 스카프를 휘날리며 빙글빙글 돌며 솟구침, 주변 상대를 여러 번 때림 (복귀기, 착지 전 1번)
+  4:{name:'두파타 회오리',len:48,prop:'scarfSpin',up:1,
+     kf:[K(0),K(4,{lean:0,head:-8,fa1:170,fa2:190,ba1:-170,ba2:-190,fl1:10,bl1:-10}),K(10,{lean:0,head:-8,fa1:170,fa2:190,ba1:-170,ba2:-190,fl1:10,bl1:-10,flip:1}),K(16,{lean:0,head:-8,fa1:170,fa2:190,ba1:-170,ba2:-190,fl1:10,bl1:-10}),K(22,{lean:0,head:-8,fa1:170,fa2:190,ba1:-170,ba2:-190,fl1:10,bl1:-10,flip:1}),K(28,{lean:0,fa1:120,fa2:150,ba1:-120,ba2:-150,fl1:30,fl2:-20,bl1:-20,bl2:-30}),K(48)],
+     hits:[HB(5,24,-30,-66,60,70,2,2,2,80,{re:5}),HB(25,28,-34,-74,68,78,5,6,8.5,78,{re:1})],
+     fx:(F,f,G)=>{if(f===4){F.vy=-9.6;F.vx=0.8*F.face;F.gr=false}if(f>4&&f<24)F.vy=Math.min(F.vy,-3.6);if(f%6===0&&f<26)G.events.push({e:'petal',x:F.x,y:F.y-30})}},
+  // 슬로모션 액션: 달려들어 주먹이 맞으면 화면이 슬로모션이 되고 꽃잎 속에서 3연타 → "끝!" 하고 날아차기로 마무리
+  sp:{name:'슬로모션 액션',len:96,tip:'fh',inv:[0,74],
+     kf:[K(0),K(3,{lean:-14,fa1:-50,fa2:-20,ba1:40,ba2:80}),K(8,{lean:22,fa1:92,fa2:92,ba1:-30,ba2:-10,fl1:40,fl2:-10,bl1:-34,bl2:-24}),K(20,{lean:22,fa1:92,fa2:92,ba1:-30,ba2:-10,fl1:40,fl2:-10,bl1:-34,bl2:-24}),
+        K(28,SP2_POSE_WIND()),K(32,{lean:16,fa1:30,fa2:120,ba1:92,ba2:92,fl1:25,bl1:-38}),K(40,SP2_POSE_WIND()),K(44,{lean:12,fa1:92,fa2:92,ba1:30,ba2:120,fl1:22,bl1:-28}),K(52,SP2_POSE_WIND()),K(56,{lean:-14,fa1:165,fa2:178,ba1:20,ba2:100,fl1:30,bl1:-30}),K(64,{lean:-30,fa1:40,fa2:100,ba1:-40,ba2:-20,fl1:150,fl2:0,bl1:-10}),K(80,{lean:-30,fa1:40,fa2:100,ba1:-40,ba2:-20,fl1:150,fl2:0,bl1:-10}),K(96)],
+     whiff:{at:14,lag:52},
+     hits:[HB(5,13,6,-54,52,36,4,0,0,0,{g:1,lock:[28,-2]})],
+     fx:(F,f,G)=>{if(f===4)F.vx=8*F.face;
+       const T=G.fighters.find(o=>o.lock&&o.lock.by===F.id);if(!T)return;F.vx*=0.4;
+       if(f===20){G.events.push({e:'slowmo',t:46});G.events.push({e:'txt',x:F.x,y:F.y-70,s:'슬로모션~',c:'#ff5ac8',l:40})}
+       if(f===32||f===44||f===56){applyHit(G,F,T,{dmg:5,kb:0,kbg:0,ang:0,lock:[28,-2]},F.face,T.x,T.y-32);G.events.push({e:'petal',x:T.x,y:T.y-34})}
+       if(f===64){T.lock=null;applyHit(G,F,T,{dmg:16,kb:10,kbg:13,ang:40},F.face,T.x,T.y-38);G.events.push({e:'txt',x:T.x,y:T.y-64,s:'끝!',c:'#ffd040',l:50});G.events.push({e:'shake',p:12});G.events.push({e:'holi',x:T.x,y:T.y-38,big:1})}}}
+ }};
+function SP2_POSE_WIND(){return {lean:-12,fa1:-60,fa2:-30,ba1:-40,ba2:-10,fl1:24,bl1:-24}}
+const CHAR_IDS=['andrew','harin','benito','sergei','kimura','rodrigo','george','cleo','khalid','somchai','carlos','zorp','wei','raju'];
 // 스탯은 포인트(1~10칸)로만 정한다. 모든 캐릭터의 포인트 합은 STAT_TOTAL로 같다.
 const STAT_MAX=10,STAT_TOTAL=28;
 for(const id of CHAR_IDS){const C=CHARS[id],b=C.bars;
@@ -609,6 +688,17 @@ MOVE_INFO.zorp={1:'팔이 고무처럼 쭉 늘어나 멀리 있는 상대를 찌
  4:'반중력으로 몸을 띄워 솟구치며 몸 주위에 전기를 두릅니다. 닿은 상대는 여러 번 맞는 복귀기예요. 착지 전에 한 번 쓸 수 있어요.',
  sp:'앞쪽 하늘에 UFO를 불러 견인 광선을 쏩니다. 광선 속의 상대는 위로 빨려 올라갔다가 멀리 내던져져요. 광선 위치는 정해져 있어서 잘 노려야 해요.'};
 
+MOVE_INFO.wei={1:'앞에서 곤을 바람개비처럼 빠르게 돌려 여러 번 때리고, 마지막에 밀어냅니다. 빠르고 앞을 넓게 막아요.',
+ 2:'폭죽 한 줄을 앞으로 던집니다. 바닥에 떨어지면 잠시 뒤 타닥타닥 여러 번 터지며 그 자리의 상대를 계속 때려요. 한 번에 한 줄만 깔 수 있어요.',
+ 3:'곤을 앞 땅에 짚고 장대높이뛰기처럼 앞으로 날아올라 두 발로 내려 찹니다. 거리를 좁히면서 위를 넘어갈 수 있고, 공중에서도 쓸 수 있어요.',
+ 4:'곤을 발밑에 세우면 쭉 늘어나며 몸을 하늘로 밀어 올립니다. 곤 끝이 머리 위 상대를 여러 번 때리는 복귀기예요. 착지 전에 한 번 쓸 수 있어요.',
+ sp:'곤을 크게 휘둘러 맞으면 경극 가면이 붉은색, 푸른색, 금색으로 순식간에 바뀔 때마다 곤으로 내려치고, 마지막엔 폭죽과 함께 크게 날려버립니다. 빗나가면 큰 빈틈이 생겨요.'};
+MOVE_INFO.raju={1:'영화 주인공처럼 크게 젖혔다가 주먹을 내지릅니다. 맞으면 화면이 잠깐 멈춰서 더 시원해요.',
+ 2:'홀리 축제의 색 가루를 뿌립니다. 알록달록한 색 구름이 천천히 앞으로 떠가며 안에 있는 상대를 여러 번 때려요.',
+ 3:'마리골드 화환을 앞으로 던집니다. 목에 화환이 걸린 상대는 수줍어하며 잠깐 멈춰요. 그 틈에 다른 공격을 넣으세요. 한 명 맞히면 사라져요.',
+ 4:'주황 스카프를 휘날리며 빙글빙글 돌아 솟구칩니다. 주변 상대를 여러 번 때리는 복귀기예요. 착지 전에 한 번 쓸 수 있어요.',
+ sp:'앞으로 달려들며 주먹을 날립니다. 맞으면 화면이 슬로모션이 되고 꽃잎이 흩날리는 가운데 3연타, 마지막에 "끝!" 하고 날아차기로 날려버려요. 빗나가면 큰 빈틈이 생겨요.'};
+
 // ===== 강화 필살기 (필살기 게이지 2칸을 모두 쓰는 초필살기) =====
 // 공통 흐름: 순간 돌진 → 붙잡으면 연속 공격(상대 고정) → 화면이 번쩍이는 마무리 일격. 못 잡으면 큰 빈틈
 const SP2_POSE={
@@ -639,6 +729,8 @@ const S2={
  whiff:(G,F,lag)=>{F.st='lag';F.lag=lag;F.an=0;F.inv=0;F.mv=null;G.events.push({e:'txt',x:F.x,y:F.y-50,s:'헛침!',c:'#9ab0c8'})},
  fin:(G,x,y,th,s)=>{G.events.push({e:'sfin',th,x,y,s});G.hitstop=Math.max(G.hitstop,24)}
 };
+// 웨이룽 초필살 용의 머리 위치 (뒤쪽 하늘에서 나타나 앞쪽을 물결치며 지나감, 정해진 길). t=용이 나타난 뒤 프레임
+function weiDragonAt(x0,gy,d,t){t=Math.max(0,t);return {x:x0+d*(-90+t*5.2),y:gy-150+Math.min(1,t/14)*110-Math.sin(t*0.16)*46}}
 const kfs=list=>list.map(([f,p])=>K(f,typeof p==='string'?SP2_POSE[p]:p));
 const SUPERS={
  // 안드류: 붙잡고 불꽃 어퍼로 하늘 끝까지 솟구친 뒤, 꼭대기에서 땅으로 내리꽂음 → 땅에 닿는 순간 운석 폭발
@@ -767,6 +859,31 @@ const SUPERS={
      if(f%8===0)applyHit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0},F.face,T.x,T.y-26);S2.freeze(T,10)}}
    if(f===84){G.events.push({e:'nova',x:hx,y:hy});for(const T of S2.foes(G,F)){const d=Math.hypot(T.x-hx,(T.y-24)-hy);if(d<130||(F.s2m||[]).includes(T.id)){T.frz=0;if(S2.hit(G,F,T,{dmg:24,kb:13.5,kbg:16,ang:65,sfin:1}))S2.fin(G,hx,hy,'void','초신성!!')}}
     F.s2x=null;F.s2m=null}}},
+ // 웨이룽: 금빛 용이 뒤쪽 하늘에서 나타나 앞쪽을 물결치듯 휩쓸고 지나감(정해진 길) → 용에 휘감긴 상대는 같이 끌려가며 계속 맞고, 마지막에 하늘에서 폭죽이 터져 날아감
+ wei:{name:'천룡 강림',th:'dragon',len:100,finF:84,inv:[0,86],prop:'staff',
+  kf:kfs([[0,{}],[6,'bothUp'],[16,{lean:20,fa1:100,fa2:90,ba1:90,ba2:85,fl1:40,fl2:-10,bl1:-40,bl2:-30}],[74,{lean:20,fa1:100,fa2:90,ba1:90,ba2:85,fl1:40,fl2:-10,bl1:-40,bl2:-30}],[82,'bothUp'],[92,'bothUp'],[100,{}]]),hits:[],
+  fx:(F,f,G)=>{
+   if(f===6){F.s2x=[F.x,F.y,F.face];G.events.push({e:'dragon',id:F.id,x:F.x,y:F.y,d:F.face,t:80});G.events.push({e:'txt',x:F.x,y:F.y-66,s:'용이여, 내려오라!',c:'#ffd040'})}
+   if(!F.s2x)return;const [x0,gy,d]=F.s2x;
+   if(f>=14&&f<76){const hp=weiDragonAt(x0,gy,d,f-6);F.s2m=F.s2m||[];
+    for(const T of S2.foes(G,F))if(!F.s2m.includes(T.id)&&S2.inZone(T,hp.x-30,hp.y-30,hp.x+30,hp.y+30)){if(S2.hit(G,F,T,{dmg:4,kb:0,kbg:0,ang:0})){S2.freeze(T,12);F.s2m.push(T.id)}}
+    for(const [i,id] of F.s2m.entries()){const T=G.fighters.find(q=>q.id===id);if(!T||T.st==='dead')continue;const bp=weiDragonAt(x0,gy,d,f-6-6-i*4);S2.freeze(T,12);T.x+=(bp.x-T.x)*0.35;T.y+=((bp.y+20)-T.y)*0.35;
+     if(f%9===0)applyHit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0},d,T.x,T.y-26);S2.freeze(T,12)}}
+   if(f===84){const hp=weiDragonAt(x0,gy,d,70);G.events.push({e:'fwork',x:hp.x,y:hp.y-40,big:1});
+    for(const T of S2.foes(G,F)){if(!(F.s2m||[]).includes(T.id)&&!S2.inZone(T,hp.x-70,hp.y-110,hp.x+70,hp.y+60))continue;T.frz=0;if(S2.hit(G,F,T,{dmg:24,kb:13.5,kbg:16,ang:68,sfin:1},d))S2.fin(G,T.x,T.y-30,'dragon','하오!!')}
+    F.s2x=null;F.s2m=null}}},
+ // 라주: 조명이 켜지며 백댄서 5명이 앞쪽에 한 줄로 나타나 칼군무(다리 차기가 파도처럼 앞뒤로 지나감) → 차기에 맞은 상대는 춤에 휘말려 묶임 → 마지막 단체 포즈와 함께 꽃잎·색 가루 대폭발 (앞쪽 정해진 자리)
+ raju:{name:'뮤지컬 피날레',th:'bolly',len:100,finF:80,inv:[0,82],
+  kf:kfs([[0,{}],[6,{lean:-6,head:-10,fa1:150,fa2:190,ba1:-150,ba2:-190,fl1:20,bl1:-20}],[14,{lean:6,fa1:100,fa2:150,ba1:-100,ba2:-150,fl1:60,fl2:0,bl1:-20}],[22,{lean:-6,head:-10,fa1:150,fa2:190,ba1:-150,ba2:-190,fl1:20,bl1:-20}],[30,{lean:6,fa1:100,fa2:150,ba1:-100,ba2:-150,fl1:60,fl2:0,bl1:-20}],[38,{lean:-6,head:-10,fa1:150,fa2:190,ba1:-150,ba2:-190,fl1:20,bl1:-20}],[46,{lean:6,fa1:100,fa2:150,ba1:-100,ba2:-150,fl1:60,fl2:0,bl1:-20}],[54,{lean:-6,head:-10,fa1:150,fa2:190,ba1:-150,ba2:-190,fl1:20,bl1:-20}],[62,{lean:6,fa1:100,fa2:150,ba1:-100,ba2:-150,fl1:60,fl2:0,bl1:-20}],[72,{lean:-10,head:-12,fa1:130,fa2:140,ba1:-130,ba2:-140,fl1:20,fl2:-10,bl1:-20,bl2:-10}],[100,{}]]),hits:[],
+  fx:(F,f,G)=>{
+   if(f===6){F.s2x=[60,120,180,240,300].map(dx=>F.x+F.face*dx);F.s2y=F.y;G.events.push({e:'dancers',id:F.id,xs:F.s2x,y:F.y,d:F.face,t:92});G.events.push({e:'txt',x:F.x,y:F.y-66,s:'레츠 댄스~!',c:'#ff5ac8'})}
+   if(!F.s2x)return;
+   // 차기 파도: 가까운 댄서→먼 댄서→다시 가까운 쪽 (6프레임마다 한 명씩)
+   if(f>=16&&f<=70&&(f-16)%6===0){const k=(f-16)/6,i=k<5?k:8-k;if(i>=0&&i<5){const x=F.s2x[i];F.s2m=F.s2m||[];
+     for(const T of S2.foes(G,F))if(S2.inZone(T,x-30,F.s2y-80,x+30,F.s2y+8))if(S2.hit(G,F,T,{dmg:3,kb:0,kbg:0,ang:0})){S2.freeze(T,20);if(!F.s2m.includes(T.id))F.s2m.push(T.id)}}}
+   if(f===80){const done={};for(const x of F.s2x){G.events.push({e:'holi',x,y:F.s2y-40,big:1});
+     for(const T of S2.foes(G,F))if(!done[T.id]&&(S2.inZone(T,x-34,F.s2y-120,x+34,F.s2y+10)||(F.s2m||[]).includes(T.id))){done[T.id]=1;T.frz=0;if(S2.hit(G,F,T,{dmg:24,kb:13,kbg:16,ang:70,sfin:1}))S2.fin(G,T.x,T.y-30,'bolly','피날레!!')}}
+    F.s2x=null;F.s2m=null}}},
  // 솜차이: 밀어차기로 잡고 목 잡기 무릎 3연타 → 회전 팔꿈치 → 상대 허벅지를 밟고 뛰어올라 턱에 날아 무릎
  somchai:{name:'무에타이 킹',th:'muay',len:96,finF:64,inv:[0,72],tip:'fk',
   kf:kfs([[0,{}],[4,'wind'],[8,{lean:-10,fl1:95,fl2:-5,fa1:40,fa2:100}],[16,'knee'],[20,'wind'],[22,'knee'],[26,'wind'],[28,'knee'],[32,'wind'],[34,'knee'],[40,{flip:1,lean:10,fa1:-30,fa2:-60,ba1:20,ba2:60}],[44,'elbow'],[52,{lean:-8,fl1:60,fl2:-90,bl1:-20,bl2:-40,fa1:60,fa2:120,ba1:-40,ba2:-20}],[58,'knee'],[64,{lean:-20,fa1:160,fa2:190,ba1:-150,ba2:-180,fl1:140,fl2:-40,bl1:-40,bl2:-60}],[80,'knee'],[96,{}]]),
@@ -791,6 +908,8 @@ const SP2_INFO={
  khalid:'오일 머니 레인의 끝판왕! 앞쪽 넓은 구역에 지폐와 금화가 폭우처럼 쏟아지고, 금괴 3개가 연달아 떨어진 뒤 마지막에 초대형 금괴가 쾅 떨어져요.',
  carlos:'땅에서 해골 마리아치 악단 세 명이 솟아나 연주를 시작합니다. 음악에 맞춰 마리골드 꽃잎이 터지며 악단 주변 상대를 묶고, 마지막 합주에 맞춰 악단 자리마다 대폭발이 일어나요. (앞쪽 정해진 세 곳)',
  zorp:'앞쪽 공중에 블랙홀을 엽니다. 화면의 모든 상대를 빨아들여 블랙홀 안에서 빙글빙글 돌리며 계속 때리고, 마지막에 초신성 폭발로 날려버려요. 블랙홀 가까이 있던 상대도 휘말려요.',
+ wei:'뒤쪽 하늘에서 금빛 용이 내려와 앞쪽을 물결치듯 휩쓸고 지나갑니다. 용에 닿은 상대는 용 몸통에 휘감겨 끌려가며 계속 맞고, 마지막에 하늘에서 폭죽이 터지며 날아가요. (용이 지나가는 길은 정해져 있어요)',
+ raju:'무대 조명이 켜지며 백댄서 다섯 명이 앞쪽에 한 줄로 나타나 칼군무를 춥니다. 다리 차기가 파도처럼 앞뒤로 지나가며 닿은 상대를 춤에 묶고, 마지막 단체 포즈와 함께 꽃잎과 색 가루가 대폭발해요. (백댄서 자리는 정해져 있어요)',
  somchai:'밀어차기로 잡고 목을 잡은 채 무릎 3연타, 회전 팔꿈치! 그리고 상대 허벅지를 밟고 뛰어올라 턱에 날아 무릎을 꽂아요.'
 };
 for(const ch in SP2_INFO)if(MOVE_INFO[ch])MOVE_INFO[ch].sp2=SP2_INFO[ch]+' (필살기 게이지 2칸이 모두 차면 필살기 버튼으로 나가요)';

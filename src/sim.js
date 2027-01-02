@@ -223,7 +223,7 @@ function applyHit(G,A,T,hb,dirX,hx,hy,melee){
  T.lastBy=A.id;T.lastT=G.frame;
  if(!fromSp)A.gauge=Math.min(GAUGE_MAX,A.gauge+dmg*1.3); // 필살기로 맞히면 게이지가 안 참
  T.gauge=Math.min(GAUGE_MAX,T.gauge+dmg*0.6);
- G.hitstop=Math.max(G.hitstop,Math.min(14,3+Math.floor(hb.dmg/2)));
+ G.hitstop=Math.max(G.hitstop,Math.min(14,3+Math.floor(hb.dmg/2))+(hb.hs||0)); // hs: 라주 히어로 펀치 등 더 길게 멈추는 연출
  G.events.push({e:'hit',x:hx,y:hy,p:kb,d:dirX,dm:Math.round(dmg)});
 }
 function checkHits(G,A,src,rect,hb,dirX,key){
@@ -240,6 +240,7 @@ function checkHits(G,A,src,rect,hb,dirX,key){
   src.hitMap[k]=G.frame;
   const hx=(Math.max(rect.x,hr.x)+Math.min(rect.x+rect.w,hr.x+hr.w))/2,hy=(Math.max(rect.y,hr.y)+Math.min(rect.y+rect.h,hr.y+hr.h))/2;
   applyHit(G,A,T,hb,dirX,hx,hy,src===A);
+  if(hb.stunF&&T.st==='hit'){T.stun=Math.max(T.stun,hb.stunF);T.vx*=0.15;T.vy=Math.min(T.vy,-1);G.events.push({e:'txt',x:T.x,y:T.y-60,s:'수줍..♡',c:'#ff8ac8'})} // 라주 화환: 잠깐 멈춤
  }
 }
 function startMove(G,F,id){
@@ -436,6 +437,8 @@ function stepProjs(G){
   }
   // 피자는 본 무대(바닥/옆벽)에 닿으면 터짐 - 땅을 통과하지 않음
   if(P.k==='pizza'||P.k==='coin'||P.k==='bill'||P.k==='goldbar'){const m=solids().find(m=>P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b);if(m&&P.x+P.r>m.x0&&P.x-P.r<m.x1&&P.y+P.r>m.y&&P.y-P.r<m.b){P.life=0;G.events.push({e:'land',x:P.x,y:Math.max(m.y,P.y),p:P.k==='goldbar'?3:1});if(P.k==='goldbar'){G.events.push({e:'shake',p:8});G.events.push({e:'wave',x:P.x,y:m.y,r:50,c:'#ffd040'})}continue}}
+  if(P.k==='cracker'&&P.vy===0)P.vx*=0.8; // 폭죽은 바닥에서 멈춤
+  if(P.k==='cracker'&&!P.arm&&P.life%9===0)G.events.push({e:'cpop',x:P.x+(Math.random()-0.5)*20,y:P.y-4,s:1});
   if(P.k==='bill')P.vx=Math.sin((P.age=(P.age||0)+1)*0.15)*1.2; // 지폐: 하늘하늘 흔들리며 떨어짐
   if(P.k==='mbar'){ // 칼리드 초필살: 초대형 금괴
    const touch=G.fighters.some(T=>T.id!==P.own&&T.st!=='dead'&&!T.gone&&overlap({x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2},hurtRect(T)));
@@ -466,7 +469,8 @@ function stepProjs(G){
   if(P.boom&&A){ // 부메랑: 잠깐 날아간 뒤 주인에게 되돌아옴, 주인 손에 닿으면 사라짐
    P.age++;if(P.age>14){const tx=A.x,ty=A.y-30;P.vx+=Math.sign(tx-P.x)*0.6;P.vx=Math.max(-7,Math.min(7,P.vx));P.vy=(ty-P.y)*0.1;
     if(Math.abs(tx-P.x)<14&&Math.abs(ty-P.y)<26){P.life=0;continue}}else P.vx*=0.96}
-  if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='cactus'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bill'||P.k==='bullet'||P.k==='toss')&&Object.keys(P.hitMap).length)P.life=0}
+  if(P.arm>0){P.arm--;if(!P.arm)G.events.push({e:'cpop',x:P.x,y:P.y})}
+  else if(A){const rect={x:P.x-P.r,y:P.y-P.r,w:P.r*2,h:P.r*2};checkHits(G,A,P,rect,P,P.vx>=0?1:-1,'p'+P.id);if((P.k==='pizza'||P.k==='cactus'||P.k==='slash'||P.k==='scarab'||P.k==='coin'||P.k==='bill'||P.k==='bullet'||P.k==='toss'||P.k==='garland')&&Object.keys(P.hitMap).length)P.life=0}
   if(P.y>STAGE.blast.b||P.x<STAGE.blast.l||P.x>STAGE.blast.r)P.life=0;
  }
  G.projs=G.projs.filter(P=>P.life>0);
