@@ -160,7 +160,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v2.2</div>
+<div class="ver">v2.2.1</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -3001,7 +3001,15 @@ function drawBell(ctx,B,fr){
 // ===== 아난다 초필살: 황금 여래신장 (손바닥이 앞을 향하고 손가락이 위로 선 거대한 손, 가로 80 세로 100) =====
 function drawBPalm(ctx,x,y,d,life){
  const a=Math.min(1,life/10),t=(FX.tick||0);ctx.save();ctx.globalAlpha=a;
- ctx.save();ctx.globalAlpha=a*(0.25+0.08*Math.sin(life*0.3));ctx.fillStyle='#ffd040';ctx.beginPath();ctx.ellipse(x,y,52,62,0,0,7);ctx.fill();ctx.restore();
+ // 후광: 불꽃 가장자리가 일렁이는 광배(화염 광배) + 뻗어나가는 빛살, 픽셀 느낌으로 계단지게
+ ctx.save();
+ const flame=(R1,R2,amp,col,al,ph)=>{ctx.globalAlpha=a*al;ctx.fillStyle=col;ctx.beginPath();const N=28;
+  for(let i=0;i<=N*2;i++){const q=i/(N*2)*Math.PI*2,tip=i%2===0,w=tip?amp*(0.6+0.4*Math.sin(life*0.35+i*1.7+ph)):0,
+   sx=Math.cos(q)*(R1+w),sy=Math.sin(q)*(R2+w)-(tip&&Math.sin(q)<0?w*0.5:0);
+   ctx.lineTo(Math.round((x+sx)/2)*2,Math.round((y+sy)/2)*2)}ctx.closePath();ctx.fill()};
+ for(let i=0;i<12;i++){const q=i/12*Math.PI*2+life*0.02,L=70+8*Math.sin(life*0.2+i);ctx.globalAlpha=a*0.22;ctx.strokeStyle='#fff0a0';ctx.lineWidth=i%2?2:4;ctx.beginPath();ctx.moveTo(x+Math.cos(q)*44,y+Math.sin(q)*54);ctx.lineTo(x+Math.cos(q)*L,y+Math.sin(q)*(L+12));ctx.stroke()}
+ flame(50,60,12,'#ff7a1e',0.45,0);flame(44,54,9,'#ffb020',0.5,2);flame(36,46,6,'#fff0a0',0.35,4);
+ ctx.restore();
  ctx.translate(x,y);ctx.scale(d,1);
  const G1='#f0b830',G2='#fff0a0',G3='#c88a20';
  const fing=[[-26,-50,12,38],[-12,-58,13,46],[3,-56,13,44],[18,-48,12,36]];
@@ -3127,7 +3135,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='2.2';
+const VERSION='2.2.1';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client
