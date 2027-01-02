@@ -160,7 +160,7 @@ body.touch #quit{top:4px;right:auto;left:4px}
  <div class="row"><button id="resAgain">다시 하기</button><button class="gray" id="resMenu">메뉴로</button></div>
 </div>
 <div id="toast"></div>
-<div class="ver">v1.9.3</div>
+<div class="ver">v1.9.4</div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- characters.js ----
@@ -1468,7 +1468,8 @@ function endRound(G){
  let w=null;
  if(best.length===1)w=best[0];
  else{ // 동점이면 받은 피해가 적은 쪽
-  const lo=Math.min(...best.map(f=>f.dmg/CHAR(f).hp));const b2=best.filter(f=>f.dmg/CHAR(f).hp===lo);if(b2.length===1)w=b2[0];
+  const lost=f=>f.st==='dead'?0:f.dmg/CHAR(f).hp; // 죽어서 부활 대기 중이면 목숨은 이미 잃었고 체력은 가득 찬 상태로 계산
+  const lo=Math.min(...best.map(lost));const b2=best.filter(f=>lost(f)===lo);if(b2.length===1)w=b2[0];
  }
  if(alive.length===1)w=alive[0];
  const live=alive.filter(f=>!f.out);if(live.length===1)w=live[0];
@@ -2864,7 +2865,7 @@ function setupTouch(){
 
 // ---- main.js ----
 // ===== 메뉴, 입력, 게임 루프, 온라인(PeerJS) =====
-const VERSION='1.9.3';
+const VERSION='1.9.4';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 let mode='menu'; // menu | local | cpu | host | client

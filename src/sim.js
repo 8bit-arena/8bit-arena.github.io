@@ -504,7 +504,8 @@ function endRound(G){
  let w=null;
  if(best.length===1)w=best[0];
  else{ // 동점이면 받은 피해가 적은 쪽
-  const lo=Math.min(...best.map(f=>f.dmg/CHAR(f).hp));const b2=best.filter(f=>f.dmg/CHAR(f).hp===lo);if(b2.length===1)w=b2[0];
+  const lost=f=>f.st==='dead'?0:f.dmg/CHAR(f).hp; // 죽어서 부활 대기 중이면 목숨은 이미 잃었고 체력은 가득 찬 상태로 계산
+  const lo=Math.min(...best.map(lost));const b2=best.filter(f=>lost(f)===lo);if(b2.length===1)w=b2[0];
  }
  if(alive.length===1)w=alive[0];
  const live=alive.filter(f=>!f.out);if(live.length===1)w=live[0];
